@@ -3,9 +3,9 @@ import Photos
 import Vision
 
 /// Centralized loggers sharing one subsystem so you can filter all app logs
-/// in Xcode's console by typing "photocleaner" or a category like "AI" / "Scan".
+/// in Xcode's console by typing "luminaclean" or a category like "AI" / "Scan".
 enum AppLog {
-    private static let subsystem = Bundle.main.bundleIdentifier ?? "com.lijo.photocleaner"
+    private static let subsystem = Bundle.main.bundleIdentifier ?? "com.app.luminaclean"
 
     static let lifecycle = Logger(subsystem: subsystem, category: "Lifecycle")
     static let scan = Logger(subsystem: subsystem, category: "Scan")

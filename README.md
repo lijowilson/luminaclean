@@ -1,4 +1,4 @@
-# Photo Cleaner – find and delete similar photos (iPhone, SwiftUI)
+# LuminaClean – find and delete similar photos (iPhone, SwiftUI)
 
 Scans your photo library, groups look-alike shots, suggests the sharpest one to keep
 (favorites are always kept), and lets you review before anything is deleted.
@@ -12,7 +12,7 @@ Deleted photos go to **Recently Deleted** for 30 days.
 
 ## Install on your iPhone
 
-1. Clone this repo and open `SimilarPhotoCleaner.xcodeproj` in Xcode.
+1. Clone this repo and open `LuminaClean.xcodeproj` in Xcode.
 2. Go to "Run it" below.
 
 ### Run it

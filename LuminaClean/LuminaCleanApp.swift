@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 @main
-struct SimilarPhotoCleanerApp: App {
+struct LuminaCleanApp: App {
     @StateObject private var viewModel = ScanViewModel()
 
     init() {
