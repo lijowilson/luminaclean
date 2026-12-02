@@ -27,7 +27,7 @@ jobs:
       - name: Build and test
         run: |
           set -o pipefail
-          xcodebuild test -project LuminaClean.xcodeproj -scheme LuminaClean -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO
+          xcodebuild test -project LuminaClean.xcodeproj -scheme LuminaClean -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath VisualBuild -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
@@ -41,12 +41,11 @@ jobs:
           set -euo pipefail
           xcrun simctl boot "$SIMULATOR_ID" || true
           xcrun simctl bootstatus "$SIMULATOR_ID" -b
-          xcodebuild build -project LuminaClean.xcodeproj -scheme LuminaClean -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath VisualBuild CODE_SIGNING_ALLOWED=NO
           APP="VisualBuild/Build/Products/Debug-iphonesimulator/LuminaClean.app"
           BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
           xcrun simctl install "$SIMULATOR_ID" "$APP"
           mkdir -p VisualPreviews
-          xcrun simctl status_bar "$SIMULATOR_ID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
+          xcrun simctl status_bar "$SIMULATOR_ID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
           for mode in light dark; do
             xcrun simctl ui "$SIMULATOR_ID" appearance "$mode"
             for screen in home scan empty; do
