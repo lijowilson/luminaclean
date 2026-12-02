@@ -12,26 +12,8 @@ Deleted photos go to **Recently Deleted** for 30 days.
 
 ## Install on your iPhone
 
-### Option A – XcodeGen (fastest)
-
-1. In Terminal: `brew install xcodegen`
-2. `cd` into this folder, then run `xcodegen`
-3. Open `SimilarPhotoCleaner.xcodeproj`
-4. Go to step "Run it" below
-
-### Option B – Manual Xcode project
-
-1. Xcode → **File → New → Project → iOS → App**. Name it `SimilarPhotoCleaner`,
-   Interface **SwiftUI**, Language **Swift**.
-2. Delete the template's `ContentView.swift` and `SimilarPhotoCleanerApp.swift`.
-3. Drag all `.swift` files from the `SimilarPhotoCleaner/` folder into the project
-   (tick "Copy items if needed").
-4. Select the project → target → **Info** tab → add the key
-   **Privacy - Photo Library Usage Description** with any text, e.g.
-   "Finds similar photos so you can delete them."
-5. Target → **Build Settings**: set **Swift Language Version** to **Swift 5**, and if you see
-   **Default Actor Isolation**, set it to **nonisolated**.
-6. Target → **General** → set **Minimum Deployments** to iOS 17.0.
+1. Clone this repo and open `SimilarPhotoCleaner.xcodeproj` in Xcode.
+2. Go to "Run it" below.
 
 ### Run it
 
