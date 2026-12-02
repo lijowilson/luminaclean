@@ -129,14 +129,17 @@ final class ScanViewModel {
 
     // MARK: - Scanning
 
-    func startScan() {
+    @discardableResult
+    func startScan() -> Task<Void, Never> {
         multimodalSupport = PhotoAnalyzer.checkMultimodalSupport()
         AppLog.scan.notice("startScan tapped (includeScreenshots=\(self.includeScreenshots), threshold=\(self.threshold, format: .fixed(precision: 2)), window=\(self.timeWindow.rawValue, privacy: .public), multimodalActive=\(self.isMultimodalActive))")
         scanTask?.cancel()
         regroupTask?.cancel()
         aiReviewTask?.cancel()
         isRunningMultimodalAI = false
-        scanTask = Task { await self.requestAccessAndScan() }
+        let task = Task { await self.requestAccessAndScan() }
+        scanTask = task
+        return task
     }
 
     func cancelScan() {
