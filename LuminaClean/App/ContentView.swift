@@ -1,5 +1,23 @@
 import SwiftUI
 
+// Shared adaptive palette for the redesign.
+enum AppTheme {
+    static let accent = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(red: 168/255, green: 230/255, blue: 181/255, alpha: 1) : UIColor(red: 36/255, green: 79/255, blue: 53/255, alpha: 1)
+    })
+    static let background = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(red: 16/255, green: 21/255, blue: 18/255, alpha: 1) : UIColor(red: 245/255, green: 247/255, blue: 244/255, alpha: 1)
+    })
+    static let surface = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(red: 28/255, green: 38/255, blue: 32/255, alpha: 1) : .white
+    })
+    static let buttonText = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(red: 21/255, green: 60/255, blue: 36/255, alpha: 1) : .white
+    })
+    static let cardRadius: CGFloat = 20
+    static let padding: CGFloat = 20
+}
+
 struct ContentView: View {
     @Environment(ScanViewModel.self) private var vm
     @Environment(\.scenePhase) private var scenePhase
@@ -16,8 +34,9 @@ struct ContentView: View {
                 case .results: ResultsView()
                 }
             }
-            .navigationTitle("Similar Photos")
+            .navigationTitle("LuminaClean")
         }
+        .tint(AppTheme.accent)
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 vm.refreshCapabilitiesOnForeground()
@@ -42,38 +61,67 @@ struct ContentView: View {
 struct IdleView: View {
     @Environment(ScanViewModel.self) private var vm
 
+    @State private var showSettings = false
+
     var body: some View {
-        Form {
-            Section {
-                VStack(spacing: 12) {
-                    Image(systemName: "photo.stack")
-                        .font(.system(size: 56))
-                        .foregroundStyle(.tint)
-                    Text("Finds near-duplicate photos, suggests the best one to keep using on-device Apple AI, and lets you review before anything is deleted.")
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-            }
-
-            Section("On-Device AI") {
-                AIModeControls()
-            }
-
-            Section("Matching") {
-                SettingsControls(showScreenshotToggle: true)
-            }
-
-            Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Text("Keep the memories.\nLose the clutter.")
+                    .font(.largeTitle.bold())
+                    .foregroundStyle(AppTheme.accent)
+                Text("Find similar photos and keep your best moments.")
+                    .foregroundStyle(.secondary)
+                Image(systemName: "photo.stack")
+                    .font(.system(size: 88, weight: .light))
+                    .foregroundStyle(AppTheme.accent)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 28)
+                    .accessibilityHidden(true)
                 Button {
                     vm.startScan()
                 } label: {
-                    Text("Scan Library")
-                        .fontWeight(.semibold)
+                    Label("Scan Photo Library", systemImage: "viewfinder")
+                        .font(.headline)
                         .frame(maxWidth: .infinity)
+                        .padding(18)
+                        .foregroundStyle(AppTheme.buttonText)
+                        .background(AppTheme.accent, in: RoundedRectangle(cornerRadius: 16))
                 }
+                Label("Private, on-device processing", systemImage: "lock.shield")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                Text("Scan preferences").font(.headline)
+                VStack(alignment: .leading, spacing: 16) {
+                    AIModeControls()
+                    Divider()
+                    Button {
+                        showSettings = true
+                    } label: {
+                        HStack {
+                            Label("Advanced scan settings", systemImage: "slider.horizontal.3")
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                        }
+                    }
+                }
+                .padding(AppTheme.padding)
+                .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: AppTheme.cardRadius))
             }
+            .padding(AppTheme.padding)
+        }
+        .background(AppTheme.background.ignoresSafeArea())
+        .sheet(isPresented: $showSettings) {
+            NavigationStack {
+                Form { SettingsControls(showScreenshotToggle: true) }
+                    .navigationTitle("Scan preferences")
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { showSettings = false }
+                        }
+                    }
+            }
+            .tint(AppTheme.accent)
         }
     }
 }
@@ -84,7 +132,7 @@ struct AIModeControls: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Toggle(
-                "Multimodal AI (Apple Intelligence)",
+                "Intelligent photo review",
                 isOn: Binding(
                     get: { vm.isMultimodalActive },
                     set: { vm.preferMultimodalAI = $0 }
@@ -95,7 +143,7 @@ struct AIModeControls: View {
             HStack(alignment: .top, spacing: 6) {
                 Image(systemName: "sparkles")
                     .font(.caption)
-                    .foregroundStyle(vm.isMultimodalActive ? .purple : .secondary)
+                    .foregroundStyle(vm.isMultimodalActive ? AppTheme.accent : Color.secondary)
                 Text(statusDescription)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -132,7 +180,7 @@ struct SettingsControls: View {
 
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Match strictness")
+                Text("Match tolerance")
                 Spacer()
                 Text(String(format: "%.2f", vm.threshold))
                     .monospacedDigit()
@@ -150,9 +198,9 @@ struct SettingsControls: View {
 
         VStack(alignment: .leading, spacing: 4) {
             Toggle(isOn: $vm.skipFavorites) {
-                Label("Skip favorites", systemImage: "heart.fill")
+                Label("Protect favorites", systemImage: "heart.fill")
             }
-            .tint(.pink)
+            .tint(AppTheme.accent)
             Text(favoritesCaption)
                 .font(.caption)
                 .foregroundStyle(vm.needsRescanForFavorites ? .orange : .secondary)
@@ -177,10 +225,12 @@ struct SettingsControls: View {
 
 struct ScanningView: View {
     @Environment(ScanViewModel.self) private var vm
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var glowing = false
 
     private var ringGradient: AngularGradient {
         AngularGradient(
-            gradient: Gradient(colors: [.blue, .cyan, .purple, .blue]),
+            gradient: Gradient(colors: [AppTheme.accent, AppTheme.accent.opacity(0.65), AppTheme.accent]),
             center: .center
         )
     }
@@ -218,7 +268,7 @@ struct ScanningView: View {
                         .trim(from: 0, to: max(vm.progress, 0.01))
                         .stroke(ringGradient, style: StrokeStyle(lineWidth: 12, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                        .animation(.easeOut(duration: 0.2), value: vm.progress)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: vm.progress)
 
                     VStack(spacing: 4) {
                         Text("\(Int((vm.progress * 100).rounded()))%")
@@ -233,11 +283,22 @@ struct ScanningView: View {
                 }
             }
             .frame(width: 176, height: 176)
+            .shadow(color: AppTheme.accent.opacity(glowing ? 0.28 : 0.08), radius: glowing ? 22 : 8)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { glowing = true }
+            }
 
             VStack(spacing: 6) {
                 Text(vm.totalCount == 0 ? "Preparing your photo library" : "Analyzing your photos")
                     .font(.title3.weight(.semibold))
-                Text("Comparing visual similarity privately on your iPhone.")
+                TimelineView(.periodic(from: .now, by: 3)) { context in
+                    let messages = ["Analyzing your photo library…", "Examining visual details…", "Processing photos privately…"]
+                    let index = Int(context.date.timeIntervalSince1970 / 3) % messages.count
+                    Text(vm.totalCount == 0 ? "Preparing your library…" : messages[index])
+                        .contentTransition(.opacity)
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: index)
+                }
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -305,6 +366,8 @@ struct ScanningView: View {
             .controlSize(.large)
             .padding(.bottom, 16)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AppTheme.background.ignoresSafeArea())
     }
 
     private func statColumn(title: String, value: String, alignment: HorizontalAlignment = .leading) -> some View {
