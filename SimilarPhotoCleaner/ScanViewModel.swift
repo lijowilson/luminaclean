@@ -1,0 +1,631 @@
+import Combine
+import os
+import Photos
+import SwiftUI
+
+@MainActor
+final class ScanViewModel: ObservableObject {
+    enum Phase { case idle, needsPermission, scanning, results }
+
+    // MARK: - State
+
+    @Published private(set) var phase: Phase = .idle
+    @Published private(set) var progress: Double = 0
+    @Published private(set) var scannedCount = 0
+    @Published private(set) var totalCount = 0
+    @Published private(set) var analyzedCount = 0
+    @Published private(set) var skippedCount = 0
+    @Published private(set) var isGrouping = false
+    @Published private(set) var isDeleting = false
+    @Published private(set) var groupingStatus = "Finding similar photos…"
+    @Published private(set) var groups: [SimilarGroup] = []
+    @Published private(set) var deletedTotal = 0
+    @Published private(set) var markedForDeletion: Set<String> = []
+    @Published var errorMessage: String?
+
+    // MARK: - AI State & Settings
+
+    @Published private(set) var multimodalSupport: MultimodalAISupport
+    @Published private(set) var isRunningMultimodalAI = false
+    @Published private(set) var aiReviewedCount = 0
+    @Published private(set) var aiTotalGroups = 0
+    @Published private(set) var aiFilteredCount = 0
+
+    @Published var preferMultimodalAI = true {
+        didSet {
+            guard oldValue != preferMultimodalAI else { return }
+            AppLog.ai.notice("User toggled preferMultimodalAI=\(self.preferMultimodalAI) (supported=\(self.multimodalSupport.isAvailable))")
+            if phase == .results {
+                if isMultimodalActive {
+                    startMultimodalReviewPass()
+                } else {
+                    aiReviewTask?.cancel()
+                    isRunningMultimodalAI = false
+                    regroup(debounce: false)
+                }
+            }
+        }
+    }
+
+    var isMultimodalActive: Bool {
+        preferMultimodalAI && multimodalSupport.isAvailable
+    }
+
+    // MARK: - Matching Settings
+
+    @Published var includeScreenshots = false
+
+    /// When on, photos marked as Favorite in the Photos app are excluded from
+    /// comparison entirely, so they can never be grouped or marked for deletion.
+    @Published var skipFavorites = true {
+        didSet {
+            guard oldValue != skipFavorites else { return }
+            AppLog.scan.notice("User toggled skipFavorites=\(self.skipFavorites) (lastScanIncludedFavorites=\(self.lastScanIncludedFavorites))")
+            if phase == .results { regroup(debounce: false) }
+        }
+    }
+
+    @Published private(set) var favoritesExcludedCount = 0
+    @Published private(set) var lastScanIncludedFavorites = false
+
+    /// True when the user turned "Skip favorites" off after a scan that excluded them.
+    var needsRescanForFavorites: Bool {
+        phase == .results && !skipFavorites && !lastScanIncludedFavorites
+    }
+
+    @Published var timeWindow: TimeWindow = .thirtyMinutes {
+        didSet { if phase == .results, oldValue != timeWindow { regroup() } }
+    }
+
+    /// Max feature-print distance. Lower = stricter (near-identical only).
+    @Published var threshold: Float = 0.45 {
+        didSet { if phase == .results, oldValue != threshold { regroup() } }
+    }
+
+    // MARK: - Private
+
+    private let analyzer = PhotoAnalyzer()
+    private var analyzed: [AnalyzedPhoto] = []
+    private var qualityCache: [String: PhotoAnalyzer.QualityEvaluation] = [:]
+    private var scanTask: Task<Void, Never>?
+    private var regroupTask: Task<Void, Never>?
+    private var aiReviewTask: Task<Void, Never>?
+
+    init() {
+        let support = PhotoAnalyzer.checkMultimodalSupport()
+        self.multimodalSupport = support
+        switch support {
+        case .available:
+            AppLog.ai.notice("On-device Apple Intelligence multimodal AI is AVAILABLE")
+        case .unavailable(let reason):
+            AppLog.ai.notice("Multimodal AI unavailable (\(reason, privacy: .public))")
+        }
+    }
+
+    var markedCount: Int { markedForDeletion.count }
+
+    func markedCount(in group: SimilarGroup) -> Int {
+        group.items.filter { markedForDeletion.contains($0.id) }.count
+    }
+
+    func refreshCapabilitiesOnForeground() {
+        let updated = PhotoAnalyzer.checkMultimodalSupport()
+        if updated != multimodalSupport {
+            multimodalSupport = updated
+            AppLog.ai.notice("Updated multimodal AI availability on foreground: available=\(updated.isAvailable)")
+        }
+        recheckPermissionIfNeeded()
+    }
+
+    // MARK: - Scanning
+
+    func startScan() {
+        multimodalSupport = PhotoAnalyzer.checkMultimodalSupport()
+        AppLog.scan.notice("startScan tapped (includeScreenshots=\(self.includeScreenshots), threshold=\(self.threshold, format: .fixed(precision: 2)), window=\(self.timeWindow.rawValue, privacy: .public), multimodalActive=\(self.isMultimodalActive))")
+        scanTask?.cancel()
+        regroupTask?.cancel()
+        aiReviewTask?.cancel()
+        isRunningMultimodalAI = false
+        scanTask = Task { await self.requestAccessAndScan() }
+    }
+
+    func cancelScan() {
+        AppLog.scan.notice("User cancelled scan at \(self.scannedCount)/\(self.totalCount)")
+        scanTask?.cancel()
+    }
+
+    func cancelMultimodalReview() {
+        AppLog.ai.notice("User paused multimodal AI review at \(self.aiReviewedCount)/\(self.aiTotalGroups)")
+        aiReviewTask?.cancel()
+        isRunningMultimodalAI = false
+    }
+
+    func recheckPermissionIfNeeded() {
+        guard phase == .needsPermission else { return }
+        let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        AppLog.scan.notice("Rechecked photo authorization on foreground: \(Self.describe(status), privacy: .public)")
+        if status == .authorized || status == .limited {
+            phase = .idle
+        }
+    }
+
+    private func requestAccessAndScan() async {
+        let status = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+        AppLog.scan.notice("Photo library authorization status: \(Self.describe(status), privacy: .public)")
+        guard status == .authorized || status == .limited else {
+            phase = .needsPermission
+            return
+        }
+        await runScan()
+    }
+
+    private func runScan() async {
+        let scanStart = ContinuousClock.now
+        phase = .scanning
+        progress = 0
+        scannedCount = 0
+        totalCount = 0
+        analyzedCount = 0
+        skippedCount = 0
+        aiFilteredCount = 0
+        analyzed = []
+        qualityCache = [:]
+        groups = []
+        markedForDeletion = []
+
+        let skipScreenshots = !includeScreenshots
+        let skipFavs = skipFavorites
+        favoritesExcludedCount = 0
+        lastScanIncludedFavorites = !skipFavs
+        let fetchStart = ContinuousClock.now
+        AppLog.scan.notice("Fetching PHAssets from library (skipScreenshots=\(skipScreenshots), skipFavorites=\(skipFavs))")
+
+        let fetchSummary: (assets: [PHAsset], totalFetched: Int, screenshotsExcluded: Int, favoritesExcluded: Int) = await Task.detached(priority: .userInitiated) {
+            let fetchOptions = PHFetchOptions()
+            fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
+            let fetched = PHAsset.fetchAssets(with: .image, options: fetchOptions)
+
+            var list: [PHAsset] = []
+            list.reserveCapacity(fetched.count)
+            var screenshots = 0
+            var favorites = 0
+            fetched.enumerateObjects { asset, _, _ in
+                if skipFavs && asset.isFavorite {
+                    favorites += 1
+                    return
+                }
+                if skipScreenshots && asset.mediaSubtypes.contains(.photoScreenshot) {
+                    screenshots += 1
+                    return
+                }
+                list.append(asset)
+            }
+            return (list, fetched.count, screenshots, favorites)
+        }.value
+
+        favoritesExcludedCount = fetchSummary.favoritesExcluded
+
+        if Task.isCancelled {
+            AppLog.scan.notice("Scan cancelled during asset fetch")
+            phase = .idle
+            return
+        }
+
+        let assets = fetchSummary.assets
+        totalCount = assets.count
+        AppLog.scan.notice("Fetched \(fetchSummary.totalFetched) images in \(fetchStart.duration(to: .now), privacy: .public) (excludedScreenshots=\(fetchSummary.screenshotsExcluded), excludedFavorites=\(fetchSummary.favoritesExcluded), toScan=\(assets.count))")
+
+        guard !assets.isEmpty else {
+            AppLog.scan.notice("No assets to scan")
+            phase = .results
+            isGrouping = false
+            return
+        }
+
+        let analyzer = self.analyzer
+        let maxConcurrency = 3
+        var nextIndex = 0
+        var completed = 0
+        var skipped = 0
+        var skipBreakdown: [PhotoAnalyzer.SkipReason: Int] = [:]
+        var loggedSkips = 0
+        var lastUIUpdate = ContinuousClock.now
+
+        AppLog.scan.notice("Starting sliding-window analysis (maxConcurrency=\(maxConcurrency))")
+
+        await withTaskGroup(of: PhotoAnalyzer.AnalysisOutcome.self) { group in
+            let initialCount = min(maxConcurrency, assets.count)
+            for _ in 0..<initialCount {
+                let asset = assets[nextIndex]
+                nextIndex += 1
+                group.addTask { await analyzer.analyze(asset) }
+            }
+
+            while let outcome = await group.next() {
+                completed += 1
+
+                switch outcome {
+                case .analyzed(let photo, let imageLoadMs, let visionMs):
+                    analyzed.append(photo)
+                    if completed <= 3 {
+                        AppLog.scan.notice("Sample photo #\(completed) analyzed: load=\(imageLoadMs)ms, vision=\(visionMs)ms")
+                    }
+                case .skipped(let assetID, let reason, let detail, let imageLoadMs):
+                    skipped += 1
+                    skipBreakdown[reason, default: 0] += 1
+                    if loggedSkips < 20 {
+                        loggedSkips += 1
+                        let detailText = detail ?? "none"
+                        AppLog.scan.warning("Skipped photo #\(completed) asset=\(assetID, privacy: .public) reason=\(reason.rawValue, privacy: .public) load=\(imageLoadMs)ms detail=\(detailText, privacy: .public)")
+                    }
+                }
+
+                if completed % 250 == 0 {
+                    let elapsedSec = max(Double(scanStart.duration(to: .now).components.seconds), 1)
+                    let rate = Double(completed) / elapsedSec
+                    AppLog.scan.notice("Progress: \(completed)/\(assets.count) (analyzed=\(self.analyzed.count), skipped=\(skipped), ~\(rate, format: .fixed(precision: 1)) photos/s)")
+                }
+
+                // Update UI immediately for the first 5 photos, then throttle to ~15 Hz.
+                let now = ContinuousClock.now
+                if completed <= 5 || completed == assets.count || lastUIUpdate.duration(to: now) >= .milliseconds(65) {
+                    scannedCount = completed
+                    analyzedCount = analyzed.count
+                    skippedCount = skipped
+                    progress = Double(completed) / Double(assets.count)
+                    lastUIUpdate = now
+                }
+
+                if Task.isCancelled {
+                    group.cancelAll()
+                    break
+                }
+
+                if nextIndex < assets.count {
+                    let asset = assets[nextIndex]
+                    nextIndex += 1
+                    group.addTask { await analyzer.analyze(asset) }
+                }
+            }
+        }
+
+        scannedCount = completed
+        analyzedCount = analyzed.count
+        skippedCount = skipped
+        progress = Double(completed) / Double(max(assets.count, 1))
+
+        if Task.isCancelled {
+            AppLog.scan.notice("Scan cancelled after \(completed)/\(assets.count) photos")
+            phase = .idle
+            return
+        }
+
+        let summary = skipBreakdown
+            .map { "\($0.key.rawValue)=\($0.value)" }
+            .sorted()
+            .joined(separator: ", ")
+        let totalElapsed = scanStart.duration(to: .now)
+        AppLog.scan.notice("Scan finished in \(totalElapsed, privacy: .public): analyzed=\(self.analyzed.count), skipped=\(skipped) [\(summary.isEmpty ? "none" : summary, privacy: .public)]")
+
+        phase = .results
+        regroup(debounce: false)
+    }
+
+    // MARK: - Grouping & AI Quality Scoring
+
+    /// Rebuilds groups from the analyzed photos (no re-scanning of feature prints).
+    func regroup(debounce: Bool = true) {
+        regroupTask?.cancel()
+        aiReviewTask?.cancel()
+        isRunningMultimodalAI = false
+        aiFilteredCount = 0
+
+        // Favorites never take part in comparison when "Skip favorites" is on
+        // (also catches photos favorited after they were scanned).
+        let photos: [AnalyzedPhoto]
+        if skipFavorites {
+            photos = analyzed.filter { !$0.asset.isFavorite }
+            let dropped = analyzed.count - photos.count
+            if dropped > 0 {
+                AppLog.grouping.notice("Excluded \(dropped) favorite photo(s) from comparison")
+            }
+        } else {
+            photos = analyzed
+        }
+        let threshold = self.threshold
+        let window = timeWindow.seconds
+        let existingCache = qualityCache
+        let analyzer = self.analyzer
+
+        isGrouping = true
+        groupingStatus = "Finding similar photos…"
+
+        regroupTask = Task {
+            if debounce {
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                if Task.isCancelled { return }
+            }
+
+            let groupStart = ContinuousClock.now
+            AppLog.grouping.notice("Starting clustering on \(photos.count) photos (threshold=\(threshold, format: .fixed(precision: 2)), window=\(window))")
+
+            var newGroups = await Task.detached(priority: .userInitiated) {
+                GroupBuilder.build(photos: photos, threshold: threshold, window: window)
+            }.value
+
+            if Task.isCancelled { return }
+
+            AppLog.grouping.notice("Clustering finished in \(groupStart.duration(to: .now), privacy: .public): \(newGroups.count) groups")
+
+            // Stage 2A: Score grouped photos using Vision Aesthetics + Face + Sharpness.
+            let assetsToScore = newGroups
+                .flatMap(\.items)
+                .map(\.asset)
+                .filter { existingCache[$0.localIdentifier] == nil }
+
+            var mergedCache = existingCache
+            if !assetsToScore.isEmpty {
+                groupingStatus = "Scoring aesthetics & faces (\(assetsToScore.count) photos)…"
+                let scoreStart = ContinuousClock.now
+                AppLog.grouping.notice("Running Vision quality scoring on \(assetsToScore.count) grouped photos")
+
+                let computed: [(String, PhotoAnalyzer.QualityEvaluation)] = await withTaskGroup(
+                    of: (String, PhotoAnalyzer.QualityEvaluation).self
+                ) { group in
+                    let maxConcurrency = 3
+                    var nextIndex = 0
+                    let initial = min(maxConcurrency, assetsToScore.count)
+                    for _ in 0..<initial {
+                        let asset = assetsToScore[nextIndex]
+                        nextIndex += 1
+                        group.addTask { (asset.localIdentifier, await analyzer.evaluateQuality(for: asset)) }
+                    }
+
+                    var results: [(String, PhotoAnalyzer.QualityEvaluation)] = []
+                    results.reserveCapacity(assetsToScore.count)
+                    while let pair = await group.next() {
+                        results.append(pair)
+                        if Task.isCancelled {
+                            group.cancelAll()
+                            break
+                        }
+                        if nextIndex < assetsToScore.count {
+                            let asset = assetsToScore[nextIndex]
+                            nextIndex += 1
+                            group.addTask { (asset.localIdentifier, await analyzer.evaluateQuality(for: asset)) }
+                        }
+                    }
+                    return results
+                }
+
+                if Task.isCancelled { return }
+                for (id, eval) in computed {
+                    mergedCache[id] = eval
+                }
+                AppLog.grouping.notice("Vision quality scoring finished in \(scoreStart.duration(to: .now), privacy: .public)")
+            }
+
+            self.qualityCache = mergedCache
+
+            for idx in newGroups.indices {
+                var groupMethod: ScoringMethod = .classicVision
+                for itemIdx in newGroups[idx].items.indices {
+                    let id = newGroups[idx].items[itemIdx].id
+                    let eval = mergedCache[id]
+                    if eval?.method == .visionAesthetics {
+                        groupMethod = .visionAesthetics
+                    }
+                    newGroups[idx].items[itemIdx] = GroupItem(
+                        asset: newGroups[idx].items[itemIdx].asset,
+                        score: eval?.score ?? 0
+                    )
+                }
+                newGroups[idx].scoringMethod = groupMethod
+                if let best = newGroups[idx].items.max(by: { $0.score < $1.score }) {
+                    newGroups[idx].bestID = best.id
+                }
+            }
+
+            self.groups = newGroups
+            self.markedForDeletion = Self.defaultMarks(for: newGroups)
+            self.isGrouping = false
+            AppLog.grouping.notice("Results ready: \(newGroups.count) groups, \(self.markedForDeletion.count) marked for deletion")
+
+            // Stage 2B: Optionally refine groups in the background with on-device Apple Intelligence.
+            if self.isMultimodalActive && !newGroups.isEmpty {
+                self.startMultimodalReviewPass()
+            }
+        }
+    }
+
+    // MARK: - Multimodal Apple Intelligence Review
+
+    func startMultimodalReviewPass() {
+        aiReviewTask?.cancel()
+        guard isMultimodalActive else { return }
+
+        let targetGroupIDs = groups
+            .filter { $0.scoringMethod != .multimodalAI }
+            .map(\.id)
+        guard !targetGroupIDs.isEmpty else { return }
+
+        isRunningMultimodalAI = true
+        aiReviewedCount = 0
+        aiTotalGroups = targetGroupIDs.count
+        let analyzer = self.analyzer
+
+        AppLog.ai.notice("Starting Apple Intelligence multimodal review for \(targetGroupIDs.count) group(s)")
+
+        aiReviewTask = Task {
+            for groupID in targetGroupIDs {
+                if Task.isCancelled { break }
+                guard let currentGroup = self.groups.first(where: { $0.id == groupID }) else {
+                    self.aiReviewedCount += 1
+                    continue
+                }
+                if currentGroup.scoringMethod == .multimodalAI {
+                    self.aiReviewedCount += 1
+                    continue
+                }
+
+                if let verdict = await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items) {
+                    if Task.isCancelled { break }
+                    self.applyMultimodalVerdict(verdict, toGroupID: groupID)
+                }
+
+                self.aiReviewedCount += 1
+            }
+
+            self.isRunningMultimodalAI = false
+            AppLog.ai.notice("Multimodal AI pass finished (reviewed=\(self.aiReviewedCount)/\(self.aiTotalGroups), falsePositivesRemoved=\(self.aiFilteredCount))")
+        }
+    }
+
+    /// Prioritizes on-demand Apple Intelligence verification for a single group in `GroupDetailView`.
+    func verifySingleGroupWithAI(_ groupID: UUID) async {
+        guard multimodalSupport.isAvailable else { return }
+        guard let currentGroup = groups.first(where: { $0.id == groupID }) else { return }
+        AppLog.ai.notice("On-demand multimodal AI review requested for group \(groupID.uuidString, privacy: .public)")
+        if let verdict = await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items) {
+            applyMultimodalVerdict(verdict, toGroupID: groupID)
+        }
+    }
+
+    private func applyMultimodalVerdict(_ verdict: PhotoAnalyzer.MultimodalGroupVerdict, toGroupID groupID: UUID) {
+        guard let idx = groups.firstIndex(where: { $0.id == groupID }) else { return }
+        let group = groups[idx]
+
+        if !verdict.areTrulySimilar {
+            // False-positive group: unmark all photos in it and remove the group.
+            for item in group.items {
+                markedForDeletion.remove(item.id)
+            }
+            groups.remove(at: idx)
+            aiFilteredCount += 1
+            return
+        }
+
+        var updatedGroup = group
+        updatedGroup.scoringMethod = .multimodalAI
+        updatedGroup.aiReason = verdict.reason
+
+        if let bestAssetID = verdict.bestAssetID,
+           updatedGroup.items.contains(where: { $0.id == bestAssetID }) {
+            let oldBestID = updatedGroup.bestID
+            updatedGroup.bestID = bestAssetID
+
+            // Update marks in this group if the best keeper changed:
+            // never mark the new best keeper or favorites; mark the old keeper if not a favorite.
+            if oldBestID != bestAssetID {
+                markedForDeletion.remove(bestAssetID)
+                if let oldItem = updatedGroup.items.first(where: { $0.id == oldBestID }), !oldItem.isFavorite {
+                    markedForDeletion.insert(oldBestID)
+                }
+            }
+        }
+
+        groups[idx] = updatedGroup
+    }
+
+    /// Default: in every group keep the suggested best photo and any favorites,
+    /// and mark everything else for deletion.
+    private static func defaultMarks(for groups: [SimilarGroup]) -> Set<String> {
+        var marks = Set<String>()
+        for group in groups {
+            for item in group.items where item.id != group.bestID && !item.isFavorite {
+                marks.insert(item.id)
+            }
+        }
+        return marks
+    }
+
+    // MARK: - Marking
+
+    /// Toggles a photo between keep and delete. Refuses to mark the last
+    /// remaining keeper in a group, so a group can never be wiped out entirely.
+    func toggleMark(_ item: GroupItem, in group: SimilarGroup) {
+        if markedForDeletion.contains(item.id) {
+            markedForDeletion.remove(item.id)
+        } else {
+            let otherKeepers = group.items.filter {
+                $0.id != item.id && !markedForDeletion.contains($0.id)
+            }
+            guard !otherKeepers.isEmpty else { return }
+            markedForDeletion.insert(item.id)
+        }
+    }
+
+    // MARK: - Deleting
+
+    /// Deletes marked photos (all groups, or just one group).
+    /// iOS shows its own confirmation, and deleted photos go to Recently Deleted.
+    func deleteMarked(in group: SimilarGroup? = nil) async {
+        guard !isDeleting else { return }
+
+        let ids: Set<String>
+        if let group {
+            ids = Set(group.items.map(\.id)).intersection(markedForDeletion)
+        } else {
+            ids = markedForDeletion
+        }
+        guard !ids.isEmpty else { return }
+
+        let assetsToDelete = groups
+            .flatMap(\.items)
+            .filter { ids.contains($0.id) }
+            .map(\.asset)
+
+        isDeleting = true
+        defer { isDeleting = false }
+
+        AppLog.deletion.notice("Requesting PhotoKit deletion of \(assetsToDelete.count) photo(s)")
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                PHAssetChangeRequest.deleteAssets(assetsToDelete as NSArray)
+            }
+            AppLog.deletion.notice("Successfully deleted \(ids.count) photo(s)")
+            deletedTotal += ids.count
+            removeFromState(ids: ids)
+        } catch {
+            let nsError = error as NSError
+            let cancelled = nsError.domain == PHPhotosErrorDomain
+                && nsError.code == PHPhotosError.Code.userCancelled.rawValue
+            if cancelled {
+                AppLog.deletion.notice("User cancelled PhotoKit delete dialog")
+            } else {
+                AppLog.deletion.error("Failed to delete \(ids.count) photo(s): \(error.localizedDescription, privacy: .public)")
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func removeFromState(ids: Set<String>) {
+        analyzed.removeAll { ids.contains($0.id) }
+        for id in ids { qualityCache.removeValue(forKey: id) }
+
+        var updated: [SimilarGroup] = []
+        for var group in groups {
+            group.items.removeAll { ids.contains($0.id) }
+            guard group.items.count >= 2 else { continue }
+            if !group.items.contains(where: { $0.id == group.bestID }) {
+                group.bestID = (group.items.max { $0.score < $1.score } ?? group.items[0]).id
+            }
+            updated.append(group)
+        }
+        groups = updated
+
+        let remaining = Set(updated.flatMap(\.items).map(\.id))
+        markedForDeletion = markedForDeletion.intersection(remaining)
+    }
+
+    private static func describe(_ status: PHAuthorizationStatus) -> String {
+        switch status {
+        case .notDetermined: return "notDetermined"
+        case .restricted: return "restricted"
+        case .denied: return "denied"
+        case .authorized: return "authorized"
+        case .limited: return "limited"
+        @unknown default: return "unknown(\(status.rawValue))"
+        }
+    }
+}

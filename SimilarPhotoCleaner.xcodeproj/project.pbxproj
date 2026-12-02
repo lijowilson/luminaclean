@@ -1,0 +1,347 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1D0D331D47B344AA40A0A91D /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B75643EF927B93CA3585CEAC /* Models.swift */; };
+		3C507C01FE35E0560DD71476 /* ImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C489BEEE63DD3999ACBAB2F5 /* ImageLoader.swift */; };
+		6F70B51A0248C387BE18DA8B /* PhotoAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B145D7C4373503D0B13763CE /* PhotoAnalyzer.swift */; };
+		81EB00996FC35D12249B14B2 /* ScanViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E06EA25F1B81F19119D5DF15 /* ScanViewModel.swift */; };
+		9F14442BBD8C282A4A30484E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19224CA00BAD62F3A06F0D0B /* ContentView.swift */; };
+		B3A00057DA9015058C9B4558 /* GroupBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = B04851A47A05F2030DB56437 /* GroupBuilder.swift */; };
+		B3E5509F9877CB138701677D /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = A61BE7C429BF243AD0ED75A8 /* Components.swift */; };
+		CFF8889C660C1449982F4F9C /* SimilarPhotoCleanerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 566367442D0BC0ABE7624E59 /* SimilarPhotoCleanerApp.swift */; };
+		E57FA92705A0CF0CBA04993E /* GroupDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4022698635BBB87C5FAB9959 /* GroupDetailView.swift */; };
+		FBABD4B0EF32599A44E08807 /* ResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BB791EDCCB46609C3913A0A /* ResultsView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		19224CA00BAD62F3A06F0D0B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		3D5493193E8A14949CA028FC /* SimilarPhotoCleaner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SimilarPhotoCleaner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4022698635BBB87C5FAB9959 /* GroupDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupDetailView.swift; sourceTree = "<group>"; };
+		566367442D0BC0ABE7624E59 /* SimilarPhotoCleanerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimilarPhotoCleanerApp.swift; sourceTree = "<group>"; };
+		8BB791EDCCB46609C3913A0A /* ResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsView.swift; sourceTree = "<group>"; };
+		A61BE7C429BF243AD0ED75A8 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		B04851A47A05F2030DB56437 /* GroupBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupBuilder.swift; sourceTree = "<group>"; };
+		B145D7C4373503D0B13763CE /* PhotoAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoAnalyzer.swift; sourceTree = "<group>"; };
+		B75643EF927B93CA3585CEAC /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		C489BEEE63DD3999ACBAB2F5 /* ImageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageLoader.swift; sourceTree = "<group>"; };
+		E06EA25F1B81F19119D5DF15 /* ScanViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanViewModel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		4CE5523FC332C5AAE2D0A73A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3D5493193E8A14949CA028FC /* SimilarPhotoCleaner.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A83EC19711C91E623B0F1234 = {
+			isa = PBXGroup;
+			children = (
+				BEEF2A392179245D151CCF41 /* SimilarPhotoCleaner */,
+				4CE5523FC332C5AAE2D0A73A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BEEF2A392179245D151CCF41 /* SimilarPhotoCleaner */ = {
+			isa = PBXGroup;
+			children = (
+				A61BE7C429BF243AD0ED75A8 /* Components.swift */,
+				19224CA00BAD62F3A06F0D0B /* ContentView.swift */,
+				B04851A47A05F2030DB56437 /* GroupBuilder.swift */,
+				4022698635BBB87C5FAB9959 /* GroupDetailView.swift */,
+				C489BEEE63DD3999ACBAB2F5 /* ImageLoader.swift */,
+				B75643EF927B93CA3585CEAC /* Models.swift */,
+				B145D7C4373503D0B13763CE /* PhotoAnalyzer.swift */,
+				8BB791EDCCB46609C3913A0A /* ResultsView.swift */,
+				E06EA25F1B81F19119D5DF15 /* ScanViewModel.swift */,
+				566367442D0BC0ABE7624E59 /* SimilarPhotoCleanerApp.swift */,
+			);
+			path = SimilarPhotoCleaner;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A1E726DF0DA43C3AB9D35B0C /* SimilarPhotoCleaner */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1A432B10C0D2407714850C43 /* Build configuration list for PBXNativeTarget "SimilarPhotoCleaner" */;
+			buildPhases = (
+				D52A6038433C991DB551C5BE /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SimilarPhotoCleaner;
+			packageProductDependencies = (
+			);
+			productName = SimilarPhotoCleaner;
+			productReference = 3D5493193E8A14949CA028FC /* SimilarPhotoCleaner.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		48970A7AE5D9737820826089 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					A1E726DF0DA43C3AB9D35B0C = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = D578959AD650B2F1D8DC1C64 /* Build configuration list for PBXProject "SimilarPhotoCleaner" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = A83EC19711C91E623B0F1234;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4CE5523FC332C5AAE2D0A73A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A1E726DF0DA43C3AB9D35B0C /* SimilarPhotoCleaner */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D52A6038433C991DB551C5BE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B3E5509F9877CB138701677D /* Components.swift in Sources */,
+				9F14442BBD8C282A4A30484E /* ContentView.swift in Sources */,
+				B3A00057DA9015058C9B4558 /* GroupBuilder.swift in Sources */,
+				E57FA92705A0CF0CBA04993E /* GroupDetailView.swift in Sources */,
+				3C507C01FE35E0560DD71476 /* ImageLoader.swift in Sources */,
+				1D0D331D47B344AA40A0A91D /* Models.swift in Sources */,
+				6F70B51A0248C387BE18DA8B /* PhotoAnalyzer.swift in Sources */,
+				FBABD4B0EF32599A44E08807 /* ResultsView.swift in Sources */,
+				81EB00996FC35D12249B14B2 /* ScanViewModel.swift in Sources */,
+				CFF8889C660C1449982F4F9C /* SimilarPhotoCleanerApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		78BDC06DD913D9738E712A2E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = KBG76QT32K;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A463F238DE94B66C03BE6903 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Photo Cleaner";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Photo Cleaner reads your photo library to find similar photos and deletes only the ones you approve.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lijo.photocleaner;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A682E16D5D12835EFFF27047 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Photo Cleaner";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Photo Cleaner reads your photo library to find similar photos and deletes only the ones you approve.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lijo.photocleaner;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		F32D2F9EC7F4794C66A5E82B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = KBG76QT32K;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1A432B10C0D2407714850C43 /* Build configuration list for PBXNativeTarget "SimilarPhotoCleaner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A463F238DE94B66C03BE6903 /* Debug */,
+				A682E16D5D12835EFFF27047 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D578959AD650B2F1D8DC1C64 /* Build configuration list for PBXProject "SimilarPhotoCleaner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				78BDC06DD913D9738E712A2E /* Debug */,
+				F32D2F9EC7F4794C66A5E82B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 48970A7AE5D9737820826089 /* Project object */;
+}

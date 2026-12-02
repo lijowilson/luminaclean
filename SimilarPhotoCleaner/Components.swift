@@ -1,0 +1,114 @@
+import Photos
+import SwiftUI
+
+/// Square thumbnail loaded from a PHAsset.
+struct AssetThumbnail: View {
+    let asset: PHAsset
+    let side: CGFloat
+    @State private var image: UIImage?
+
+    var body: some View {
+        ZStack {
+            Color.secondary.opacity(0.2)
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            }
+        }
+        .frame(width: side, height: side)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .task(id: asset.localIdentifier) {
+            image = await ImageLoader.load(
+                asset,
+                targetSize: CGSize(width: side * 3, height: side * 3),
+                contentMode: .aspectFill,
+                allowNetwork: true
+            )
+        }
+    }
+}
+
+/// Large photo with keep/delete toggle, used in the group detail screen.
+struct PhotoCard: View {
+    let item: GroupItem
+    let isBest: Bool
+    let isMarked: Bool
+    let onToggle: () -> Void
+
+    @State private var image: UIImage?
+
+    var body: some View {
+        VStack(spacing: 10) {
+            ZStack(alignment: .topLeading) {
+                photo
+                    .opacity(isMarked ? 0.45 : 1)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                HStack(spacing: 6) {
+                    if isBest { badge("Suggested keep", "star.fill", .green) }
+                    if item.isFavorite { badge("Favorite", "heart.fill", .pink) }
+                    if isMarked { badge("Will delete", "trash.fill", .red) }
+                }
+                .padding(8)
+            }
+
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(dateText)
+                        .font(.subheadline)
+                    Text("\(item.asset.pixelWidth) × \(item.asset.pixelHeight)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button(
+                    isMarked ? "Keep" : "Delete",
+                    systemImage: isMarked ? "arrow.uturn.backward" : "trash",
+                    action: onToggle
+                )
+                .buttonStyle(.bordered)
+                .tint(isMarked ? .blue : .red)
+            }
+        }
+        .task(id: item.id) {
+            image = await ImageLoader.load(
+                item.asset,
+                targetSize: CGSize(width: 900, height: 900),
+                contentMode: .aspectFit,
+                allowNetwork: true
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var photo: some View {
+        if let image {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .frame(maxHeight: 460)
+        } else {
+            Rectangle()
+                .fill(Color.secondary.opacity(0.2))
+                .aspectRatio(
+                    CGFloat(max(item.asset.pixelWidth, 1)) / CGFloat(max(item.asset.pixelHeight, 1)),
+                    contentMode: .fit
+                )
+                .frame(maxHeight: 460)
+        }
+    }
+
+    private var dateText: String {
+        item.asset.creationDate?.formatted(date: .abbreviated, time: .shortened) ?? "Unknown date"
+    }
+
+    private func badge(_ text: String, _ symbol: String, _ color: Color) -> some View {
+        Label(text, systemImage: symbol)
+            .font(.caption.bold())
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(color, in: Capsule())
+            .foregroundStyle(.white)
+    }
+}
