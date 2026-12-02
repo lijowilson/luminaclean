@@ -74,8 +74,7 @@ struct ScanViewModelTests {
             multimodalSupport: .unavailable(reason: "Test")
         )
 
-        vm.startScan()
-        try? await Task.sleep(for: .milliseconds(50))
+        await vm.startScan().value
 
         #expect(vm.phase == .needsPermission)
     }
@@ -89,8 +88,7 @@ struct ScanViewModelTests {
             multimodalSupport: .unavailable(reason: "Test")
         )
 
-        vm.startScan()
-        try? await Task.sleep(for: .milliseconds(50))
+        await vm.startScan().value
         #expect(vm.phase == .needsPermission)
 
         library.status = .authorized
@@ -108,8 +106,7 @@ struct ScanViewModelTests {
             multimodalSupport: .unavailable(reason: "Test")
         )
 
-        vm.startScan()
-        try? await Task.sleep(for: .milliseconds(50))
+        await vm.startScan().value
 
         #expect(vm.phase == .results)
         #expect(vm.groups.isEmpty)
