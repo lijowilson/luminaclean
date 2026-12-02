@@ -27,7 +27,7 @@ struct PhotoLibraryService: PhotoLibraryServicing {
     }
 
     func fetchImageAssets(skipScreenshots: Bool, skipFavorites: Bool) async -> PhotoFetchSummary {
-        await Task.detached(priority: .userInitiated) {
+        let worker = Task.detached(priority: .userInitiated) {
             let fetchOptions = PHFetchOptions()
             fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
             let fetched = PHAsset.fetchAssets(with: .image, options: fetchOptions)
@@ -36,14 +36,16 @@ struct PhotoLibraryService: PhotoLibraryServicing {
             list.reserveCapacity(fetched.count)
             var screenshots = 0
             var favorites = 0
-            fetched.enumerateObjects { asset, _, _ in
+            for index in 0..<fetched.count {
+                if Task.isCancelled { break }
+                let asset = fetched.object(at: index)
                 if skipFavorites && asset.isFavorite {
                     favorites += 1
-                    return
+                    continue
                 }
                 if skipScreenshots && asset.mediaSubtypes.contains(.photoScreenshot) {
                     screenshots += 1
-                    return
+                    continue
                 }
                 list.append(asset)
             }
@@ -53,7 +55,12 @@ struct PhotoLibraryService: PhotoLibraryServicing {
                 screenshotsExcluded: screenshots,
                 favoritesExcluded: favorites
             )
-        }.value
+        }
+        return await withTaskCancellationHandler {
+            await worker.value
+        } onCancel: {
+            worker.cancel()
+        }
     }
 
     func deleteAssets(_ assets: [PHAsset]) async throws {

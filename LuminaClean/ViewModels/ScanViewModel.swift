@@ -92,6 +92,7 @@ final class ScanViewModel {
     @ObservationIgnored private var analyzed: [AnalyzedPhoto] = []
     @ObservationIgnored private var qualityCache: [String: PhotoAnalyzer.QualityEvaluation] = [:]
     @ObservationIgnored private var scanTask: Task<Void, Never>?
+    @ObservationIgnored private var scanGeneration = UUID()
     @ObservationIgnored private var regroupTask: Task<Void, Never>?
     @ObservationIgnored private var aiReviewTask: Task<Void, Never>?
 
@@ -162,14 +163,47 @@ final class ScanViewModel {
         regroupTask?.cancel()
         aiReviewTask?.cancel()
         isRunningMultimodalAI = false
-        let task = Task { await self.requestAccessAndScan() }
+        scanGeneration = UUID()
+        let generation = scanGeneration
+        resetScanState()
+        let task = Task { await self.requestAccessAndScan(generation: generation) }
         scanTask = task
         return task
     }
 
     func cancelScan() {
         AppLog.scan.notice("User cancelled scan at \(self.scannedCount)/\(self.totalCount)")
+        guard phase == .scanning || scanTask != nil else { return }
+        scanGeneration = UUID()
         scanTask?.cancel()
+        scanTask = nil
+        regroupTask?.cancel()
+        aiReviewTask?.cancel()
+        resetScanState()
+        phase = .idle
+    }
+
+    private func resetScanState() {
+        progress = 0
+        scannedCount = 0
+        totalCount = 0
+        analyzedCount = 0
+        skippedCount = 0
+        photosPerSecond = 0
+        estimatedSecondsRemaining = nil
+        isGrouping = false
+        groupingStatus = "Finding similar photos…"
+        isRunningMultimodalAI = false
+        aiReviewedCount = 0
+        aiTotalGroups = 0
+        aiFilteredCount = 0
+        favoritesExcludedCount = 0
+        lastScanIncludedFavorites = false
+        analyzed = []
+        qualityCache = [:]
+        groups = []
+        markedForDeletion = []
+        errorMessage = nil
     }
 
     func cancelMultimodalReview() {
@@ -187,17 +221,20 @@ final class ScanViewModel {
         }
     }
 
-    private func requestAccessAndScan() async {
+    private func requestAccessAndScan(generation: UUID) async {
+        defer { if scanGeneration == generation { scanTask = nil } }
+        guard !Task.isCancelled, scanGeneration == generation else { return }
         let status = await photoLibrary.requestAuthorization()
+        guard !Task.isCancelled, scanGeneration == generation else { return }
         AppLog.scan.notice("Photo library authorization status: \(PhotoLibraryService.describe(status), privacy: .public)")
         guard status == .authorized || status == .limited else {
             phase = .needsPermission
             return
         }
-        await runScan()
+        await runScan(generation: generation)
     }
 
-    private func runScan() async {
+    private func runScan(generation: UUID) async {
         let scanStart = ContinuousClock.now
         phase = .scanning
         progress = 0
@@ -225,13 +262,8 @@ final class ScanViewModel {
             skipFavorites: skipFavs
         )
 
+        guard !Task.isCancelled, scanGeneration == generation else { return }
         favoritesExcludedCount = fetchSummary.favoritesExcluded
-
-        if Task.isCancelled {
-            AppLog.scan.notice("Scan cancelled during asset fetch")
-            phase = .idle
-            return
-        }
 
         let assets = fetchSummary.assets
         totalCount = assets.count
@@ -250,7 +282,7 @@ final class ScanViewModel {
         AppLog.scan.notice("Starting sliding-window analysis (maxConcurrency=\(maxConcurrency))")
 
         // Run the TaskGroup off MainActor so thousands of completions never starve SwiftUI updates.
-        let scanOutcome = await Task.detached(priority: .userInitiated) {
+        let worker = Task.detached(priority: .userInitiated) {
             var nextIndex = 0
             var completed = 0
             var skipped = 0
@@ -263,12 +295,14 @@ final class ScanViewModel {
             await withTaskGroup(of: PhotoAnalyzer.AnalysisOutcome.self) { group in
                 let initialCount = min(maxConcurrency, assets.count)
                 for _ in 0..<initialCount {
+                    guard !Task.isCancelled else { break }
                     let asset = assets[nextIndex]
                     nextIndex += 1
                     group.addTask { await analyzer.analyze(asset) }
                 }
 
                 while let outcome = await group.next() {
+                    guard !Task.isCancelled else { group.cancelAll(); break }
                     completed += 1
 
                     switch outcome {
@@ -309,6 +343,7 @@ final class ScanViewModel {
                         lastUIUpdate = now
 
                         await MainActor.run {
+                            guard self.scanGeneration == generation, self.phase == .scanning else { return }
                             self.scannedCount = snapCompleted
                             self.analyzedCount = snapAnalyzed
                             self.skippedCount = snapSkipped
@@ -337,7 +372,13 @@ final class ScanViewModel {
                 skipped: skipped,
                 skipBreakdown: skipBreakdown
             )
-        }.value
+        }
+        let scanOutcome = await withTaskCancellationHandler {
+            await worker.value
+        } onCancel: {
+            worker.cancel()
+        }
+        guard !Task.isCancelled, scanGeneration == generation else { return }
 
         self.analyzed = scanOutcome.analyzed
         let completed = scanOutcome.completed
@@ -349,12 +390,6 @@ final class ScanViewModel {
         skippedCount = skipped
         progress = Double(completed) / Double(max(assets.count, 1))
         estimatedSecondsRemaining = 0
-
-        if Task.isCancelled {
-            AppLog.scan.notice("Scan cancelled after \(completed)/\(assets.count) photos")
-            phase = .idle
-            return
-        }
 
         let summary = skipBreakdown
             .map { "\($0.key.rawValue)=\($0.value)" }
@@ -514,7 +549,7 @@ final class ScanViewModel {
 
         aiReviewTask = Task {
             for groupID in targetGroupIDs {
-                if Task.isCancelled { break }
+                if Task.isCancelled { return }
                 guard let currentGroup = self.groups.first(where: { $0.id == groupID }) else {
                     self.aiReviewedCount += 1
                     continue
@@ -524,8 +559,9 @@ final class ScanViewModel {
                     continue
                 }
 
-                if let verdict = await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items) {
-                    if Task.isCancelled { break }
+                let verdict = await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items)
+                guard !Task.isCancelled else { return }
+                if let verdict {
                     self.applyMultimodalVerdict(verdict, toGroupID: groupID)
                 }
 

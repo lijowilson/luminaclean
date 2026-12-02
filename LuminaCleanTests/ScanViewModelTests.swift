@@ -21,6 +21,7 @@ private final class MockPhotoLibraryService: PhotoLibraryServicing, @unchecked S
     var fetchSummary: PhotoFetchSummary
     var deletedAssetIDs: [[String]] = []
     var deleteError: Error?
+    var fetchHook: (@Sendable () async -> PhotoFetchSummary)?
 
     init(
         status: PHAuthorizationStatus = .authorized,
@@ -39,7 +40,8 @@ private final class MockPhotoLibraryService: PhotoLibraryServicing, @unchecked S
     func requestAuthorization() async -> PHAuthorizationStatus { status }
 
     func fetchImageAssets(skipScreenshots: Bool, skipFavorites: Bool) async -> PhotoFetchSummary {
-        fetchSummary
+        if let fetchHook { return await fetchHook() }
+        return fetchSummary
     }
 
     func deleteAssets(_ assets: [PHAsset]) async throws {
@@ -62,9 +64,141 @@ private struct MockPhotoAnalyzer: PhotoAnalyzing {
     }
 }
 
+// A gate that deliberately ignores cancellation, to reproduce a late PhotoKit response.
+private actor FetchGate {
+    private var continuation: CheckedContinuation<PhotoFetchSummary, Never>?
+    private var started = false
+
+    func fetch() async -> PhotoFetchSummary {
+        await withCheckedContinuation {
+            continuation = $0
+            started = true
+        }
+    }
+
+    func hasStarted() -> Bool { started }
+
+    func finish() {
+        continuation?.resume(returning: PhotoFetchSummary(
+            assets: [StubAsset(id: "stale")], totalFetched: 1,
+            screenshotsExcluded: 0, favoritesExcluded: 7
+        ))
+        continuation = nil
+    }
+}
+
+private actor CancellationProbe {
+    private(set) var started = 0
+    private(set) var cancelled = 0
+
+    func analyze(_ asset: PHAsset) async -> PhotoAnalyzer.AnalysisOutcome {
+        started += 1
+        do {
+            try await Task.sleep(for: .seconds(30))
+        } catch {
+            cancelled += 1
+        }
+        return .skipped(assetID: asset.localIdentifier, reason: .cancelled, detail: nil, imageLoadMs: 0)
+    }
+}
+
+private struct BlockingAnalyzer: PhotoAnalyzing {
+    let probe: CancellationProbe
+
+    func analyze(_ asset: PHAsset) async -> PhotoAnalyzer.AnalysisOutcome {
+        await probe.analyze(asset)
+    }
+
+    func evaluateQuality(for asset: PHAsset) async -> PhotoAnalyzer.QualityEvaluation {
+        .init(score: 0.5, method: .visionAesthetics)
+    }
+
+    func reviewGroupWithMultimodalAI(items: [GroupItem]) async -> PhotoAnalyzer.MultimodalGroupVerdict? { nil }
+}
+
 @MainActor
 @Suite("ScanViewModel")
 struct ScanViewModelTests {
+    @Test("Cancel during fetch resets immediately and late fetch cannot overwrite a restarted scan")
+    func cancelDuringFetchAndRestart() async throws {
+        let gate = FetchGate()
+        let library = MockPhotoLibraryService()
+        library.fetchHook = { await gate.fetch() }
+        let vm = ScanViewModel(photoLibrary: library, analyzer: MockPhotoAnalyzer())
+        let first = vm.startScan()
+        for _ in 0..<200 {
+            if await gate.hasStarted() { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let started = await gate.hasStarted()
+        #expect(started)
+        guard started else { first.cancel(); return }
+        vm.cancelScan()
+        #expect(vm.phase == .idle)
+        #expect(vm.progress == 0)
+        #expect(vm.totalCount == 0)
+        #expect(vm.groups.isEmpty)
+        #expect(vm.markedForDeletion.isEmpty)
+
+        library.fetchHook = nil
+        await vm.startScan().value
+        #expect(vm.phase == .results)
+        await gate.finish()
+        await first.value
+        #expect(vm.phase == .results)
+        #expect(vm.totalCount == 0)
+        #expect(vm.favoritesExcludedCount == 0)
+        #expect(library.deletedAssetIDs.isEmpty)
+    }
+
+    @Test("Cancel propagates to in-flight analysis and prevents more photos being scheduled")
+    func cancelDuringAnalysis() async throws {
+        let assets = (0..<10).map { StubAsset(id: String($0)) }
+        let library = MockPhotoLibraryService(fetchSummary: .init(
+            assets: assets, totalFetched: assets.count,
+            screenshotsExcluded: 0, favoritesExcluded: 0
+        ))
+        let probe = CancellationProbe()
+        let vm = ScanViewModel(photoLibrary: library, analyzer: BlockingAnalyzer(probe: probe))
+        let scan = vm.startScan()
+        for _ in 0..<200 {
+            if await probe.started == 3 { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let initial = await probe.started
+        #expect(initial == 3)
+        vm.cancelScan()
+        #expect(vm.phase == .idle)
+        #expect(vm.scannedCount == 0)
+        #expect(vm.totalCount == 0)
+        #expect(vm.estimatedSecondsRemaining == nil)
+        await scan.value
+        let cancelled = await probe.cancelled
+        let started = await probe.started
+        #expect(cancelled == initial)
+        #expect(started == initial)
+        #expect(vm.phase == .idle)
+        #expect(vm.progress == 0)
+        #expect(vm.groups.isEmpty)
+        #expect(library.deletedAssetIDs.isEmpty)
+        library.fetchSummary = .init(assets: [], totalFetched: 0, screenshotsExcluded: 0, favoritesExcluded: 0)
+        await vm.startScan().value
+        #expect(vm.phase == .results)
+    }
+
+    @Test("Cancel before scan starts is safe and repeatable")
+    func cancelBeforeStart() async {
+        let library = MockPhotoLibraryService()
+        let vm = ScanViewModel(photoLibrary: library, analyzer: MockPhotoAnalyzer())
+        let scan = vm.startScan()
+        vm.cancelScan()
+        vm.cancelScan()
+        await scan.value
+        #expect(vm.phase == .idle)
+        #expect(vm.totalCount == 0)
+        #expect(library.deletedAssetIDs.isEmpty)
+    }
+
     @Test("Denied authorization transitions to needsPermission")
     func deniedPermissionTransitionsToNeedsPermission() async {
         let library = MockPhotoLibraryService(status: .denied)
