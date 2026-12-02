@@ -39,10 +39,16 @@ jobs:
       - name: Capture simulator visual previews
         run: |
           set -euo pipefail
-          xcrun simctl boot "$SIMULATOR_ID" || true
+          # Use a dedicated simulator, independent of XCTest shutdown/clone cleanup.
+          SOURCE_ID="$SIMULATOR_ID"
+          SIMULATOR_ID=$(xcrun simctl clone "$SOURCE_ID" "LuminaClean Visual Preview")
+          trap 'xcrun simctl shutdown "$SIMULATOR_ID" || true; xcrun simctl delete "$SIMULATOR_ID" || true' EXIT
+          echo "Booting dedicated visual simulator: $SIMULATOR_ID"
+          xcrun simctl boot "$SIMULATOR_ID"
           xcrun simctl bootstatus "$SIMULATOR_ID" -b
           APP="VisualBuild/Build/Products/Debug-iphonesimulator/LuminaClean.app"
           BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
+          echo "Installing $APP on visual simulator"
           xcrun simctl install "$SIMULATOR_ID" "$APP"
           mkdir -p VisualPreviews
           xcrun simctl status_bar "$SIMULATOR_ID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
@@ -50,6 +56,7 @@ jobs:
             xcrun simctl ui "$SIMULATOR_ID" appearance "$mode"
             for screen in home scan empty; do
               xcrun simctl terminate "$SIMULATOR_ID" "$BUNDLE" || true
+              echo "Capturing $mode / $screen"
               xcrun simctl launch "$SIMULATOR_ID" "$BUNDLE" --visual-fixture "$screen"
               sleep 3
               xcrun simctl io "$SIMULATOR_ID" screenshot "VisualPreviews/$mode-$screen.png"
