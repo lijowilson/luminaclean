@@ -18,7 +18,7 @@ final class PhotoAnalyzer: @unchecked Sendable {
     /// Dedicated queue for synchronous blocking Vision/CoreGraphics calls so we never
     /// starve Swift's cooperative thread pool during large scans.
     private let visionQueue = DispatchQueue(
-        label: "com.app.luminaclean.vision",
+        label: "com.au.luminaclean.vision",
         qos: .userInitiated,
         attributes: .concurrent
     )
