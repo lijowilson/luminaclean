@@ -225,6 +225,8 @@ struct SettingsControls: View {
 
 struct ScanningView: View {
     @Environment(ScanViewModel.self) private var vm
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var glowing = false
 
     private var ringGradient: AngularGradient {
         AngularGradient(
@@ -266,7 +268,7 @@ struct ScanningView: View {
                         .trim(from: 0, to: max(vm.progress, 0.01))
                         .stroke(ringGradient, style: StrokeStyle(lineWidth: 12, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                        .animation(.easeOut(duration: 0.2), value: vm.progress)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: vm.progress)
 
                     VStack(spacing: 4) {
                         Text("\(Int((vm.progress * 100).rounded()))%")
@@ -281,11 +283,22 @@ struct ScanningView: View {
                 }
             }
             .frame(width: 176, height: 176)
+            .shadow(color: AppTheme.accent.opacity(glowing ? 0.28 : 0.08), radius: glowing ? 22 : 8)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { glowing = true }
+            }
 
             VStack(spacing: 6) {
                 Text(vm.totalCount == 0 ? "Preparing your photo library" : "Analyzing your photos")
                     .font(.title3.weight(.semibold))
-                Text("Comparing visual similarity privately on your iPhone.")
+                TimelineView(.periodic(from: .now, by: 3)) { context in
+                    let messages = ["Analyzing your photo library…", "Examining visual details…", "Processing photos privately…"]
+                    let index = Int(context.date.timeIntervalSince1970 / 3) % messages.count
+                    Text(vm.totalCount == 0 ? "Preparing your library…" : messages[index])
+                        .contentTransition(.opacity)
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: index)
+                }
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -353,6 +366,8 @@ struct ScanningView: View {
             .controlSize(.large)
             .padding(.bottom, 16)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AppTheme.background.ignoresSafeArea())
     }
 
     private func statColumn(title: String, value: String, alignment: HorizontalAlignment = .leading) -> some View {
