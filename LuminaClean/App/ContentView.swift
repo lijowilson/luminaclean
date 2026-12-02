@@ -239,11 +239,14 @@ struct ScanningView: View {
         return ["Examining visual details…", "Checking photos for similarity…", "Processing photos privately…"]
     }
 
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var glow: Color {
+        colorScheme == .dark ? Color(red: 0.40, green: 0.95, blue: 0.64) : Color(red: 0.24, green: 0.69, blue: 0.43)
+    }
+
     private var ringGradient: AngularGradient {
-        AngularGradient(
-            gradient: Gradient(colors: [AppTheme.accent, AppTheme.accent.opacity(0.65), AppTheme.accent]),
-            center: .center
-        )
+        AngularGradient(colors: [glow, AppTheme.accent, glow, AppTheme.accent], center: .center)
     }
 
     var body: some View {
@@ -256,23 +259,40 @@ struct ScanningView: View {
                 let breath = reduceMotion ? 0.0 : (1 + cos(elapsed * .pi)) / 2
                 ZStack {
                     Circle()
-                        .fill(AppTheme.accent.opacity(0.06 + breath * 0.05))
-                        .frame(width: 194, height: 194)
+                        .fill(RadialGradient(colors: [glow.opacity(0.48 + breath * 0.16), glow.opacity(0.24), .clear], center: .center, startRadius: 65, endRadius: 126))
+                        .frame(width: 252, height: 252)
                     Circle()
-                        .stroke(Color.secondary.opacity(0.14), lineWidth: 10)
+                        .fill(RadialGradient(colors: [AppTheme.surface, glow.opacity(0.28), glow.opacity(0.62)], center: .init(x: 0.36, y: 0.30), startRadius: 8, endRadius: 118))
+                        .frame(width: 176, height: 176)
+                    Circle()
+                        .stroke(glow.opacity(0.45), lineWidth: 2)
+                        .frame(width: 190, height: 190)
+                        .blur(radius: 3)
+                    Circle()
+                        .stroke(glow.opacity(0.23), lineWidth: 8)
                         .frame(width: 176, height: 176)
                     Circle()
                         .trim(from: 0, to: preparing ? 0.25 : min(1, max(vm.progress, 0)))
-                        .stroke(ringGradient, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                        .stroke(ringGradient, style: StrokeStyle(lineWidth: 9, lineCap: .round))
                         .frame(width: 176, height: 176)
                         .rotationEffect(.degrees(preparing ? angle - 90 : -90))
+                        .shadow(color: glow.opacity(0.85), radius: 7)
                     if !reduceMotion {
+                        ForEach(0..<3) { index in
+                            let trailAngle = angle - Double(index) * 9
+                            Circle()
+                                .fill(glow.opacity(1 - Double(index) * 0.28))
+                                .frame(width: CGFloat(8 - index * 2), height: CGFloat(8 - index * 2))
+                                .shadow(color: glow, radius: 5)
+                                .offset(y: -105)
+                                .rotationEffect(.degrees(trailAngle))
+                        }
                         Circle()
                             .fill(AppTheme.accent)
-                            .frame(width: 6, height: 6)
-                            .offset(y: -105)
-                            .rotationEffect(.degrees(angle))
-                            .accessibilityHidden(true)
+                            .frame(width: 4, height: 4)
+                            .shadow(color: glow, radius: 5)
+                            .offset(y: -113)
+                            .rotationEffect(.degrees(-angle * 0.65 + 140))
                     }
                     VStack(spacing: 6) {
                         if preparing {
@@ -291,7 +311,7 @@ struct ScanningView: View {
                     }
                 }
                 .frame(width: 220, height: 220)
-                .shadow(color: AppTheme.accent.opacity(0.08 + breath * 0.15), radius: 14)
+
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(stageTitle)
