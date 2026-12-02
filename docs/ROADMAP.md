@@ -15,6 +15,11 @@ Complete the scan-to-results transition, adaptive sage-green results, comparison
   - Use lazy thumbnail loading and bounded memory; avoid loading all full-resolution images. Show an honest in-progress indicator (indeterminate if PhotoKit does not expose granular progress), handle cancellation and errors, and report confirmed deletion counts without claiming unverified success.
   - Add regression coverage for large selections, selection reset, keeper/favorite protection, confirmation cancellation and deletion failure; verify performance and usability on a physical iPhone.
 - Cancel Scan: immediate return to idle, cancellation propagation, stale-result protection and regression coverage; CI run #18 passed. Physical-device validation remains pending.
+- **App logo and iOS app icon redesign (before Phase 2 sign-off):**
+  - Explore distinctive, premium logo/icon concepts reflecting photo organization, intelligent cleanup and the sage-green brand; avoid generic trash-bin imagery.
+  - Review concepts with the user before selecting the final direction. Maintain a recognizable silhouette, strong contrast and legibility at small Home Screen and Settings sizes.
+  - Prepare the approved icon assets for the iOS asset catalog, including applicable appearance variants; preview on a physical iPhone and prepare an App Store-ready icon direction.
+  - Validate icon rendering and consistency with the centralized design system before final device validation.
 - After existing CI validation, optimize CI: exclude documentation-only pushes (`docs/**` and `**/*.md`); mixed code/documentation and workflow changes must still trigger CI. Benchmark simulator preboot and disabling parallel tests, separate build/test timing, evaluate on-demand visual previews and caching. Compare against run #17 baseline (6m31s build/test, 11m25s overall). Preserve all tests and visual preview capability; verify green CI and final physical-device validation before sign-off.
 
 ## Phase 3 — Advanced photo intelligence
