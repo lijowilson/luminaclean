@@ -3,7 +3,7 @@ import UIKit
 
 @main
 struct LuminaCleanApp: App {
-    @StateObject private var viewModel = ScanViewModel()
+    @State private var viewModel = ScanViewModel()
 
     init() {
         let device = UIDevice.current
@@ -14,7 +14,7 @@ struct LuminaCleanApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environmentObject(viewModel)
+                .environment(viewModel)
         }
     }
 }

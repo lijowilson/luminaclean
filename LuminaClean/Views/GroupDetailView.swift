@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct GroupDetailView: View {
-    @EnvironmentObject private var vm: ScanViewModel
+    @Environment(ScanViewModel.self) private var vm
     @Environment(\.dismiss) private var dismiss
 
     let groupID: UUID

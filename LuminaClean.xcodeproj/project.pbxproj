@@ -14,10 +14,23 @@
 		9F14442BBD8C282A4A30484E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19224CA00BAD62F3A06F0D0B /* ContentView.swift */; };
 		B3A00057DA9015058C9B4558 /* GroupBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = B04851A47A05F2030DB56437 /* GroupBuilder.swift */; };
 		B3E5509F9877CB138701677D /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = A61BE7C429BF243AD0ED75A8 /* Components.swift */; };
+		C1A000010000000000000001 /* PhotoLibraryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A000010000000000000001 /* PhotoLibraryService.swift */; };
+		C1A000020000000000000002 /* ScanViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A000020000000000000002 /* ScanViewModelTests.swift */; };
+		C1A000030000000000000003 /* GroupBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A000030000000000000003 /* GroupBuilderTests.swift */; };
 		CFF8889C660C1449982F4F9C /* LuminaCleanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 566367442D0BC0ABE7624E59 /* LuminaCleanApp.swift */; };
 		E57FA92705A0CF0CBA04993E /* GroupDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4022698635BBB87C5FAB9959 /* GroupDetailView.swift */; };
 		FBABD4B0EF32599A44E08807 /* ResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BB791EDCCB46609C3913A0A /* ResultsView.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D1A000010000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 48970A7AE5D9737820826089 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1E726DF0DA43C3AB9D35B0C;
+			remoteInfo = LuminaClean;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		19224CA00BAD62F3A06F0D0B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -31,6 +44,10 @@
 		B75643EF927B93CA3585CEAC /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		C489BEEE63DD3999ACBAB2F5 /* ImageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageLoader.swift; sourceTree = "<group>"; };
 		E06EA25F1B81F19119D5DF15 /* ScanViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanViewModel.swift; sourceTree = "<group>"; };
+		F1A000010000000000000001 /* PhotoLibraryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibraryService.swift; sourceTree = "<group>"; };
+		F1A000020000000000000002 /* ScanViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanViewModelTests.swift; sourceTree = "<group>"; };
+		F1A000030000000000000003 /* GroupBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupBuilderTests.swift; sourceTree = "<group>"; };
+		F1A000040000000000000004 /* LuminaCleanTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LuminaCleanTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -38,14 +55,71 @@
 			isa = PBXGroup;
 			children = (
 				3D5493193E8A14949CA028FC /* LuminaClean.app */,
+				F1A000040000000000000004 /* LuminaCleanTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		91A000010000000000000001 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				19224CA00BAD62F3A06F0D0B /* ContentView.swift */,
+				566367442D0BC0ABE7624E59 /* LuminaCleanApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		91A000020000000000000002 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B75643EF927B93CA3585CEAC /* Models.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		91A000030000000000000003 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B04851A47A05F2030DB56437 /* GroupBuilder.swift */,
+				C489BEEE63DD3999ACBAB2F5 /* ImageLoader.swift */,
+				B145D7C4373503D0B13763CE /* PhotoAnalyzer.swift */,
+				F1A000010000000000000001 /* PhotoLibraryService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		91A000040000000000000004 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				E06EA25F1B81F19119D5DF15 /* ScanViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		91A000050000000000000005 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A61BE7C429BF243AD0ED75A8 /* Components.swift */,
+				4022698635BBB87C5FAB9959 /* GroupDetailView.swift */,
+				8BB791EDCCB46609C3913A0A /* ResultsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		91A000060000000000000006 /* LuminaCleanTests */ = {
+			isa = PBXGroup;
+			children = (
+				F1A000030000000000000003 /* GroupBuilderTests.swift */,
+				F1A000020000000000000002 /* ScanViewModelTests.swift */,
+			);
+			path = LuminaCleanTests;
 			sourceTree = "<group>";
 		};
 		A83EC19711C91E623B0F1234 = {
 			isa = PBXGroup;
 			children = (
 				BEEF2A392179245D151CCF41 /* LuminaClean */,
+				91A000060000000000000006 /* LuminaCleanTests */,
 				4CE5523FC332C5AAE2D0A73A /* Products */,
 			);
 			sourceTree = "<group>";
@@ -53,16 +127,11 @@
 		BEEF2A392179245D151CCF41 /* LuminaClean */ = {
 			isa = PBXGroup;
 			children = (
-				A61BE7C429BF243AD0ED75A8 /* Components.swift */,
-				19224CA00BAD62F3A06F0D0B /* ContentView.swift */,
-				B04851A47A05F2030DB56437 /* GroupBuilder.swift */,
-				4022698635BBB87C5FAB9959 /* GroupDetailView.swift */,
-				C489BEEE63DD3999ACBAB2F5 /* ImageLoader.swift */,
-				B75643EF927B93CA3585CEAC /* Models.swift */,
-				B145D7C4373503D0B13763CE /* PhotoAnalyzer.swift */,
-				8BB791EDCCB46609C3913A0A /* ResultsView.swift */,
-				E06EA25F1B81F19119D5DF15 /* ScanViewModel.swift */,
-				566367442D0BC0ABE7624E59 /* LuminaCleanApp.swift */,
+				91A000010000000000000001 /* App */,
+				91A000020000000000000002 /* Models */,
+				91A000030000000000000003 /* Services */,
+				91A000040000000000000004 /* ViewModels */,
+				91A000050000000000000005 /* Views */,
 			);
 			path = LuminaClean;
 			sourceTree = "<group>";
@@ -70,6 +139,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		93A000010000000000000001 /* LuminaCleanTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C1F000010000000000000001 /* Build configuration list for PBXNativeTarget "LuminaCleanTests" */;
+			buildPhases = (
+				92A000010000000000000001 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				94A000010000000000000001 /* PBXTargetDependency */,
+			);
+			name = LuminaCleanTests;
+			packageProductDependencies = (
+			);
+			productName = LuminaCleanTests;
+			productReference = F1A000040000000000000004 /* LuminaCleanTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		A1E726DF0DA43C3AB9D35B0C /* LuminaClean */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 1A432B10C0D2407714850C43 /* Build configuration list for PBXNativeTarget "LuminaClean" */;
@@ -96,6 +183,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 2720;
 				TargetAttributes = {
+					93A000010000000000000001 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = A1E726DF0DA43C3AB9D35B0C;
+					};
 					A1E726DF0DA43C3AB9D35B0C = {
 						ProvisioningStyle = Automatic;
 					};
@@ -116,11 +207,21 @@
 			projectRoot = "";
 			targets = (
 				A1E726DF0DA43C3AB9D35B0C /* LuminaClean */,
+				93A000010000000000000001 /* LuminaCleanTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXSourcesBuildPhase section */
+		92A000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C1A000030000000000000003 /* GroupBuilderTests.swift in Sources */,
+				C1A000020000000000000002 /* ScanViewModelTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		D52A6038433C991DB551C5BE /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -132,6 +233,7 @@
 				3C507C01FE35E0560DD71476 /* ImageLoader.swift in Sources */,
 				1D0D331D47B344AA40A0A91D /* Models.swift in Sources */,
 				6F70B51A0248C387BE18DA8B /* PhotoAnalyzer.swift in Sources */,
+				C1A000010000000000000001 /* PhotoLibraryService.swift in Sources */,
 				FBABD4B0EF32599A44E08807 /* ResultsView.swift in Sources */,
 				81EB00996FC35D12249B14B2 /* ScanViewModel.swift in Sources */,
 				CFF8889C660C1449982F4F9C /* LuminaCleanApp.swift in Sources */,
@@ -139,6 +241,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		94A000010000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1E726DF0DA43C3AB9D35B0C /* LuminaClean */;
+			targetProxy = D1A000010000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		78BDC06DD913D9738E712A2E /* Debug */ = {
@@ -256,6 +366,32 @@
 			};
 			name = Release;
 		};
+		C1D000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.au.luminaclean.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LuminaClean.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LuminaClean";
+			};
+			name = Debug;
+		};
+		C1D000020000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.au.luminaclean.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LuminaClean.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LuminaClean";
+			};
+			name = Release;
+		};
 		F32D2F9EC7F4794C66A5E82B /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -326,6 +462,15 @@
 			buildConfigurations = (
 				A463F238DE94B66C03BE6903 /* Debug */,
 				A682E16D5D12835EFFF27047 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C1F000010000000000000001 /* Build configuration list for PBXNativeTarget "LuminaCleanTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C1D000010000000000000001 /* Debug */,
+				C1D000020000000000000002 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

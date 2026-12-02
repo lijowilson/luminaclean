@@ -7,10 +7,17 @@ import Vision
 import FoundationModels
 #endif
 
+/// Abstraction over on-device photo analysis for testability.
+protocol PhotoAnalyzing: Sendable {
+    func analyze(_ asset: PHAsset) async -> PhotoAnalyzer.AnalysisOutcome
+    func evaluateQuality(for asset: PHAsset) async -> PhotoAnalyzer.QualityEvaluation
+    func reviewGroupWithMultimodalAI(items: [GroupItem]) async -> PhotoAnalyzer.MultimodalGroupVerdict?
+}
+
 /// Turns a PHAsset into a feature print (for similarity), scores photo quality using
 /// Apple's on-device Vision Aesthetics + Face AI, and optionally verifies groups with
 /// on-device Apple Intelligence multimodal FoundationModels when supported.
-final class PhotoAnalyzer: @unchecked Sendable {
+final class PhotoAnalyzer: PhotoAnalyzing, @unchecked Sendable {
     private let analysisSize = CGSize(width: 256, height: 256)
     private let multimodalSize = CGSize(width: 384, height: 384)
     private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
@@ -169,22 +176,12 @@ final class PhotoAnalyzer: @unchecked Sendable {
         }
 
         let orientation = CGImagePropertyOrientation(image.imageOrientation)
-        let existingCG = image.cgImage
-        let existingCI = image.ciImage
-        let context = self.ciContext
+        let cgImage = makeCGImage(from: image)
         let megapixels = Double(asset.pixelWidth * asset.pixelHeight) / 1_000_000.0
 
         return await withCheckedContinuation { continuation in
             visionQueue.async {
                 let eval: QualityEvaluation = autoreleasepool {
-                    let cgImage: CGImage?
-                    if let existingCG {
-                        cgImage = existingCG
-                    } else if let existingCI {
-                        cgImage = context.createCGImage(existingCI, from: existingCI.extent)
-                    } else {
-                        cgImage = nil
-                    }
                     guard let cgImage else {
                         return QualityEvaluation(score: 0, method: Self.defaultVisionMethod)
                     }
@@ -244,7 +241,7 @@ final class PhotoAnalyzer: @unchecked Sendable {
             var loaded: [LoadedCandidate] = []
             loaded.reserveCapacity(rankedCandidates.count)
 
-            for (idx, item) in rankedCandidates.enumerated() {
+            for item in rankedCandidates {
                 if Task.isCancelled { return nil }
                 guard let image = await ImageLoader.load(
                     item.asset,
@@ -255,16 +252,7 @@ final class PhotoAnalyzer: @unchecked Sendable {
                     timeoutSeconds: 8
                 ) else { continue }
 
-                let cg: CGImage?
-                if let existing = image.cgImage {
-                    cg = existing
-                } else if let ci = image.ciImage {
-                    cg = ciContext.createCGImage(ci, from: ci.extent)
-                } else {
-                    cg = nil
-                }
-
-                if let cg {
+                if let cg = makeCGImage(from: image) {
                     loaded.append(
                         LoadedCandidate(
                             number: loaded.count + 1,
@@ -274,7 +262,6 @@ final class PhotoAnalyzer: @unchecked Sendable {
                         )
                     )
                 }
-                _ = idx
             }
 
             guard loaded.count >= 2 else { return nil }
@@ -385,6 +372,16 @@ final class PhotoAnalyzer: @unchecked Sendable {
         let aesthetics: (overallScore: Float, isUtility: Bool)?
     }
 
+    private func makeCGImage(from image: UIImage) -> CGImage? {
+        if let cg = image.cgImage {
+            return cg
+        }
+        if let ci = image.ciImage {
+            return ciContext.createCGImage(ci, from: ci.extent)
+        }
+        return nil
+    }
+
     /// Runs face capture quality and (on iOS 18+) image aesthetics in a single Vision pass.
     private static func visionQualityMetrics(
         of cgImage: CGImage,
@@ -392,6 +389,7 @@ final class PhotoAnalyzer: @unchecked Sendable {
     ) -> VisionQualityMetrics {
         let faceRequest = VNDetectFaceCaptureQualityRequest()
         let handler = VNImageRequestHandler(cgImage: cgImage, orientation: orientation, options: [:])
+        var aestheticsTuple: (overallScore: Float, isUtility: Bool)?
 
         if #available(iOS 18.0, *) {
             let aestheticsRequest = VNCalculateImageAestheticsScoresRequest()
@@ -401,23 +399,20 @@ final class PhotoAnalyzer: @unchecked Sendable {
                 AppLog.analyzer.warning("Combined Vision quality pass failed, retrying face-only: \(error.localizedDescription, privacy: .public)")
                 try? handler.perform([faceRequest])
             }
-
-            let qualities = (faceRequest.results ?? []).compactMap(\.faceCaptureQuality)
-            let faceAvg = qualities.isEmpty ? 0.0 : Double(qualities.reduce(0, +)) / Double(qualities.count)
-
-            let aestheticsObs = aestheticsRequest.results?.first
-            let aestheticsTuple = aestheticsObs.map { (overallScore: $0.overallScore, isUtility: $0.isUtility) }
-            return VisionQualityMetrics(faceQuality: faceAvg, aesthetics: aestheticsTuple)
+            aestheticsTuple = aestheticsRequest.results?.first.map {
+                (overallScore: $0.overallScore, isUtility: $0.isUtility)
+            }
         } else {
             do {
                 try handler.perform([faceRequest])
             } catch {
                 AppLog.analyzer.warning("Face quality request failed: \(error.localizedDescription, privacy: .public)")
             }
-            let qualities = (faceRequest.results ?? []).compactMap(\.faceCaptureQuality)
-            let faceAvg = qualities.isEmpty ? 0.0 : Double(qualities.reduce(0, +)) / Double(qualities.count)
-            return VisionQualityMetrics(faceQuality: faceAvg, aesthetics: nil)
         }
+
+        let qualities = (faceRequest.results ?? []).compactMap(\.faceCaptureQuality)
+        let faceAvg = qualities.isEmpty ? 0.0 : Double(qualities.reduce(0, +)) / Double(qualities.count)
+        return VisionQualityMetrics(faceQuality: faceAvg, aesthetics: aestheticsTuple)
     }
 
     // MARK: - Sharpness (variance of the Laplacian)

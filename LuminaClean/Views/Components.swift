@@ -69,8 +69,10 @@ struct PhotoCard: View {
                 )
                 .buttonStyle(.bordered)
                 .tint(isMarked ? .blue : .red)
+                .accessibilityHint(isMarked ? "Marks this photo to keep" : "Marks this photo for deletion")
             }
         }
+        .accessibilityElement(children: .contain)
         .task(id: item.id) {
             image = await ImageLoader.load(
                 item.asset,
