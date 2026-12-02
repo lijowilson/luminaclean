@@ -1,23 +1,5 @@
 import SwiftUI
 
-// Shared adaptive palette for the redesign.
-enum AppTheme {
-    static let accent = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(red: 168/255, green: 230/255, blue: 181/255, alpha: 1) : UIColor(red: 36/255, green: 79/255, blue: 53/255, alpha: 1)
-    })
-    static let background = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(red: 16/255, green: 21/255, blue: 18/255, alpha: 1) : UIColor(red: 245/255, green: 247/255, blue: 244/255, alpha: 1)
-    })
-    static let surface = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(red: 28/255, green: 38/255, blue: 32/255, alpha: 1) : .white
-    })
-    static let buttonText = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(red: 21/255, green: 60/255, blue: 36/255, alpha: 1) : .white
-    })
-    static let cardRadius: CGFloat = 20
-    static let padding: CGFloat = 20
-}
-
 struct ContentView: View {
     @Environment(ScanViewModel.self) private var vm
     @Environment(\.scenePhase) private var scenePhase
@@ -31,7 +13,7 @@ struct ContentView: View {
                 case .idle: IdleView()
                 case .needsPermission: PermissionView()
                 case .scanning: ScanningView()
-                case .results: ResultsView()
+                case .results: ResultsTransitionView()
                 }
             }
             .navigationTitle("LuminaClean")
@@ -85,7 +67,7 @@ struct IdleView: View {
                         .frame(maxWidth: .infinity)
                         .padding(18)
                         .foregroundStyle(AppTheme.buttonText)
-                        .background(AppTheme.accent, in: RoundedRectangle(cornerRadius: 16))
+                        .background(AppTheme.accent, in: RoundedRectangle(cornerRadius: AppTheme.buttonRadius))
                 }
                 Label("Private, on-device processing", systemImage: "lock.shield")
                     .font(.footnote)
@@ -203,7 +185,7 @@ struct SettingsControls: View {
             .tint(AppTheme.accent)
             Text(favoritesCaption)
                 .font(.caption)
-                .foregroundStyle(vm.needsRescanForFavorites ? .orange : .secondary)
+                .foregroundStyle(vm.needsRescanForFavorites ? AppTheme.warning : Color.secondary)
         }
     }
 
@@ -227,36 +209,40 @@ struct ScanningView: View {
     @Environment(ScanViewModel.self) private var vm
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var scanStarted = Date()
+    let completed: Bool
+    let onViewResults: (() -> Void)?
 
-    private var preparing: Bool { vm.totalCount == 0 }
+    init(completed: Bool = false, onViewResults: (() -> Void)? = nil) {
+        self.completed = completed
+        self.onViewResults = onViewResults
+    }
+
+    private var preparing: Bool { !completed && vm.totalCount == 0 }
     private var finishing: Bool { !preparing && vm.scannedCount >= vm.totalCount }
     private var stageTitle: String {
-        preparing ? "Preparing your photo library" : finishing ? "Finishing photo analysis" : "Analyzing your photos"
+        if completed { return vm.analyzedCount == 0 && vm.skippedCount > 0 ? "Scan finished with skipped photos" : "Scan complete" }
+        if vm.isGrouping { return vm.groupingStatus }
+        return preparing ? "Preparing your photo library" : finishing ? "Finishing photo analysis" : "Analyzing your photos"
     }
     private var messages: [String] {
+        if completed { return ["Your initial results are ready to review."] }
+        if vm.isGrouping { return ["Preparing recommendations on your device…"] }
         if preparing { return ["Getting your library ready…", "Preparing private, on-device processing…"] }
         if finishing { return ["Wrapping up the scan…"] }
         return ["Examining visual details…", "Checking photos for similarity…", "Processing photos privately…"]
     }
 
-    @Environment(\.colorScheme) private var colorScheme
-
-    private var glow: Color {
-        colorScheme == .dark ? Color(red: 0.40, green: 0.95, blue: 0.64) : Color(red: 0.24, green: 0.69, blue: 0.43)
-    }
-
-    private var ringGradient: AngularGradient {
-        AngularGradient(colors: [glow, AppTheme.accent, glow, AppTheme.accent], center: .center)
-    }
+    private var glow: Color { AppTheme.orbGlow }
+    private var ringGradient: AngularGradient { AppTheme.orbGradient }
 
     var body: some View {
         VStack(spacing: 28) {
             Spacer()
 
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || completed)) { context in
                 let elapsed = max(0, context.date.timeIntervalSince(scanStarted))
                 let angle = reduceMotion ? 0 : elapsed * 90
-                let breath = reduceMotion ? 0.0 : (1 + cos(elapsed * .pi)) / 2
+                let breath = reduceMotion || completed ? 0.0 : (1 + cos(elapsed * .pi)) / 2
                 ZStack {
                     Circle()
                         .fill(RadialGradient(colors: [glow.opacity(0.48 + breath * 0.16), glow.opacity(0.24), .clear], center: .center, startRadius: 65, endRadius: 126))
@@ -272,12 +258,12 @@ struct ScanningView: View {
                         .stroke(glow.opacity(0.23), lineWidth: 8)
                         .frame(width: 176, height: 176)
                     Circle()
-                        .trim(from: 0, to: preparing ? 0.25 : min(1, max(vm.progress, 0)))
+                        .trim(from: 0, to: completed ? 1 : preparing ? 0.25 : min(1, max(vm.progress, 0)))
                         .stroke(ringGradient, style: StrokeStyle(lineWidth: 9, lineCap: .round))
                         .frame(width: 176, height: 176)
                         .rotationEffect(.degrees(preparing ? angle - 90 : -90))
                         .shadow(color: glow.opacity(0.85), radius: 7)
-                    if !reduceMotion {
+                    if !reduceMotion && !completed {
                         ForEach(0..<3) { index in
                             let trailAngle = angle - Double(index) * 9
                             Circle()
@@ -295,7 +281,11 @@ struct ScanningView: View {
                             .rotationEffect(.degrees(-angle * 0.65 + 140))
                     }
                     VStack(spacing: 6) {
-                        if preparing {
+                        if completed {
+                            Image(systemName: vm.analyzedCount == 0 && vm.skippedCount > 0 ? "exclamationmark" : "checkmark")
+                                .font(.system(size: 48, weight: .semibold))
+                                .foregroundStyle(AppTheme.accent)
+                        } else if preparing {
                             Image(systemName: "photo.stack")
                                 .font(.system(size: 32, weight: .medium))
                                 .foregroundStyle(AppTheme.accent)
@@ -304,7 +294,7 @@ struct ScanningView: View {
                                 .font(.system(size: 38, weight: .bold, design: .rounded))
                                 .monospacedDigit()
                         }
-                        Text(preparing ? "Preparing" : "ON-DEVICE AI")
+                        Text(completed ? "READY" : preparing ? "Preparing" : "ON-DEVICE AI")
                             .font(.caption2.weight(.semibold))
                             .tracking(0.8)
                             .foregroundStyle(.secondary)
@@ -315,7 +305,7 @@ struct ScanningView: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(stageTitle)
-            .accessibilityValue(preparing ? "Preparing" : "\(Int((vm.progress * 100).rounded())) percent")
+            .accessibilityValue(completed ? "Initial results ready" : preparing ? "Preparing" : "\(Int((vm.progress * 100).rounded())) percent")
 
             VStack(spacing: 8) {
                 Text(stageTitle)
@@ -370,7 +360,7 @@ struct ScanningView: View {
                                     .monospacedDigit()
                             }
                             Spacer()
-                            if let etaText = formattedETA(vm.estimatedSecondsRemaining) {
+                            if !vm.isGrouping && !completed, let etaText = formattedETA(vm.estimatedSecondsRemaining) {
                                 Text(etaText)
                                     .font(.caption.weight(.medium))
                                     .foregroundStyle(.secondary)
@@ -380,9 +370,9 @@ struct ScanningView: View {
                     }
                 }
                 .padding(16)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: AppTheme.buttonRadius, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: AppTheme.buttonRadius, style: .continuous)
                         .stroke(Color.primary.opacity(0.06), lineWidth: 1)
                 )
                 .padding(.horizontal, 24)
@@ -390,6 +380,11 @@ struct ScanningView: View {
 
             Spacer()
 
+            if completed {
+                Button("View results") { onViewResults?() }
+                    .buttonStyle(.borderedProminent)
+                    .padding(.bottom, 16)
+            } else {
             Button(role: .cancel) {
                 vm.cancelScan()
             } label: {
@@ -400,6 +395,7 @@ struct ScanningView: View {
             .buttonStyle(.bordered)
             .controlSize(.large)
             .padding(.bottom, 16)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppTheme.background.ignoresSafeArea())
@@ -430,6 +426,41 @@ struct ScanningView: View {
         let hours = mins / 60
         let remMins = mins % 60
         return "~\(hours)h \(remMins)m left"
+    }
+}
+
+// MARK: - Completion presentation
+
+/// Initial grouping is complete before this view appears. The short presentation
+/// is UI-only; Reduce Motion users see results immediately.
+private struct ResultsTransitionView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var showResults = false
+
+    var body: some View {
+        Group {
+            if reduceMotion || showResults {
+                ResultsView()
+                    .transition(.opacity)
+            } else {
+                ScanningView(completed: true, onViewResults: reveal)
+                    .transition(.opacity)
+            }
+        }
+        .task {
+            guard !reduceMotion else { return }
+            do {
+                try await Task.sleep(for: AppTheme.completionDuration)
+                guard !Task.isCancelled else { return }
+                reveal()
+            } catch { /* View disappeared; no delayed navigation. */ }
+        }
+    }
+
+    private func reveal() {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+            showResults = true
+        }
     }
 }
 

@@ -170,7 +170,7 @@ struct ResultsView: View {
                     if vm.aiFilteredCount > 0 {
                         Text("Apple Intelligence removed \(vm.aiFilteredCount) false-positive group(s)")
                             .font(.caption2)
-                            .foregroundStyle(.purple)
+                            .foregroundStyle(AppTheme.ai)
                     }
                 }
                 .textCase(nil)
@@ -193,7 +193,7 @@ struct ResultsView: View {
         }
         .disabled(vm.isDeleting)
         .buttonStyle(.borderedProminent)
-        .tint(.red)
+        .tint(AppTheme.destructive)
         .padding(.horizontal)
         .padding(.vertical, 8)
         .background(.bar)
@@ -210,13 +210,13 @@ struct GroupRow: View {
                 ForEach(group.items.prefix(4)) { item in
                     AssetThumbnail(asset: item.asset, side: 64)
                         .overlay {
-                            RoundedRectangle(cornerRadius: 6)
+                            RoundedRectangle(cornerRadius: AppTheme.thumbnailRadius)
                                 .stroke(item.id == group.bestID ? AppTheme.accent : Color.clear, lineWidth: 2.5)
                         }
                         .overlay(alignment: .topTrailing) {
                             if vm.markedForDeletion.contains(item.id) {
                                 Image(systemName: "trash.circle.fill")
-                                    .foregroundStyle(.white, .red)
+                                    .foregroundStyle(AppTheme.badgeText, AppTheme.destructive)
                                     .padding(2)
                             }
                         }
@@ -239,7 +239,7 @@ struct GroupRow: View {
                     systemImage: "sparkles"
                 )
                 .font(.caption2.weight(.medium))
-                .foregroundStyle(group.scoringMethod == .multimodalAI ? .purple : .secondary)
+                .foregroundStyle(group.scoringMethod == .multimodalAI ? AppTheme.ai : Color.secondary)
             }
 
             if let reason = group.aiReason, !reason.isEmpty {

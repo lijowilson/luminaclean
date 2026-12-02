@@ -17,7 +17,7 @@ struct AssetThumbnail: View {
             }
         }
         .frame(width: side, height: side)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.thumbnailRadius))
         .task(id: asset.localIdentifier) {
             image = await ImageLoader.load(
                 asset,
@@ -43,12 +43,12 @@ struct PhotoCard: View {
             ZStack(alignment: .topLeading) {
                 photo
                     .opacity(isMarked ? 0.45 : 1)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.detailRadius))
 
                 HStack(spacing: 6) {
-                    if isBest { badge("Suggested keep", "star.fill", .green) }
-                    if item.isFavorite { badge("Favorite", "heart.fill", .pink) }
-                    if isMarked { badge("Will delete", "trash.fill", .red) }
+                    if isBest { badge("Suggested keep", "star.fill", AppTheme.success) }
+                    if item.isFavorite { badge("Favorite", "heart.fill", AppTheme.favorite) }
+                    if isMarked { badge("Will delete", "trash.fill", AppTheme.destructive) }
                 }
                 .padding(8)
             }
@@ -68,7 +68,7 @@ struct PhotoCard: View {
                     action: onToggle
                 )
                 .buttonStyle(.bordered)
-                .tint(isMarked ? .blue : .red)
+                .tint(isMarked ? AppTheme.information : AppTheme.destructive)
                 .accessibilityHint(isMarked ? "Marks this photo to keep" : "Marks this photo for deletion")
             }
         }
@@ -111,6 +111,6 @@ struct PhotoCard: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(color, in: Capsule())
-            .foregroundStyle(.white)
+            .foregroundStyle(AppTheme.badgeText)
     }
 }

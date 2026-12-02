@@ -5,6 +5,8 @@ Updated 2026-12-03. Planning only; phases 3–7 are not implemented by this docu
 ## Phase 2 — Review experience
 Complete the scan-to-results transition, adaptive sage-green results, comparison and keeper selection with zoom, accessibility and regression coverage. Preserve actual scan counts, favorite and last-keeper safeguards, on-device processing and explicit PhotoKit deletion confirmation. Gate: green CI and physical-device validation (including limited library access, iCloud-only assets, light/dark, VoiceOver and Reduce Motion).
 
+- Centralize adaptive palette, semantic colors, orb gradient and reusable layout tokens in `LuminaClean/DesignSystem/AppTheme.swift`; preserve existing appearance.
+- Initial grouping and quality scoring remain on the scanning screen with real status; show a brief completion checkmark (or skip with Reduce Motion), then reveal results. Optional multimodal verification continues separately. Validate transition, cancellation and both appearances.
 - Cancel Scan: immediate return to idle, cancellation propagation, stale-result protection and regression coverage; CI run #18 passed. Physical-device validation remains pending.
 - After existing CI validation, optimize CI: exclude documentation-only pushes (`docs/**` and `**/*.md`); mixed code/documentation and workflow changes must still trigger CI. Benchmark simulator preboot and disabling parallel tests, separate build/test timing, evaluate on-demand visual previews and caching. Compare against run #17 baseline (6m31s build/test, 11m25s overall). Preserve all tests and visual preview capability; verify green CI and final physical-device validation before sign-off.
 

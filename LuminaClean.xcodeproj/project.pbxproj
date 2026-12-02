@@ -20,6 +20,7 @@
 		CFF8889C660C1449982F4F9C /* LuminaCleanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 566367442D0BC0ABE7624E59 /* LuminaCleanApp.swift */; };
 		E57FA92705A0CF0CBA04993E /* GroupDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4022698635BBB87C5FAB9959 /* GroupDetailView.swift */; };
 		FBABD4B0EF32599A44E08807 /* ResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BB791EDCCB46609C3913A0A /* ResultsView.swift */; };
+		C2A100010000000000000001 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A100020000000000000002 /* AppTheme.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -48,6 +49,7 @@
 		F1A000020000000000000002 /* ScanViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanViewModelTests.swift; sourceTree = "<group>"; };
 		F1A000030000000000000003 /* GroupBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupBuilderTests.swift; sourceTree = "<group>"; };
 		F1A000040000000000000004 /* LuminaCleanTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LuminaCleanTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C2A100020000000000000002 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -128,12 +130,21 @@
 			isa = PBXGroup;
 			children = (
 				91A000010000000000000001 /* App */,
+				C2A100030000000000000003 /* DesignSystem */,
 				91A000020000000000000002 /* Models */,
 				91A000030000000000000003 /* Services */,
 				91A000040000000000000004 /* ViewModels */,
 				91A000050000000000000005 /* Views */,
 			);
 			path = LuminaClean;
+			sourceTree = "<group>";
+		};
+		C2A100030000000000000003 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				C2A100020000000000000002 /* AppTheme.swift */,
+			);
+			path = DesignSystem;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -228,6 +239,7 @@
 			files = (
 				B3E5509F9877CB138701677D /* Components.swift in Sources */,
 				9F14442BBD8C282A4A30484E /* ContentView.swift in Sources */,
+				C2A100010000000000000001 /* AppTheme.swift in Sources */,
 				B3A00057DA9015058C9B4558 /* GroupBuilder.swift in Sources */,
 				E57FA92705A0CF0CBA04993E /* GroupDetailView.swift in Sources */,
 				3C507C01FE35E0560DD71476 /* ImageLoader.swift in Sources */,

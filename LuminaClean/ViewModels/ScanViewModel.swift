@@ -398,8 +398,16 @@ final class ScanViewModel {
         let totalElapsed = scanStart.duration(to: .now)
         AppLog.scan.notice("Scan finished in \(totalElapsed, privacy: .public): analyzed=\(self.analyzed.count), skipped=\(skipped) [\(summary.isEmpty ? "none" : summary, privacy: .public)]")
 
-        phase = .results
         regroup(debounce: false)
+        if let initialGrouping = regroupTask {
+            await withTaskCancellationHandler {
+                await initialGrouping.value
+            } onCancel: {
+                initialGrouping.cancel()
+            }
+        }
+        guard !Task.isCancelled, scanGeneration == generation else { return }
+        phase = .results
     }
 
     // MARK: - Grouping & AI Quality Scoring

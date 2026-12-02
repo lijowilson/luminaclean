@@ -247,6 +247,26 @@ struct ScanViewModelTests {
         #expect(!vm.isGrouping)
     }
 
+    @Test("Initial results wait for grouping and preserve skipped counts")
+    func initialResultsFinishGrouping() async {
+        let assets = [StubAsset(id: "skipped-a"), StubAsset(id: "skipped-b")]
+        let library = MockPhotoLibraryService(fetchSummary: .init(
+            assets: assets, totalFetched: assets.count,
+            screenshotsExcluded: 0, favoritesExcluded: 0
+        ))
+        let vm = ScanViewModel(photoLibrary: library, analyzer: MockPhotoAnalyzer())
+        await vm.startScan().value
+        #expect(vm.phase == .results)
+        #expect(!vm.isGrouping)
+        #expect(vm.scannedCount == 2)
+        #expect(vm.totalCount == 2)
+        #expect(vm.skippedCount == 2)
+        #expect(vm.analyzedCount == 0)
+        #expect(vm.progress == 1)
+        #expect(vm.groups.isEmpty)
+        #expect(library.deletedAssetIDs.isEmpty)
+    }
+
     @Test("isMultimodalActive requires both preference and device support")
     func multimodalActiveLogic() {
         let unavailableVM = ScanViewModel(

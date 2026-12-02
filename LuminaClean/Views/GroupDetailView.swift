@@ -54,7 +54,7 @@ struct GroupDetailView: View {
                 }
                 .disabled(vm.isDeleting)
                 .buttonStyle(.borderedProminent)
-                .tint(.red)
+                .tint(AppTheme.destructive)
                 .padding(.horizontal)
                 .padding(.vertical, 8)
                 .background(.bar)
@@ -79,7 +79,7 @@ struct GroupDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: "sparkles")
-                    .foregroundStyle(group.scoringMethod == .multimodalAI ? .purple : .blue)
+                    .foregroundStyle(group.scoringMethod == .multimodalAI ? AppTheme.ai : AppTheme.information)
                 Text("Best shot picked by \(group.scoringMethod.rawValue)")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
@@ -116,6 +116,6 @@ struct GroupDetailView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+        .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: AppTheme.detailRadius))
     }
 }
