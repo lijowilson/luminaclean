@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ResultsView: View {
-    @EnvironmentObject private var vm: ScanViewModel
+    @Environment(ScanViewModel.self) private var vm
     @State private var showSettings = false
     @State private var confirmDelete = false
 
@@ -36,6 +36,7 @@ struct ResultsView: View {
                     } label: {
                         Image(systemName: "slider.horizontal.3")
                     }
+                    .accessibilityLabel("Matching settings")
                 }
             }
         }
@@ -66,7 +67,7 @@ struct ResultsView: View {
                     }
                 }
             }
-            .environmentObject(vm)
+            .environment(vm)
             .presentationDetents([.medium, .large])
         }
         .confirmationDialog(
@@ -161,7 +162,7 @@ struct ResultsView: View {
 }
 
 struct GroupRow: View {
-    @EnvironmentObject private var vm: ScanViewModel
+    @Environment(ScanViewModel.self) private var vm
     let group: SimilarGroup
 
     var body: some View {

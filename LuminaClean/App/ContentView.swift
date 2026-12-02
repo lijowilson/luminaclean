@@ -1,10 +1,12 @@
 import SwiftUI
 
 struct ContentView: View {
-    @EnvironmentObject private var vm: ScanViewModel
+    @Environment(ScanViewModel.self) private var vm
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        @Bindable var vm = vm
+
         NavigationStack {
             Group {
                 switch vm.phase {
@@ -38,7 +40,7 @@ struct ContentView: View {
 // MARK: - Idle
 
 struct IdleView: View {
-    @EnvironmentObject private var vm: ScanViewModel
+    @Environment(ScanViewModel.self) private var vm
 
     var body: some View {
         Form {
@@ -77,7 +79,7 @@ struct IdleView: View {
 }
 
 struct AIModeControls: View {
-    @EnvironmentObject private var vm: ScanViewModel
+    @Environment(ScanViewModel.self) private var vm
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -116,10 +118,12 @@ struct AIModeControls: View {
 }
 
 struct SettingsControls: View {
-    @EnvironmentObject private var vm: ScanViewModel
+    @Environment(ScanViewModel.self) private var vm
     let showScreenshotToggle: Bool
 
     var body: some View {
+        @Bindable var vm = vm
+
         Picker("Photos taken within", selection: $vm.timeWindow) {
             ForEach(TimeWindow.allCases) { window in
                 Text(window.rawValue).tag(window)
@@ -172,7 +176,7 @@ struct SettingsControls: View {
 // MARK: - Scanning
 
 struct ScanningView: View {
-    @EnvironmentObject private var vm: ScanViewModel
+    @Environment(ScanViewModel.self) private var vm
 
     private var ringGradient: AngularGradient {
         AngularGradient(
@@ -334,7 +338,7 @@ struct ScanningView: View {
 // MARK: - Permission
 
 struct PermissionView: View {
-    @EnvironmentObject private var vm: ScanViewModel
+    @Environment(ScanViewModel.self) private var vm
 
     var body: some View {
         ContentUnavailableView {

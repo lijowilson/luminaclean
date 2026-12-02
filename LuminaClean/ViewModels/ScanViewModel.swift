@@ -1,39 +1,40 @@
-import Combine
+import Observation
 import os
 import Photos
 import SwiftUI
 
 @MainActor
-final class ScanViewModel: ObservableObject {
+@Observable
+final class ScanViewModel {
     enum Phase { case idle, needsPermission, scanning, results }
 
     // MARK: - State
 
-    @Published private(set) var phase: Phase = .idle
-    @Published private(set) var progress: Double = 0
-    @Published private(set) var scannedCount = 0
-    @Published private(set) var totalCount = 0
-    @Published private(set) var analyzedCount = 0
-    @Published private(set) var skippedCount = 0
-    @Published private(set) var photosPerSecond: Double = 0
-    @Published private(set) var estimatedSecondsRemaining: TimeInterval?
-    @Published private(set) var isGrouping = false
-    @Published private(set) var isDeleting = false
-    @Published private(set) var groupingStatus = "Finding similar photos…"
-    @Published private(set) var groups: [SimilarGroup] = []
-    @Published private(set) var deletedTotal = 0
-    @Published private(set) var markedForDeletion: Set<String> = []
-    @Published var errorMessage: String?
+    private(set) var phase: Phase = .idle
+    private(set) var progress: Double = 0
+    private(set) var scannedCount = 0
+    private(set) var totalCount = 0
+    private(set) var analyzedCount = 0
+    private(set) var skippedCount = 0
+    private(set) var photosPerSecond: Double = 0
+    private(set) var estimatedSecondsRemaining: TimeInterval?
+    private(set) var isGrouping = false
+    private(set) var isDeleting = false
+    private(set) var groupingStatus = "Finding similar photos…"
+    private(set) var groups: [SimilarGroup] = []
+    private(set) var deletedTotal = 0
+    private(set) var markedForDeletion: Set<String> = []
+    var errorMessage: String?
 
     // MARK: - AI State & Settings
 
-    @Published private(set) var multimodalSupport: MultimodalAISupport
-    @Published private(set) var isRunningMultimodalAI = false
-    @Published private(set) var aiReviewedCount = 0
-    @Published private(set) var aiTotalGroups = 0
-    @Published private(set) var aiFilteredCount = 0
+    private(set) var multimodalSupport: MultimodalAISupport
+    private(set) var isRunningMultimodalAI = false
+    private(set) var aiReviewedCount = 0
+    private(set) var aiTotalGroups = 0
+    private(set) var aiFilteredCount = 0
 
-    @Published var preferMultimodalAI = true {
+    var preferMultimodalAI = true {
         didSet {
             guard oldValue != preferMultimodalAI else { return }
             AppLog.ai.notice("User toggled preferMultimodalAI=\(self.preferMultimodalAI) (supported=\(self.multimodalSupport.isAvailable))")
@@ -55,11 +56,11 @@ final class ScanViewModel: ObservableObject {
 
     // MARK: - Matching Settings
 
-    @Published var includeScreenshots = false
+    var includeScreenshots = false
 
     /// When on, photos marked as Favorite in the Photos app are excluded from
     /// comparison entirely, so they can never be grouped or marked for deletion.
-    @Published var skipFavorites = true {
+    var skipFavorites = true {
         didSet {
             guard oldValue != skipFavorites else { return }
             AppLog.scan.notice("User toggled skipFavorites=\(self.skipFavorites) (lastScanIncludedFavorites=\(self.lastScanIncludedFavorites))")
@@ -67,34 +68,41 @@ final class ScanViewModel: ObservableObject {
         }
     }
 
-    @Published private(set) var favoritesExcludedCount = 0
-    @Published private(set) var lastScanIncludedFavorites = false
+    private(set) var favoritesExcludedCount = 0
+    private(set) var lastScanIncludedFavorites = false
 
     /// True when the user turned "Skip favorites" off after a scan that excluded them.
     var needsRescanForFavorites: Bool {
         phase == .results && !skipFavorites && !lastScanIncludedFavorites
     }
 
-    @Published var timeWindow: TimeWindow = .thirtyMinutes {
+    var timeWindow: TimeWindow = .thirtyMinutes {
         didSet { if phase == .results, oldValue != timeWindow { regroup() } }
     }
 
     /// Max feature-print distance. Lower = stricter (near-identical only).
-    @Published var threshold: Float = 0.45 {
+    var threshold: Float = 0.45 {
         didSet { if phase == .results, oldValue != threshold { regroup() } }
     }
 
     // MARK: - Private
 
-    private let analyzer = PhotoAnalyzer()
-    private var analyzed: [AnalyzedPhoto] = []
-    private var qualityCache: [String: PhotoAnalyzer.QualityEvaluation] = [:]
-    private var scanTask: Task<Void, Never>?
-    private var regroupTask: Task<Void, Never>?
-    private var aiReviewTask: Task<Void, Never>?
+    @ObservationIgnored private let photoLibrary: any PhotoLibraryServicing
+    @ObservationIgnored private let analyzer: any PhotoAnalyzing
+    @ObservationIgnored private var analyzed: [AnalyzedPhoto] = []
+    @ObservationIgnored private var qualityCache: [String: PhotoAnalyzer.QualityEvaluation] = [:]
+    @ObservationIgnored private var scanTask: Task<Void, Never>?
+    @ObservationIgnored private var regroupTask: Task<Void, Never>?
+    @ObservationIgnored private var aiReviewTask: Task<Void, Never>?
 
-    init() {
-        let support = PhotoAnalyzer.checkMultimodalSupport()
+    init(
+        photoLibrary: any PhotoLibraryServicing = PhotoLibraryService(),
+        analyzer: any PhotoAnalyzing = PhotoAnalyzer(),
+        multimodalSupport: MultimodalAISupport? = nil
+    ) {
+        self.photoLibrary = photoLibrary
+        self.analyzer = analyzer
+        let support = multimodalSupport ?? PhotoAnalyzer.checkMultimodalSupport()
         self.multimodalSupport = support
         switch support {
         case .available:
@@ -144,16 +152,16 @@ final class ScanViewModel: ObservableObject {
 
     func recheckPermissionIfNeeded() {
         guard phase == .needsPermission else { return }
-        let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
-        AppLog.scan.notice("Rechecked photo authorization on foreground: \(Self.describe(status), privacy: .public)")
+        let status = photoLibrary.authorizationStatus()
+        AppLog.scan.notice("Rechecked photo authorization on foreground: \(PhotoLibraryService.describe(status), privacy: .public)")
         if status == .authorized || status == .limited {
             phase = .idle
         }
     }
 
     private func requestAccessAndScan() async {
-        let status = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
-        AppLog.scan.notice("Photo library authorization status: \(Self.describe(status), privacy: .public)")
+        let status = await photoLibrary.requestAuthorization()
+        AppLog.scan.notice("Photo library authorization status: \(PhotoLibraryService.describe(status), privacy: .public)")
         guard status == .authorized || status == .limited else {
             phase = .needsPermission
             return
@@ -184,28 +192,10 @@ final class ScanViewModel: ObservableObject {
         let fetchStart = ContinuousClock.now
         AppLog.scan.notice("Fetching PHAssets from library (skipScreenshots=\(skipScreenshots), skipFavorites=\(skipFavs))")
 
-        let fetchSummary: (assets: [PHAsset], totalFetched: Int, screenshotsExcluded: Int, favoritesExcluded: Int) = await Task.detached(priority: .userInitiated) {
-            let fetchOptions = PHFetchOptions()
-            fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
-            let fetched = PHAsset.fetchAssets(with: .image, options: fetchOptions)
-
-            var list: [PHAsset] = []
-            list.reserveCapacity(fetched.count)
-            var screenshots = 0
-            var favorites = 0
-            fetched.enumerateObjects { asset, _, _ in
-                if skipFavs && asset.isFavorite {
-                    favorites += 1
-                    return
-                }
-                if skipScreenshots && asset.mediaSubtypes.contains(.photoScreenshot) {
-                    screenshots += 1
-                    return
-                }
-                list.append(asset)
-            }
-            return (list, fetched.count, screenshots, favorites)
-        }.value
+        let fetchSummary = await photoLibrary.fetchImageAssets(
+            skipScreenshots: skipScreenshots,
+            skipFavorites: skipFavs
+        )
 
         favoritesExcludedCount = fetchSummary.favoritesExcluded
 
@@ -618,9 +608,7 @@ final class ScanViewModel: ObservableObject {
 
         AppLog.deletion.notice("Requesting PhotoKit deletion of \(assetsToDelete.count) photo(s)")
         do {
-            try await PHPhotoLibrary.shared().performChanges {
-                PHAssetChangeRequest.deleteAssets(assetsToDelete as NSArray)
-            }
+            try await photoLibrary.deleteAssets(assetsToDelete)
             AppLog.deletion.notice("Successfully deleted \(ids.count) photo(s)")
             deletedTotal += ids.count
             removeFromState(ids: ids)
@@ -654,16 +642,5 @@ final class ScanViewModel: ObservableObject {
 
         let remaining = Set(updated.flatMap(\.items).map(\.id))
         markedForDeletion = markedForDeletion.intersection(remaining)
-    }
-
-    private static func describe(_ status: PHAuthorizationStatus) -> String {
-        switch status {
-        case .notDetermined: return "notDetermined"
-        case .restricted: return "restricted"
-        case .denied: return "denied"
-        case .authorized: return "authorized"
-        case .limited: return "limited"
-        @unknown default: return "unknown(\(status.rawValue))"
-        }
     }
 }
