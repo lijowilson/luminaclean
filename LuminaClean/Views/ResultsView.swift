@@ -10,15 +10,12 @@ struct ResultsView: View {
             if vm.isGrouping && vm.groups.isEmpty {
                 ProgressView(vm.groupingStatus)
             } else if vm.groups.isEmpty {
-                ContentUnavailableView(
-                    "No similar photos found",
-                    systemImage: "checkmark.circle",
-                    description: Text(emptyDescription)
-                )
+                emptyResults
             } else {
                 groupList
             }
         }
+        .background(AppTheme.background.ignoresSafeArea())
         .navigationDestination(for: UUID.self) { id in
             GroupDetailView(groupID: id)
         }
@@ -84,6 +81,46 @@ struct ResultsView: View {
         }
     }
 
+    private var emptyResults: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                Image(systemName: vm.analyzedCount == 0 && vm.skippedCount > 0 ? "exclamationmark.circle" : "checkmark.circle.fill")
+                    .font(.system(size: 64))
+                    .foregroundStyle(AppTheme.accent)
+                    .accessibilityHidden(true)
+                Text("No similar photos found")
+                    .font(.title.bold())
+                    .accessibilityAddTraits(.isHeader)
+                Text(emptyDescription)
+                    .foregroundStyle(.secondary)
+                scanSummary
+                Button("Adjust scan settings") { showSettings = true }
+                    .buttonStyle(.borderedProminent)
+                Button("Scan again") { vm.startScan() }
+                    .buttonStyle(.bordered)
+            }
+            .multilineTextAlignment(.center)
+            .padding(AppTheme.padding)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var scanSummary: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Scan complete", systemImage: "checkmark.circle")
+                .font(.headline)
+                .foregroundStyle(AppTheme.accent)
+            Text("\(vm.analyzedCount) analyzed · \(vm.skippedCount) skipped")
+                .font(.subheadline)
+                .monospacedDigit()
+            Text("\(vm.groups.count) groups · \(vm.markedCount) marked")
+                .font(.subheadline)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(AppTheme.padding)
+        .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: AppTheme.cardRadius))
+    }
+
     private var emptyDescription: String {
         if vm.analyzedCount == 0 && vm.skippedCount > 0 {
             return "All \(vm.skippedCount) photos were skipped (likely stored only in iCloud or unreadable on this device)."
@@ -98,6 +135,7 @@ struct ResultsView: View {
 
     private var groupList: some View {
         List {
+            Section { scanSummary.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
             if vm.isRunningMultimodalAI {
                 Section {
                     HStack(spacing: 10) {
@@ -142,6 +180,7 @@ struct ResultsView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
     }
 
     private var deleteBar: some View {
@@ -172,7 +211,7 @@ struct GroupRow: View {
                     AssetThumbnail(asset: item.asset, side: 64)
                         .overlay {
                             RoundedRectangle(cornerRadius: 6)
-                                .stroke(item.id == group.bestID ? Color.green : Color.clear, lineWidth: 2.5)
+                                .stroke(item.id == group.bestID ? AppTheme.accent : Color.clear, lineWidth: 2.5)
                         }
                         .overlay(alignment: .topTrailing) {
                             if vm.markedForDeletion.contains(item.id) {
