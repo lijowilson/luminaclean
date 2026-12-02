@@ -5,7 +5,11 @@ Updated 2026-12-03. Planning only; phases 3–7 are not implemented by this docu
 ## Phase 2 — Review experience
 Complete the scan-to-results transition, adaptive sage-green results, comparison and keeper selection with zoom, accessibility and regression coverage. Preserve actual scan counts, favorite and last-keeper safeguards, on-device processing and explicit PhotoKit deletion confirmation. Gate: green CI and physical-device validation (including limited library access, iCloud-only assets, light/dark, VoiceOver and Reduce Motion).
 
+- Cancel Scan: immediate return to idle, cancellation propagation, stale-result protection and regression coverage; CI run #18 passed. Physical-device validation remains pending.
+- After existing CI validation, optimize CI: exclude documentation-only pushes (`docs/**` and `**/*.md`); mixed code/documentation and workflow changes must still trigger CI. Benchmark simulator preboot and disabling parallel tests, separate build/test timing, evaluate on-demand visual previews and caching. Compare against run #17 baseline (6m31s build/test, 11m25s overall). Preserve all tests and visual preview capability; verify green CI and final physical-device validation before sign-off.
+
 ## Phase 3 — Advanced photo intelligence
+**On hold pending market research and value proposition validation.**
 - Evaluate on-device blur, exposure and near-duplicate ranking; recommendations remain advisory.
 - Categorize screenshots using metadata and optional local OCR; avoid retaining recognized sensitive text unnecessarily.
 - Batch review with undoable marks, favorite protection and explicit deletion review. Measure false positives and review time on representative libraries.
