@@ -15,6 +15,14 @@ struct LuminaCleanApp: App {
         WindowGroup {
             ContentView()
                 .environment(viewModel)
+                #if DEBUG && targetEnvironment(simulator)
+                .task {
+                    let args = ProcessInfo.processInfo.arguments
+                    if let index = args.firstIndex(of: "--visual-fixture"), args.indices.contains(index + 1) {
+                        viewModel.configureVisualFixture(args[index + 1])
+                    }
+                }
+                #endif
         }
     }
 }

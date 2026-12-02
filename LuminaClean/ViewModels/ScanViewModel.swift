@@ -112,6 +112,31 @@ final class ScanViewModel {
         }
     }
 
+    #if DEBUG && targetEnvironment(simulator)
+    // Explicit simulator-only fixture; never used by production scans.
+    func configureVisualFixture(_ fixture: String) {
+        switch fixture {
+        case "scan":
+            phase = .scanning
+            totalCount = 5172
+            scannedCount = 2172
+            analyzedCount = 2100
+            skippedCount = 72
+            progress = Double(scannedCount) / Double(totalCount)
+            photosPerSecond = 267
+            estimatedSecondsRemaining = 12
+        case "empty":
+            phase = .results
+            totalCount = 120
+            scannedCount = 120
+            analyzedCount = 120
+            progress = 1
+        default:
+            break
+        }
+    }
+    #endif
+
     var markedCount: Int { markedForDeletion.count }
 
     func markedCount(in group: SimilarGroup) -> Int {
