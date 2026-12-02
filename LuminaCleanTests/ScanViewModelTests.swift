@@ -267,6 +267,14 @@ struct ScanViewModelTests {
         #expect(library.deletedAssetIDs.isEmpty)
     }
 
+    @Test("Empty results distinguish missing analysis from no matches")
+    func emptyResultTitles() {
+        #expect(ResultsView.emptyTitle(analyzed: 0, skipped: 12, total: 12) == "Photos could not be analyzed")
+        #expect(ResultsView.emptyTitle(analyzed: 0, skipped: 0, total: 0) == "No eligible photos to scan")
+        #expect(ResultsView.emptyTitle(analyzed: 5, skipped: 2, total: 7) == "No matches in analyzed photos")
+        #expect(ResultsView.emptyTitle(analyzed: 5, skipped: 0, total: 5) == "No similar photos found")
+    }
+
     @Test("isMultimodalActive requires both preference and device support")
     func multimodalActiveLogic() {
         let unavailableVM = ScanViewModel(

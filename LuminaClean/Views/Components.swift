@@ -14,11 +14,18 @@ struct AssetThumbnail: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
+            } else {
+                Image(systemName: "photo")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
             }
         }
         .frame(width: side, height: side)
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.thumbnailRadius))
         .task(id: asset.localIdentifier) {
+            #if DEBUG && targetEnvironment(simulator)
+            if asset.localIdentifier.hasPrefix("preview-") { return }
+            #endif
             image = await ImageLoader.load(
                 asset,
                 targetSize: CGSize(width: side * 3, height: side * 3),

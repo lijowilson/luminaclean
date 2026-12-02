@@ -57,7 +57,7 @@ jobs:
           xcrun simctl status_bar "$SIMULATOR_ID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
           for mode in light dark; do
             xcrun simctl ui "$SIMULATOR_ID" appearance "$mode"
-            for screen in home scan empty; do
+            for screen in home scan empty populated all-skipped; do
               xcrun simctl terminate "$SIMULATOR_ID" "$BUNDLE" || true
               echo "Capturing $mode / $screen"
               xcrun simctl launch "$SIMULATOR_ID" "$BUNDLE" --visual-fixture "$screen"

@@ -114,6 +114,13 @@ final class ScanViewModel {
     }
 
     #if DEBUG && targetEnvironment(simulator)
+    private final class PreviewAsset: PHAsset, @unchecked Sendable {
+        let previewID: String
+        init(_ id: String) { previewID = id; super.init() }
+        override var localIdentifier: String { previewID }
+        override var isFavorite: Bool { false }
+    }
+
     // Explicit simulator-only fixture; never used by production scans.
     func configureVisualFixture(_ fixture: String) {
         switch fixture {
@@ -126,6 +133,26 @@ final class ScanViewModel {
             progress = Double(scannedCount) / Double(totalCount)
             photosPerSecond = 267
             estimatedSecondsRemaining = 12
+        case "populated":
+            phase = .results
+            totalCount = 120
+            scannedCount = 120
+            analyzedCount = 116
+            skippedCount = 4
+            progress = 1
+            groups = (0..<3).map { index in
+                let items = (0..<3).map { item in
+                    GroupItem(asset: PreviewAsset("preview-\(index)-\(item)"), score: Double(3 - item) / 3)
+                }
+                return SimilarGroup(items: items, bestID: items[0].id)
+            }
+            markedForDeletion = Self.defaultMarks(for: groups)
+        case "all-skipped":
+            phase = .results
+            totalCount = 12
+            scannedCount = 12
+            skippedCount = 12
+            progress = 1
         case "empty":
             phase = .results
             totalCount = 120
@@ -661,6 +688,9 @@ final class ScanViewModel {
     /// iOS shows its own confirmation, and deleted photos go to Recently Deleted.
     func deleteMarked(in group: SimilarGroup? = nil) async {
         guard !isDeleting else { return }
+        #if DEBUG && targetEnvironment(simulator)
+        guard !groups.flatMap(\.items).contains(where: { $0.asset is PreviewAsset }) else { return }
+        #endif
 
         let ids: Set<String>
         if let group {

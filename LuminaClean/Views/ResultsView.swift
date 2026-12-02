@@ -4,6 +4,9 @@ struct ResultsView: View {
     @Environment(ScanViewModel.self) private var vm
     @State private var showSettings = false
     @State private var confirmDelete = false
+    @State private var markedOnly = false
+    @State private var showReview = false
+    @State private var reviewedIDs: Set<String> = []
 
     var body: some View {
         Group {
@@ -16,6 +19,8 @@ struct ResultsView: View {
             }
         }
         .background(AppTheme.background.ignoresSafeArea())
+        .navigationTitle("Scan results")
+        .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: UUID.self) { id in
             GroupDetailView(groupID: id)
         }
@@ -67,15 +72,65 @@ struct ResultsView: View {
             .environment(vm)
             .presentationDetents([.medium, .large])
         }
+        .sheet(isPresented: $showReview) {
+            NavigationStack {
+                List {
+                    Section {
+                        Text("Review the photos marked for deletion. Nothing is deleted until you confirm.")
+                            .foregroundStyle(.secondary)
+                        ForEach(vm.groups.filter { vm.markedCount(in: $0) > 0 }) { group in
+                            ForEach(group.items.filter { vm.markedForDeletion.contains($0.id) }) { item in
+                                HStack {
+                                    AssetThumbnail(asset: item.asset, side: 64)
+                                        .accessibilityHidden(true)
+                                    Text(item.asset.creationDate?.formatted(date: .abbreviated, time: .shortened) ?? "Photo")
+                                        .font(.subheadline)
+                                    Spacer()
+                                    Button("Keep") { vm.toggleMark(item, in: group) }
+                                        .buttonStyle(.bordered)
+                                        .accessibilityHint("Remove this photo from deletion review")
+                                }
+                            }
+                        }
+                    }
+                    Section {
+                        Button("Confirm selection (\(vm.markedCount))", role: .destructive) {
+                            reviewedIDs = vm.markedForDeletion
+                            showReview = false
+                        }
+                        .disabled(vm.markedCount == 0 || vm.isDeleting || vm.isGrouping || vm.isRunningMultimodalAI)
+                    }
+                }
+                .navigationTitle("Review marked photos")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { reviewedIDs = []; showReview = false }
+                    }
+                }
+            }
+        } onDismiss: {
+            if !reviewedIDs.isEmpty {
+                if reviewedIDs == vm.markedForDeletion && !vm.isGrouping && !vm.isRunningMultimodalAI {
+                    confirmDelete = true
+                } else {
+                    reviewedIDs = []
+                }
+            }
+        }
         .confirmationDialog(
             "Delete \(vm.markedCount) photos?",
             isPresented: $confirmDelete,
             titleVisibility: .visible
         ) {
             Button("Delete \(vm.markedCount) Photos", role: .destructive) {
-                Task { await vm.deleteMarked() }
+                Task {
+                    guard reviewedIDs == vm.markedForDeletion, !vm.isGrouping, !vm.isRunningMultimodalAI else { reviewedIDs = []; return }
+                    reviewedIDs = []
+                    await vm.deleteMarked()
+                }
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel", role: .cancel) { reviewedIDs = [] }
         } message: {
             Text("They move to Recently Deleted and can be recovered for 30 days.")
         }
@@ -83,21 +138,33 @@ struct ResultsView: View {
 
     private var emptyResults: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                Image(systemName: vm.analyzedCount == 0 && vm.skippedCount > 0 ? "exclamationmark.circle" : "checkmark.circle.fill")
-                    .font(.system(size: 64))
-                    .foregroundStyle(AppTheme.accent)
+            VStack(spacing: 16) {
+                Image(systemName: vm.analyzedCount == 0 && vm.skippedCount > 0 ? "exclamationmark.circle" : vm.totalCount == 0 ? "photo.stack" : "checkmark.circle.fill")
+                    .font(.system(size: 58))
+                    .foregroundStyle(vm.analyzedCount == 0 && vm.skippedCount > 0 ? AppTheme.warning : AppTheme.accent)
                     .accessibilityHidden(true)
-                Text("No similar photos found")
+                Text(Self.emptyTitle(analyzed: vm.analyzedCount, skipped: vm.skippedCount, total: vm.totalCount))
                     .font(.title.bold())
                     .accessibilityAddTraits(.isHeader)
                 Text(emptyDescription)
                     .foregroundStyle(.secondary)
                 scanSummary
-                Button("Adjust scan settings") { showSettings = true }
-                    .buttonStyle(.borderedProminent)
+                Label("No photos are currently marked for deletion", systemImage: "lock.shield")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Button {
+                    showSettings = true
+                } label: {
+                    Text("Adjust scan settings")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(14)
+                        .foregroundStyle(AppTheme.buttonText)
+                        .background(AppTheme.accent, in: RoundedRectangle(cornerRadius: AppTheme.buttonRadius))
+                }
                 Button("Scan again") { vm.startScan() }
                     .buttonStyle(.bordered)
+                    .controlSize(.large)
             }
             .multilineTextAlignment(.center)
             .padding(AppTheme.padding)
@@ -105,31 +172,62 @@ struct ResultsView: View {
         }
     }
 
+    static func emptyTitle(analyzed: Int, skipped: Int, total: Int) -> String {
+        if analyzed == 0 && skipped > 0 { return "Photos could not be analyzed" }
+        if total == 0 { return "No eligible photos to scan" }
+        if skipped > 0 { return "No matches in analyzed photos" }
+        return "No similar photos found"
+    }
+
     private var scanSummary: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Scan complete", systemImage: "checkmark.circle")
+        VStack(alignment: .leading, spacing: 12) {
+            Label(vm.isGrouping ? "Updating results" : "Scan summary", systemImage: vm.isGrouping ? "arrow.trianglehead.clockwise" : "checkmark.circle")
                 .font(.headline)
                 .foregroundStyle(AppTheme.accent)
-            Text("\(vm.analyzedCount) analyzed · \(vm.skippedCount) skipped")
-                .font(.subheadline)
-                .monospacedDigit()
-            Text("\(vm.groups.count) groups · \(vm.markedCount) marked")
-                .font(.subheadline)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 12) {
+                metric("Similar groups", vm.groups.count)
+                metric("Marked for review", vm.markedCount)
+                metric("Analyzed", vm.analyzedCount)
+                metric("Skipped", vm.skippedCount)
+            }
+            if vm.favoritesExcludedCount > 0 {
+                Label("\(vm.favoritesExcludedCount) favorites protected", systemImage: "heart.shield")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(AppTheme.padding)
         .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: AppTheme.cardRadius))
     }
 
+    private func metric(_ title: String, _ count: Int) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(count.formatted())
+                .font(.title2.bold())
+                .monospacedDigit()
+                .foregroundStyle(AppTheme.accent)
+            Text(title)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(count.formatted())
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private var emptyDescription: String {
         if vm.analyzedCount == 0 && vm.skippedCount > 0 {
-            return "All \(vm.skippedCount) photos were skipped (likely stored only in iCloud or unreadable on this device)."
+            return "All \(vm.skippedCount) eligible photos were skipped. They may be in iCloud or unreadable locally. Try again when they are available."
+        } else if vm.totalCount == 0 {
+            return "No photos matched your current scan preferences or available library access. Adjust settings or check Photos permissions."
         } else if vm.aiFilteredCount > 0 {
-            return "Analyzed \(vm.analyzedCount) photos. Apple Intelligence filtered out \(vm.aiFilteredCount) false-positive group(s)."
+            return "Apple Intelligence removed \(vm.aiFilteredCount) false-positive groups from the analyzed photos."
         } else if vm.skippedCount > 0 {
-            return "Analyzed \(vm.analyzedCount) photos (\(vm.skippedCount) skipped). Try a higher strictness value or a longer time window in the settings."
+            return "No similar photos were found among the \(vm.analyzedCount) analyzed. \(vm.skippedCount) skipped photos were not checked."
         } else {
-            return "Analyzed \(vm.analyzedCount) photos. Try a higher strictness value or a longer time window in the settings."
+            return "No similar photos were found with your current scan preferences."
         }
     }
 
@@ -159,10 +257,21 @@ struct ResultsView: View {
             }
 
             Section {
-                ForEach(vm.groups) { group in
+                Picker("Show groups", selection: $markedOnly) {
+                    Text("All groups").tag(false)
+                    Text("Marked groups").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+                if markedOnly && vm.markedCount == 0 {
+                    Text("No groups with marked photos")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(vm.groups.filter { !markedOnly || vm.markedCount(in: $0) > 0 }) { group in
                     NavigationLink(value: group.id) {
                         GroupRow(group: group)
                     }
+                    .listRowBackground(AppTheme.surface)
                 }
             } header: {
                 VStack(alignment: .leading, spacing: 2) {
@@ -180,20 +289,24 @@ struct ResultsView: View {
                 }
             }
         }
+        .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
     }
 
     private var deleteBar: some View {
-        Button(role: .destructive) {
-            confirmDelete = true
+        Button {
+            reviewedIDs = []
+            showReview = true
         } label: {
-            Label("Delete \(vm.markedCount) marked photos", systemImage: "trash")
+            Label("Review \(vm.markedCount) marked photos", systemImage: "checklist")
+                .font(.headline)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
+                .padding(14)
+                .foregroundStyle(AppTheme.buttonText)
+                .background(AppTheme.accent, in: RoundedRectangle(cornerRadius: AppTheme.buttonRadius))
         }
-        .disabled(vm.isDeleting)
-        .buttonStyle(.borderedProminent)
-        .tint(AppTheme.destructive)
+        .disabled(vm.isDeleting || vm.isGrouping || vm.isRunningMultimodalAI)
+        .opacity(vm.isGrouping || vm.isRunningMultimodalAI ? 0.5 : 1)
         .padding(.horizontal)
         .padding(.vertical, 8)
         .background(.bar)
@@ -206,31 +319,45 @@ struct GroupRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            Text("\(group.items.count) similar photos")
+                .font(.headline)
+                .foregroundStyle(.primary)
             HStack(spacing: 6) {
-                ForEach(group.items.prefix(4)) { item in
+                ForEach(group.items.sorted { a, b in
+                    if a.id == group.bestID { return b.id != group.bestID }
+                    if b.id == group.bestID { return false }
+                    return a.id < b.id
+                }.prefix(3)) { item in
                     AssetThumbnail(asset: item.asset, side: 64)
                         .overlay {
                             RoundedRectangle(cornerRadius: AppTheme.thumbnailRadius)
                                 .stroke(item.id == group.bestID ? AppTheme.accent : Color.clear, lineWidth: 2.5)
                         }
                         .overlay(alignment: .topTrailing) {
-                            if vm.markedForDeletion.contains(item.id) {
+                            if item.id == group.bestID && !vm.markedForDeletion.contains(item.id) {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(AppTheme.buttonText, AppTheme.accent)
+                                    .padding(2)
+                            } else if vm.markedForDeletion.contains(item.id) {
                                 Image(systemName: "trash.circle.fill")
                                     .foregroundStyle(AppTheme.badgeText, AppTheme.destructive)
                                     .padding(2)
                             }
                         }
                 }
-                if group.items.count > 4 {
-                    Text("+\(group.items.count - 4)")
+                if group.items.count > 3 {
+                    Text("+\(group.items.count - 3)")
                         .font(.callout.bold())
                         .foregroundStyle(.secondary)
                         .padding(.leading, 4)
                 }
             }
 
+            Label("Recommended keeper outlined", systemImage: "checkmark.seal")
+                .font(.caption)
+                .foregroundStyle(AppTheme.accent)
             HStack(spacing: 6) {
-                Text("\(group.items.count) photos · \(vm.markedCount(in: group)) to delete")
+                Text("\(vm.markedCount(in: group)) marked for review")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 Spacer()

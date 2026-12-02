@@ -7,6 +7,7 @@ Complete the scan-to-results transition, adaptive sage-green results, comparison
 
 - Centralize adaptive palette, semantic colors, orb gradient and reusable layout tokens in `LuminaClean/DesignSystem/AppTheme.swift`; preserve existing appearance.
 - Initial grouping and quality scoring remain on the scanning screen with real status; show a brief completion checkmark (or skip with Reduce Motion), then reveal results. Optional multimodal verification continues separately. Validate transition, cancellation and both appearances.
+- Results refinement: adaptive summary metrics, distinct empty/all-skipped/partial-analysis states, marked-group filter, recommended keeper indicators and explicit marked-photo review before deletion confirmation. Add simulator-only populated/all-skipped previews and regression coverage; validate CI and physical device before sign-off.
 - Cancel Scan: immediate return to idle, cancellation propagation, stale-result protection and regression coverage; CI run #18 passed. Physical-device validation remains pending.
 - After existing CI validation, optimize CI: exclude documentation-only pushes (`docs/**` and `**/*.md`); mixed code/documentation and workflow changes must still trigger CI. Benchmark simulator preboot and disabling parallel tests, separate build/test timing, evaluate on-demand visual previews and caching. Compare against run #17 baseline (6m31s build/test, 11m25s overall). Preserve all tests and visual preview capability; verify green CI and final physical-device validation before sign-off.
 
