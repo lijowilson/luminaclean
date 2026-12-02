@@ -15,6 +15,8 @@ final class ScanViewModel: ObservableObject {
     @Published private(set) var totalCount = 0
     @Published private(set) var analyzedCount = 0
     @Published private(set) var skippedCount = 0
+    @Published private(set) var photosPerSecond: Double = 0
+    @Published private(set) var estimatedSecondsRemaining: TimeInterval?
     @Published private(set) var isGrouping = false
     @Published private(set) var isDeleting = false
     @Published private(set) var groupingStatus = "Finding similar photos…"
@@ -167,6 +169,8 @@ final class ScanViewModel: ObservableObject {
         totalCount = 0
         analyzedCount = 0
         skippedCount = 0
+        photosPerSecond = 0
+        estimatedSecondsRemaining = nil
         aiFilteredCount = 0
         analyzed = []
         qualityCache = [:]
@@ -224,75 +228,109 @@ final class ScanViewModel: ObservableObject {
 
         let analyzer = self.analyzer
         let maxConcurrency = 3
-        var nextIndex = 0
-        var completed = 0
-        var skipped = 0
-        var skipBreakdown: [PhotoAnalyzer.SkipReason: Int] = [:]
-        var loggedSkips = 0
-        var lastUIUpdate = ContinuousClock.now
 
         AppLog.scan.notice("Starting sliding-window analysis (maxConcurrency=\(maxConcurrency))")
 
-        await withTaskGroup(of: PhotoAnalyzer.AnalysisOutcome.self) { group in
-            let initialCount = min(maxConcurrency, assets.count)
-            for _ in 0..<initialCount {
-                let asset = assets[nextIndex]
-                nextIndex += 1
-                group.addTask { await analyzer.analyze(asset) }
-            }
+        // Run the TaskGroup off MainActor so thousands of completions never starve SwiftUI updates.
+        let scanOutcome = await Task.detached(priority: .userInitiated) {
+            var nextIndex = 0
+            var completed = 0
+            var skipped = 0
+            var analyzedList: [AnalyzedPhoto] = []
+            analyzedList.reserveCapacity(assets.count)
+            var skipBreakdown: [PhotoAnalyzer.SkipReason: Int] = [:]
+            var loggedSkips = 0
+            var lastUIUpdate = ContinuousClock.now
 
-            while let outcome = await group.next() {
-                completed += 1
-
-                switch outcome {
-                case .analyzed(let photo, let imageLoadMs, let visionMs):
-                    analyzed.append(photo)
-                    if completed <= 3 {
-                        AppLog.scan.notice("Sample photo #\(completed) analyzed: load=\(imageLoadMs)ms, vision=\(visionMs)ms")
-                    }
-                case .skipped(let assetID, let reason, let detail, let imageLoadMs):
-                    skipped += 1
-                    skipBreakdown[reason, default: 0] += 1
-                    if loggedSkips < 20 {
-                        loggedSkips += 1
-                        let detailText = detail ?? "none"
-                        AppLog.scan.warning("Skipped photo #\(completed) asset=\(assetID, privacy: .public) reason=\(reason.rawValue, privacy: .public) load=\(imageLoadMs)ms detail=\(detailText, privacy: .public)")
-                    }
-                }
-
-                if completed % 250 == 0 {
-                    let elapsedSec = max(Double(scanStart.duration(to: .now).components.seconds), 1)
-                    let rate = Double(completed) / elapsedSec
-                    AppLog.scan.notice("Progress: \(completed)/\(assets.count) (analyzed=\(self.analyzed.count), skipped=\(skipped), ~\(rate, format: .fixed(precision: 1)) photos/s)")
-                }
-
-                // Update UI immediately for the first 5 photos, then throttle to ~15 Hz.
-                let now = ContinuousClock.now
-                if completed <= 5 || completed == assets.count || lastUIUpdate.duration(to: now) >= .milliseconds(65) {
-                    scannedCount = completed
-                    analyzedCount = analyzed.count
-                    skippedCount = skipped
-                    progress = Double(completed) / Double(assets.count)
-                    lastUIUpdate = now
-                }
-
-                if Task.isCancelled {
-                    group.cancelAll()
-                    break
-                }
-
-                if nextIndex < assets.count {
+            await withTaskGroup(of: PhotoAnalyzer.AnalysisOutcome.self) { group in
+                let initialCount = min(maxConcurrency, assets.count)
+                for _ in 0..<initialCount {
                     let asset = assets[nextIndex]
                     nextIndex += 1
                     group.addTask { await analyzer.analyze(asset) }
                 }
+
+                while let outcome = await group.next() {
+                    completed += 1
+
+                    switch outcome {
+                    case .analyzed(let photo, let imageLoadMs, let visionMs):
+                        analyzedList.append(photo)
+                        if completed <= 3 {
+                            AppLog.scan.notice("Sample photo #\(completed) analyzed: load=\(imageLoadMs)ms, vision=\(visionMs)ms")
+                        }
+                    case .skipped(let assetID, let reason, let detail, let imageLoadMs):
+                        skipped += 1
+                        skipBreakdown[reason, default: 0] += 1
+                        if loggedSkips < 20 {
+                            loggedSkips += 1
+                            let detailText = detail ?? "none"
+                            AppLog.scan.warning("Skipped photo #\(completed) asset=\(assetID, privacy: .public) reason=\(reason.rawValue, privacy: .public) load=\(imageLoadMs)ms detail=\(detailText, privacy: .public)")
+                        }
+                    }
+
+                    let now = ContinuousClock.now
+                    let elapsed = scanStart.duration(to: now)
+                    let elapsedSec = Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18
+
+                    if completed % 250 == 0 {
+                        let rate = Double(completed) / max(elapsedSec, 1)
+                        AppLog.scan.notice("Progress: \(completed)/\(assets.count) (analyzed=\(analyzedList.count), skipped=\(skipped), ~\(rate, format: .fixed(precision: 1)) photos/s)")
+                    }
+
+                    // Update UI immediately for the first 5 photos, then throttle to ~15 Hz.
+                    if completed <= 5 || completed == assets.count || lastUIUpdate.duration(to: now) >= .milliseconds(65) {
+                        let snapCompleted = completed
+                        let snapAnalyzed = analyzedList.count
+                        let snapSkipped = skipped
+                        let snapProgress = Double(completed) / Double(assets.count)
+                        let rate = elapsedSec >= 0.5 ? Double(completed) / elapsedSec : 0
+                        let remaining: TimeInterval? = rate > 0.5
+                            ? Double(assets.count - completed) / rate
+                            : nil
+                        lastUIUpdate = now
+
+                        await MainActor.run {
+                            self.scannedCount = snapCompleted
+                            self.analyzedCount = snapAnalyzed
+                            self.skippedCount = snapSkipped
+                            self.progress = snapProgress
+                            self.photosPerSecond = rate
+                            self.estimatedSecondsRemaining = remaining
+                        }
+                    }
+
+                    if Task.isCancelled {
+                        group.cancelAll()
+                        break
+                    }
+
+                    if nextIndex < assets.count {
+                        let asset = assets[nextIndex]
+                        nextIndex += 1
+                        group.addTask { await analyzer.analyze(asset) }
+                    }
+                }
             }
-        }
+
+            return (
+                analyzed: analyzedList,
+                completed: completed,
+                skipped: skipped,
+                skipBreakdown: skipBreakdown
+            )
+        }.value
+
+        self.analyzed = scanOutcome.analyzed
+        let completed = scanOutcome.completed
+        let skipped = scanOutcome.skipped
+        let skipBreakdown = scanOutcome.skipBreakdown
 
         scannedCount = completed
         analyzedCount = analyzed.count
         skippedCount = skipped
         progress = Double(completed) / Double(max(assets.count, 1))
+        estimatedSecondsRemaining = 0
 
         if Task.isCancelled {
             AppLog.scan.notice("Scan cancelled after \(completed)/\(assets.count) photos")
