@@ -6,6 +6,7 @@ struct GroupDetailView: View {
 
     let groupID: UUID
     @State private var confirmDelete = false
+    @State private var confirmedIDs: Set<String> = []
     @State private var isVerifyingThisGroup = false
 
     private var group: SimilarGroup? {
@@ -46,13 +47,14 @@ struct GroupDetailView: View {
         .safeAreaInset(edge: .bottom) {
             if markedHere > 0 {
                 Button(role: .destructive) {
+                    confirmedIDs = Set(group.items.map(\.id)).intersection(vm.markedForDeletion)
                     confirmDelete = true
                 } label: {
                     Label("Delete \(markedHere) in this group", systemImage: "trash")
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                 }
-                .disabled(vm.isDeleting)
+                .disabled(vm.isDeleting || vm.isGrouping || vm.isRunningMultimodalAI || isVerifyingThisGroup)
                 .buttonStyle(.borderedProminent)
                 .tint(AppTheme.destructive)
                 .padding(.horizontal)
@@ -61,12 +63,13 @@ struct GroupDetailView: View {
             }
         }
         .confirmationDialog(
-            "Delete \(markedHere) photos?",
+            "Delete \(confirmedIDs.count) photos?",
             isPresented: $confirmDelete,
             titleVisibility: .visible
         ) {
-            Button("Delete \(markedHere) Photos", role: .destructive) {
-                Task { await vm.deleteMarked(in: group) }
+            Button("Delete \(confirmedIDs.count) Photos", role: .destructive) {
+                let ids = confirmedIDs
+                Task { await vm.deleteMarked(in: group, expectedIDs: ids) }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -100,7 +103,7 @@ struct GroupDetailView: View {
                         }
                     }
                     .buttonStyle(.bordered)
-                    .disabled(isVerifyingThisGroup)
+                    .disabled(isVerifyingThisGroup || vm.isDeleting || vm.isGrouping)
                 }
             }
 

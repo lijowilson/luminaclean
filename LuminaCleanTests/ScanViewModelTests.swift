@@ -294,6 +294,33 @@ struct ScanViewModelTests {
         #expect(!availableVM.isMultimodalActive)
     }
 
+    #if DEBUG && targetEnvironment(simulator)
+    @Test("Large selection can be cleared and restored without deleting photos")
+    func largeSelectionReset() {
+        let library = MockPhotoLibraryService()
+        let vm = ScanViewModel(photoLibrary: library, analyzer: MockPhotoAnalyzer(), multimodalSupport: .unavailable(reason: "Test"))
+        vm.configureVisualFixture("large-selection")
+        #expect(vm.groups.count == 1500)
+        #expect(vm.markedCount == 3000)
+        vm.clearAllMarks()
+        #expect(vm.markedCount == 0)
+        vm.selectAllRecommended()
+        #expect(vm.markedCount == 3000)
+        #expect(vm.groups.allSatisfy { !vm.markedForDeletion.contains($0.bestID) })
+        #expect(library.deletedAssetIDs.isEmpty)
+    }
+    #endif
+
+    @Test("Favorites cannot be manually marked")
+    func favoriteProtection() {
+        let vm = ScanViewModel(photoLibrary: MockPhotoLibraryService(), analyzer: MockPhotoAnalyzer(), multimodalSupport: .unavailable(reason: "Test"))
+        let favorite = GroupItem(asset: StubAsset(id: "favorite", isFavorite: true), score: 0.4)
+        let keeper = GroupItem(asset: StubAsset(id: "keeper"), score: 0.9)
+        let group = SimilarGroup(items: [favorite, keeper], bestID: keeper.id)
+        vm.toggleMark(favorite, in: group)
+        #expect(vm.markedForDeletion.isEmpty)
+    }
+
     @Test("toggleMark refuses to mark the last remaining keeper in a group")
     func toggleMarkProtectsLastKeeper() {
         let vm = ScanViewModel(

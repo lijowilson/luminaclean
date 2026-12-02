@@ -25,6 +25,7 @@ final class ScanViewModel {
     private(set) var deletedTotal = 0
     private(set) var markedForDeletion: Set<String> = []
     var errorMessage: String?
+    @ObservationIgnored private var manuallyEditedGroups: Set<UUID> = []
 
     // MARK: - AI State & Settings
 
@@ -133,14 +134,14 @@ final class ScanViewModel {
             progress = Double(scannedCount) / Double(totalCount)
             photosPerSecond = 267
             estimatedSecondsRemaining = 12
-        case "populated":
+        case "populated", "large-selection":
             phase = .results
             totalCount = 120
             scannedCount = 120
             analyzedCount = 116
             skippedCount = 4
             progress = 1
-            groups = (0..<3).map { index in
+            groups = (0..<(fixture == "large-selection" ? 1500 : 3)).map { index in
                 let items = (0..<3).map { item in
                     GroupItem(asset: PreviewAsset("preview-\(index)-\(item)"), score: Double(3 - item) / 3)
                 }
@@ -230,6 +231,7 @@ final class ScanViewModel {
         qualityCache = [:]
         groups = []
         markedForDeletion = []
+        manuallyEditedGroups = []
         errorMessage = nil
     }
 
@@ -441,6 +443,7 @@ final class ScanViewModel {
 
     /// Rebuilds groups from the analyzed photos (no re-scanning of feature prints).
     func regroup(debounce: Bool = true) {
+        guard !isDeleting else { return }
         regroupTask?.cancel()
         aiReviewTask?.cancel()
         isRunningMultimodalAI = false
@@ -553,6 +556,7 @@ final class ScanViewModel {
             }
 
             self.groups = newGroups
+            self.manuallyEditedGroups = []
             self.markedForDeletion = Self.defaultMarks(for: newGroups)
             self.isGrouping = false
             AppLog.grouping.notice("Results ready: \(newGroups.count) groups, \(self.markedForDeletion.count) marked for deletion")
@@ -568,7 +572,7 @@ final class ScanViewModel {
 
     func startMultimodalReviewPass() {
         aiReviewTask?.cancel()
-        guard isMultimodalActive else { return }
+        guard isMultimodalActive, !isDeleting else { return }
 
         let targetGroupIDs = groups
             .filter { $0.scoringMethod != .multimodalAI }
@@ -610,7 +614,7 @@ final class ScanViewModel {
 
     /// Prioritizes on-demand Apple Intelligence verification for a single group in `GroupDetailView`.
     func verifySingleGroupWithAI(_ groupID: UUID) async {
-        guard multimodalSupport.isAvailable else { return }
+        guard multimodalSupport.isAvailable, !isDeleting, !isGrouping else { return }
         guard let currentGroup = groups.first(where: { $0.id == groupID }) else { return }
         AppLog.ai.notice("On-demand multimodal AI review requested for group \(groupID.uuidString, privacy: .public)")
         if let verdict = await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items) {
@@ -618,8 +622,8 @@ final class ScanViewModel {
         }
     }
 
-    private func applyMultimodalVerdict(_ verdict: PhotoAnalyzer.MultimodalGroupVerdict, toGroupID groupID: UUID) {
-        guard let idx = groups.firstIndex(where: { $0.id == groupID }) else { return }
+    func applyMultimodalVerdict(_ verdict: PhotoAnalyzer.MultimodalGroupVerdict, toGroupID groupID: UUID) {
+        guard !isDeleting, let idx = groups.firstIndex(where: { $0.id == groupID }) else { return }
         let group = groups[idx]
 
         if !verdict.areTrulySimilar {
@@ -643,7 +647,7 @@ final class ScanViewModel {
 
             // Update marks in this group if the best keeper changed:
             // never mark the new best keeper or favorites; mark the old keeper if not a favorite.
-            if oldBestID != bestAssetID {
+            if oldBestID != bestAssetID && !manuallyEditedGroups.contains(groupID) {
                 markedForDeletion.remove(bestAssetID)
                 if let oldItem = updatedGroup.items.first(where: { $0.id == oldBestID }), !oldItem.isFavorite {
                     markedForDeletion.insert(oldBestID)
@@ -668,17 +672,34 @@ final class ScanViewModel {
 
     // MARK: - Marking
 
+    func selectAllRecommended() {
+        guard !isDeleting, !isGrouping, !isRunningMultimodalAI else { return }
+        manuallyEditedGroups = []
+        markedForDeletion = Self.defaultMarks(for: groups)
+    }
+
+    func clearAllMarks() {
+        guard !isDeleting, !isGrouping, !isRunningMultimodalAI else { return }
+        manuallyEditedGroups = Set(groups.map(\.id))
+        markedForDeletion = []
+    }
+
     /// Toggles a photo between keep and delete. Refuses to mark the last
     /// remaining keeper in a group, so a group can never be wiped out entirely.
     func toggleMark(_ item: GroupItem, in group: SimilarGroup) {
+        guard !isDeleting, !isGrouping else { return }
+        let group = groups.first(where: { $0.id == group.id }) ?? group
         if markedForDeletion.contains(item.id) {
             markedForDeletion.remove(item.id)
+            manuallyEditedGroups.insert(group.id)
         } else {
+            guard !item.isFavorite else { return }
             let otherKeepers = group.items.filter {
                 $0.id != item.id && !markedForDeletion.contains($0.id)
             }
             guard !otherKeepers.isEmpty else { return }
             markedForDeletion.insert(item.id)
+            manuallyEditedGroups.insert(group.id)
         }
     }
 
@@ -686,8 +707,8 @@ final class ScanViewModel {
 
     /// Deletes marked photos (all groups, or just one group).
     /// iOS shows its own confirmation, and deleted photos go to Recently Deleted.
-    func deleteMarked(in group: SimilarGroup? = nil) async {
-        guard !isDeleting else { return }
+    func deleteMarked(in group: SimilarGroup? = nil, expectedIDs: Set<String>? = nil) async {
+        guard !isDeleting, !isGrouping, !isRunningMultimodalAI else { return }
         #if DEBUG && targetEnvironment(simulator)
         guard !groups.flatMap(\.items).contains(where: { $0.asset is PreviewAsset }) else { return }
         #endif
@@ -698,13 +719,25 @@ final class ScanViewModel {
         } else {
             ids = markedForDeletion
         }
-        guard !ids.isEmpty else { return }
+        guard !ids.isEmpty, expectedIDs == nil || expectedIDs == ids else { return }
+        // Revalidate current groups before submitting the exact confirmed selection.
+        guard groups.allSatisfy({ group in
+            group.items.contains { !ids.contains($0.id) } &&
+            !group.items.contains { ids.contains($0.id) && $0.isFavorite }
+        }) else {
+            errorMessage = "Selection changed or contains protected photos. Review your selection again."
+            return
+        }
 
         let assetsToDelete = groups
             .flatMap(\.items)
             .filter { ids.contains($0.id) }
             .map(\.asset)
 
+        guard Set(assetsToDelete.map(\.localIdentifier)) == ids else {
+            errorMessage = "Selection changed. Review your selection again."
+            return
+        }
         isDeleting = true
         defer { isDeleting = false }
 

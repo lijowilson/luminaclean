@@ -26,7 +26,7 @@ struct ResultsView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button("Rescan") { vm.startScan() }
+                Button("Rescan") { vm.startScan() }.disabled(vm.isDeleting)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 HStack(spacing: 12) {
@@ -39,11 +39,12 @@ struct ResultsView: View {
                         Image(systemName: "slider.horizontal.3")
                     }
                     .accessibilityLabel("Matching settings")
+                    .disabled(vm.isDeleting)
                 }
             }
         }
         .safeAreaInset(edge: .bottom) {
-            if vm.markedCount > 0 {
+            if !vm.groups.isEmpty {
                 deleteBar
             }
         }
@@ -111,15 +112,16 @@ struct ResultsView: View {
             }
         }
         .confirmationDialog(
-            "Delete \(vm.markedCount) photos?",
+            "Delete \(reviewedIDs.count) photos?",
             isPresented: $confirmDelete,
             titleVisibility: .visible
         ) {
-            Button("Delete \(vm.markedCount) Photos", role: .destructive) {
+            Button("Delete \(reviewedIDs.count) Photos", role: .destructive) {
                 Task {
                     guard reviewedIDs == vm.markedForDeletion, !vm.isGrouping, !vm.isRunningMultimodalAI else { reviewedIDs = []; return }
+                    let ids = reviewedIDs
                     reviewedIDs = []
-                    await vm.deleteMarked()
+                    await vm.deleteMarked(expectedIDs: ids)
                 }
             }
             Button("Cancel", role: .cancel) { reviewedIDs = [] }
@@ -258,6 +260,15 @@ struct ResultsView: View {
             }
 
             Section {
+                HStack {
+                    Button("Select all recommended") { vm.selectAllRecommended() }
+                    Spacer()
+                    Button("Clear all") { vm.clearAllMarks() }
+                        .disabled(vm.markedCount == 0)
+                }
+                .font(.subheadline)
+                .buttonStyle(.borderless)
+                .disabled(vm.isDeleting || vm.isGrouping || vm.isRunningMultimodalAI)
                 Picker("Show groups", selection: $markedOnly) {
                     Text("All groups").tag(false)
                     Text("Marked groups").tag(true)
@@ -295,19 +306,32 @@ struct ResultsView: View {
     }
 
     private var deleteBar: some View {
-        Button {
-            reviewedIDs = []
-            showReview = true
-        } label: {
-            Label("Review \(vm.markedCount) marked photos", systemImage: "checklist")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(14)
-                .foregroundStyle(AppTheme.buttonText)
-                .background(AppTheme.accent, in: RoundedRectangle(cornerRadius: AppTheme.buttonRadius))
+        VStack(spacing: 8) {
+            if vm.isDeleting {
+                ProgressView("Deleting photos…")
+                    .accessibilityLabel("Deletion in progress")
+            }
+            Button(role: .destructive) {
+                reviewedIDs = vm.markedForDeletion
+                confirmDelete = true
+            } label: {
+                Label("Delete \(vm.markedCount) marked photos", systemImage: "trash")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(14)
+                    .foregroundStyle(AppTheme.buttonText)
+                    .background(AppTheme.destructive, in: RoundedRectangle(cornerRadius: AppTheme.buttonRadius))
+            }
+            .buttonStyle(.plain)
+            Button("Review selected photos") {
+                reviewedIDs = []
+                showReview = true
+            }
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity)
         }
-        .disabled(vm.isDeleting || vm.isGrouping || vm.isRunningMultimodalAI)
-        .opacity(vm.isGrouping || vm.isRunningMultimodalAI ? 0.5 : 1)
+        .disabled(vm.markedCount == 0 || vm.isDeleting || vm.isGrouping || vm.isRunningMultimodalAI)
+        .opacity(vm.markedCount == 0 || vm.isGrouping || vm.isRunningMultimodalAI ? 0.5 : 1)
         .padding(.horizontal)
         .padding(.vertical, 8)
         .background(.bar)
