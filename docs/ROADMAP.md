@@ -1,0 +1,32 @@
+# LuminaClean roadmap
+
+Updated 2026-12-03. Planning only; phases 3–7 are not implemented by this document.
+
+## Phase 2 — Review experience
+Complete the scan-to-results transition, adaptive sage-green results, comparison and keeper selection with zoom, accessibility and regression coverage. Preserve actual scan counts, favorite and last-keeper safeguards, on-device processing and explicit PhotoKit deletion confirmation. Gate: green CI and physical-device validation (including limited library access, iCloud-only assets, light/dark, VoiceOver and Reduce Motion).
+
+## Phase 3 — Advanced photo intelligence
+- Evaluate on-device blur, exposure and near-duplicate ranking; recommendations remain advisory.
+- Categorize screenshots using metadata and optional local OCR; avoid retaining recognized sensitive text unnecessarily.
+- Batch review with undoable marks, favorite protection and explicit deletion review. Measure false positives and review time on representative libraries.
+
+## Phase 4 — Video intelligence
+- Identify large, long and similar videos using available metadata and sampled frames, with bounded memory and cancellation.
+- Investigate compression as an opt-in export workflow; preserve originals until explicit review and confirmation. Validate quality, HDR and metadata handling.
+
+## Phase 5 — Storage intelligence
+- Explain estimated reclaimable storage separately from measured local bytes; account for optimized iCloud assets, Recently Deleted and unavailable resources.
+- Avoid private APIs and unsupported claims about device-wide storage or guaranteed savings.
+
+## Phase 6 — Ongoing maintenance
+- Incremental scans and PhotoKit change observation; invalidate cached results on library or algorithm changes.
+- Opt-in reminders, privacy-safe widgets, Shortcuts, local scan history and bounded cache with clear reset controls.
+- Background execution is opportunistic; never promise continuous scans or unattended deletion.
+
+## Phase 7 — App Store readiness and monetization
+- Accessibility, performance, localization, permission explanations, privacy disclosures, support and release testing.
+- Evaluate transparent free/paid tiers and StoreKit purchase restoration; avoid misleading savings, coercive paywalls and surprise subscriptions.
+- Validate App Review requirements and physical-device behavior before release.
+
+## Competitor research
+Pending Phase 2 completion. Record dated official store evidence, ratings/review counts, Android install bands, available credible iOS download estimates, review themes, native alternatives, PhotoKit feasibility, evidence limitations and prioritized opportunities. Popularity proxies are not direct measures of feature demand.
