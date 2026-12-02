@@ -72,7 +72,7 @@ struct ResultsView: View {
             .environment(vm)
             .presentationDetents([.medium, .large])
         }
-        .sheet(isPresented: $showReview) {
+        .sheet(isPresented: $showReview, onDismiss: handleReviewDismissal) {
             NavigationStack {
                 List {
                     Section {
@@ -109,14 +109,6 @@ struct ResultsView: View {
                     }
                 }
             }
-        } onDismiss: {
-            if !reviewedIDs.isEmpty {
-                if reviewedIDs == vm.markedForDeletion && !vm.isGrouping && !vm.isRunningMultimodalAI {
-                    confirmDelete = true
-                } else {
-                    reviewedIDs = []
-                }
-            }
         }
         .confirmationDialog(
             "Delete \(vm.markedCount) photos?",
@@ -133,6 +125,15 @@ struct ResultsView: View {
             Button("Cancel", role: .cancel) { reviewedIDs = [] }
         } message: {
             Text("They move to Recently Deleted and can be recovered for 30 days.")
+        }
+    }
+
+    private func handleReviewDismissal() {
+        guard !reviewedIDs.isEmpty else { return }
+        if reviewedIDs == vm.markedForDeletion && !vm.isGrouping && !vm.isRunningMultimodalAI {
+            confirmDelete = true
+        } else {
+            reviewedIDs = []
         }
     }
 
