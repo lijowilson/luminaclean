@@ -1,7 +1,7 @@
 name: iOS CI
 on:
   push:
-    branches: ['feature/sage-green-ui-redesign']
+    branches: ['feature/**']
 
 permissions:
   contents: read
