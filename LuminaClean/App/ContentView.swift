@@ -226,7 +226,18 @@ struct SettingsControls: View {
 struct ScanningView: View {
     @Environment(ScanViewModel.self) private var vm
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var glowing = false
+    @State private var scanStarted = Date()
+
+    private var preparing: Bool { vm.totalCount == 0 }
+    private var finishing: Bool { !preparing && vm.scannedCount >= vm.totalCount }
+    private var stageTitle: String {
+        preparing ? "Preparing your photo library" : finishing ? "Finishing photo analysis" : "Analyzing your photos"
+    }
+    private var messages: [String] {
+        if preparing { return ["Getting your library ready…", "Preparing private, on-device processing…"] }
+        if finishing { return ["Wrapping up the scan…"] }
+        return ["Examining visual details…", "Checking photos for similarity…", "Processing photos privately…"]
+    }
 
     private var ringGradient: AngularGradient {
         AngularGradient(
@@ -239,71 +250,75 @@ struct ScanningView: View {
         VStack(spacing: 28) {
             Spacer()
 
-            ZStack {
-                Circle()
-                    .stroke(Color.secondary.opacity(0.14), lineWidth: 12)
-
-                if vm.totalCount == 0 {
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
+                let elapsed = max(0, context.date.timeIntervalSince(scanStarted))
+                let angle = reduceMotion ? 0 : elapsed * 90
+                let breath = reduceMotion ? 0.0 : (1 + cos(elapsed * .pi)) / 2
+                ZStack {
                     Circle()
-                        .trim(from: 0, to: 0.25)
-                        .stroke(ringGradient, style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                        .phaseAnimator([false, true]) { content, phase in
-                            content.rotationEffect(.degrees(phase ? 360 : 0))
-                        } animation: { _ in
-                            .linear(duration: 1.1).repeatForever(autoreverses: false)
-                        }
-
-                    VStack(spacing: 6) {
-                        Image(systemName: "photo.stack")
-                            .font(.system(size: 32, weight: .medium))
-                            .foregroundStyle(.tint)
-                            .symbolEffect(.pulse)
-                        Text("Preparing")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                        .fill(AppTheme.accent.opacity(0.06 + breath * 0.05))
+                        .frame(width: 194, height: 194)
+                    Circle()
+                        .stroke(Color.secondary.opacity(0.14), lineWidth: 10)
+                        .frame(width: 176, height: 176)
+                    Circle()
+                        .trim(from: 0, to: preparing ? 0.25 : min(1, max(vm.progress, 0)))
+                        .stroke(ringGradient, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                        .frame(width: 176, height: 176)
+                        .rotationEffect(.degrees(preparing ? angle - 90 : -90))
+                    if !reduceMotion {
+                        Circle()
+                            .fill(AppTheme.accent)
+                            .frame(width: 6, height: 6)
+                            .offset(y: -105)
+                            .rotationEffect(.degrees(angle))
+                            .accessibilityHidden(true)
                     }
-                } else {
-                    Circle()
-                        .trim(from: 0, to: max(vm.progress, 0.01))
-                        .stroke(ringGradient, style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: vm.progress)
-
-                    VStack(spacing: 4) {
-                        Text("\(Int((vm.progress * 100).rounded()))%")
-                            .font(.system(size: 38, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                            .contentTransition(.numericText())
-                        Text("ON-DEVICE AI")
+                    VStack(spacing: 6) {
+                        if preparing {
+                            Image(systemName: "photo.stack")
+                                .font(.system(size: 32, weight: .medium))
+                                .foregroundStyle(AppTheme.accent)
+                        } else {
+                            Text("\(Int((vm.progress * 100).rounded()))%")
+                                .font(.system(size: 38, weight: .bold, design: .rounded))
+                                .monospacedDigit()
+                        }
+                        Text(preparing ? "Preparing" : "ON-DEVICE AI")
                             .font(.caption2.weight(.semibold))
                             .tracking(0.8)
                             .foregroundStyle(.secondary)
                     }
                 }
+                .frame(width: 220, height: 220)
+                .shadow(color: AppTheme.accent.opacity(0.08 + breath * 0.15), radius: 14)
             }
-            .frame(width: 176, height: 176)
-            .shadow(color: AppTheme.accent.opacity(glowing ? 0.28 : 0.08), radius: glowing ? 22 : 8)
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { glowing = true }
-            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(stageTitle)
+            .accessibilityValue(preparing ? "Preparing" : "\(Int((vm.progress * 100).rounded())) percent")
 
-            VStack(spacing: 6) {
-                Text(vm.totalCount == 0 ? "Preparing your photo library" : "Analyzing your photos")
+            VStack(spacing: 8) {
+                Text(stageTitle)
                     .font(.title3.weight(.semibold))
-                TimelineView(.periodic(from: .now, by: 3)) { context in
-                    let messages = ["Analyzing your photo library…", "Examining visual details…", "Processing photos privately…"]
-                    let index = Int(context.date.timeIntervalSince1970 / 3) % messages.count
-                    Text(vm.totalCount == 0 ? "Preparing your library…" : messages[index])
-                        .contentTransition(.opacity)
-                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: index)
-                }
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
+                TimelineView(.periodic(from: scanStarted, by: 3)) { context in
+                    let elapsed = max(0, context.date.timeIntervalSince(scanStarted))
+                    let index = reduceMotion ? 0 : Int(elapsed / 3) % messages.count
+                    let message = messages[index]
+                    ZStack {
+                        ForEach(messages, id: \.self) { candidate in
+                            Text(candidate)
+                                .opacity(candidate == message ? 1 : 0)
+                                .accessibilityHidden(candidate != message)
+                        }
+                    }
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.45), value: message)
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
             }
+            .padding(.horizontal, 24)
 
             if vm.totalCount > 0 {
                 VStack(spacing: 12) {
