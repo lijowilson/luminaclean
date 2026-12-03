@@ -7,6 +7,10 @@ import SwiftUI
 @Observable
 final class ScanViewModel {
     enum Phase { case idle, needsPermission, scanning, results }
+    enum DeletionOutcome: Equatable {
+        case movedToRecentlyDeleted(Int)
+        case cancelled
+    }
 
     // MARK: - State
 
@@ -23,6 +27,7 @@ final class ScanViewModel {
     private(set) var groupingStatus = "Finding similar photos…"
     private(set) var groups: [SimilarGroup] = []
     private(set) var deletedTotal = 0
+    var deletionOutcome: DeletionOutcome?
     private(set) var markedForDeletion: Set<String> = []
     var errorMessage: String?
     @ObservationIgnored private var manuallyEditedGroups: Set<UUID> = []
@@ -233,6 +238,7 @@ final class ScanViewModel {
         markedForDeletion = []
         manuallyEditedGroups = []
         errorMessage = nil
+        deletionOutcome = nil
     }
 
     func cancelMultimodalReview() {
@@ -647,7 +653,6 @@ final class ScanViewModel {
 
         var updatedGroup = group
         updatedGroup.scoringMethod = .multimodalAI
-        updatedGroup.aiReason = verdict.reason
 
         if let bestAssetID = verdict.bestAssetID,
            updatedGroup.items.contains(where: { $0.id == bestAssetID }) {
@@ -773,11 +778,13 @@ final class ScanViewModel {
             AppLog.deletion.notice("Successfully deleted \(ids.count) photo(s)")
             deletedTotal += ids.count
             removeFromState(ids: ids)
+            deletionOutcome = .movedToRecentlyDeleted(ids.count)
         } catch {
             let nsError = error as NSError
             let cancelled = nsError.domain == PHPhotosErrorDomain
                 && nsError.code == PHPhotosError.Code.userCancelled.rawValue
             if cancelled {
+                deletionOutcome = .cancelled
                 AppLog.deletion.notice("User cancelled PhotoKit delete dialog")
             } else {
                 AppLog.deletion.error("Failed to delete \(ids.count) photo(s): \(error.localizedDescription, privacy: .public)")

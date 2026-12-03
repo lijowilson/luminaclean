@@ -13,7 +13,13 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.1.0, build 4 — 2026-12-03
+## Current version — 1.2.0, build 5 — 2026-12-03
+
+- Phase 2, unreleased. Simplified group cards, removed generated explanations, clarified the native Photos approval step, and added a deletion outcome for success and native cancellation.
+- Regression assertions verify the success count and distinguish native cancellation from a failure. Static checks passed. Xcode CI and physical-iPhone validation pending.
+- CI #28 passed on the preview timing change before this revision. CI #29 passed the in-app Privacy Policy build before this revision.
+
+## 1.1.0, build 4 — 2026-12-03
 
 - Phase 2, unreleased.
 - Added a Privacy Policy in the app toolbar that opens before Photos permission and works offline. It covers permissions, local processing, iCloud previews and approved deletion.

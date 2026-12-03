@@ -112,18 +112,18 @@ struct ResultsView: View {
             }
         }
         .confirmationDialog(
-            "Delete \(reviewedIDs.count) photos?",
+            "\(reviewedIDs.count) photos marked",
             isPresented: $confirmDelete,
             titleVisibility: .visible
         ) {
-            Button("Delete \(reviewedIDs.count) Photos", role: .destructive) {
+            Button("Continue to Photos") {
                 let ids = reviewedIDs
                 reviewedIDs = []
                 Task { await vm.deleteMarked(expectedIDs: ids) }
             }
             Button("Cancel", role: .cancel) { reviewedIDs = [] }
         } message: {
-            Text("They move to Recently Deleted and can be recovered for 30 days.")
+            Text("Apple Photos will ask you to confirm deletion of \(reviewedIDs.count) photos.")
         }
     }
 
@@ -356,13 +356,13 @@ struct GroupRow: View {
                                 .stroke(item.id == group.bestID ? AppTheme.accent : Color.clear, lineWidth: 2.5)
                         }
                         .overlay(alignment: .topTrailing) {
-                            if item.id == group.bestID && !vm.markedForDeletion.contains(item.id) {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(AppTheme.buttonText, AppTheme.accent)
-                                    .padding(2)
-                            } else if vm.markedForDeletion.contains(item.id) {
+                            if vm.markedForDeletion.contains(item.id) {
                                 Image(systemName: "trash.circle.fill")
                                     .foregroundStyle(AppTheme.badgeText, AppTheme.destructive)
+                                    .padding(2)
+                            } else if item.id == group.bestID {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(AppTheme.buttonText, AppTheme.accent)
                                     .padding(2)
                             }
                         }
@@ -375,28 +375,14 @@ struct GroupRow: View {
                 }
             }
 
-            Label("Recommended keeper outlined", systemImage: "checkmark.seal")
-                .font(.caption)
-                .foregroundStyle(AppTheme.accent)
-            HStack(spacing: 6) {
-                Text("\(vm.markedCount(in: group)) marked for review")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            HStack {
+                Label("Suggested keep", systemImage: "checkmark.circle")
+                    .foregroundStyle(AppTheme.accent)
                 Spacer()
-                Label(
-                    group.scoringMethod == .multimodalAI ? "AI Verified" : "Aesthetics AI",
-                    systemImage: "sparkles"
-                )
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(group.scoringMethod == .multimodalAI ? AppTheme.ai : Color.secondary)
-            }
-
-            if let reason = group.aiReason, !reason.isEmpty {
-                Text(reason)
-                    .font(.caption)
+                Text("\(vm.markedCount(in: group)) marked")
                     .foregroundStyle(.secondary)
-                    .lineLimit(2)
             }
+            .font(.footnote)
         }
         .padding(.vertical, 4)
     }

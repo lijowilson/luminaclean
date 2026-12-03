@@ -15,6 +15,7 @@ Complete the scan-to-results transition, adaptive sage-green results, simple man
   - Revalidate the exact selected asset IDs and keeper/favorite safeguards before deletion; prevent stale selections and conflicting AI/regrouping updates. Disable repeated deletion submissions while a request is active.
   - Use lazy thumbnail loading and bounded memory; avoid loading all full-resolution images. Show an honest in-progress indicator (indeterminate if PhotoKit does not expose granular progress), handle cancellation and errors, and report confirmed deletion counts without claiming unverified success.
   - Add regression coverage for large selections, selection reset, keeper/favorite protection, confirmation cancellation and deletion failure; verify performance and usability on a physical iPhone.
+- Results and deletion clarity: show the suggested keeper first, remove generated reasons, explain Apple Photos confirmation and report the outcome.
 - Accessibility and regression review: group-detail controls and confirmation safeguards updated, with automated regressions added. [CI #26](https://github.com/lijowilson/luminaclean/actions/runs/47004915709): in progress; physical-device checks remain part of the gate.
 - Cancel Scan: immediate return to idle, cancellation propagation, stale-result protection and regression coverage; CI run #18 passed. Physical-device validation remains pending.
 - **App logo and iOS app icon redesign (approved Lumina Aperture implemented; CI #25 passed; device validation pending):**

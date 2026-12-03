@@ -339,7 +339,7 @@ struct ScanViewModelTests {
     func ignoreTapForRemovedGroup() async throws {
         let (vm, _, group) = try await scanDeletionGroup()
         let item = try #require(group.items.first)
-        vm.applyMultimodalVerdict(.init(areTrulySimilar: false, bestAssetID: nil, reason: "Test"), toGroupID: group.id)
+        vm.applyMultimodalVerdict(.init(areTrulySimilar: false, bestAssetID: nil), toGroupID: group.id)
         vm.toggleMark(item, in: group)
         #expect(vm.groups.isEmpty)
         #expect(vm.markedForDeletion.isEmpty)
@@ -388,6 +388,7 @@ struct ScanViewModelTests {
         await vm.deleteMarked(in: group, expectedIDs: confirmed)
         #expect(library.deletedAssetIDs.map { Set($0) } == [confirmed])
         #expect(vm.deletedTotal == 1)
+        #expect(vm.deletionOutcome == .movedToRecentlyDeleted(1))
         #expect(vm.markedForDeletion.isEmpty)
     }
 
@@ -404,6 +405,7 @@ struct ScanViewModelTests {
         #expect(vm.groups.count == 1)
         #expect(!vm.isDeleting)
         #expect((vm.errorMessage == nil) == cancelled)
+        #expect(vm.deletionOutcome == (cancelled ? .cancelled : nil))
     }
 
     @Test("AI keeper changes respect manual marks and false positives clear them")
@@ -413,13 +415,13 @@ struct ScanViewModelTests {
         vm.toggleMark(item, in: group)
         let remaining = try #require(group.items.first { vm.markedForDeletion.contains($0.id) })
         vm.applyMultimodalVerdict(.init(
-            areTrulySimilar: true, bestAssetID: remaining.id, reason: "Mock keeper"
+            areTrulySimilar: true, bestAssetID: remaining.id
         ), toGroupID: group.id)
         #expect(vm.groups.first?.bestID == remaining.id)
         #expect(vm.markedForDeletion == [remaining.id])
 
         vm.applyMultimodalVerdict(.init(
-            areTrulySimilar: false, bestAssetID: nil, reason: "Mock false positive"
+            areTrulySimilar: false, bestAssetID: nil
         ), toGroupID: group.id)
         #expect(vm.groups.isEmpty)
         #expect(vm.markedForDeletion.isEmpty)

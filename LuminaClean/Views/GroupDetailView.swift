@@ -66,17 +66,17 @@ struct GroupDetailView: View {
             }
         }
         .confirmationDialog(
-            "Delete \(confirmedIDs.count) photos?",
+            "\(confirmedIDs.count) photos marked",
             isPresented: $confirmDelete,
             titleVisibility: .visible
         ) {
-            Button("Delete \(confirmedIDs.count) Photos", role: .destructive) {
+            Button("Continue to Photos") {
                 let ids = confirmedIDs
                 Task { await vm.deleteMarked(in: group, expectedIDs: ids) }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("They move to Recently Deleted and can be recovered for 30 days.")
+            Text("Apple Photos will ask you to confirm deletion of \(confirmedIDs.count) photos.")
         }
     }
 
@@ -86,7 +86,7 @@ struct GroupDetailView: View {
             HStack(spacing: 6) {
                 Image(systemName: "sparkles")
                     .foregroundStyle(group.scoringMethod == .multimodalAI ? AppTheme.ai : AppTheme.information)
-                Text("Best shot picked by \(group.scoringMethod.rawValue)")
+                Text("Suggested keeper")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 if vm.multimodalSupport.isAvailable && group.scoringMethod != .multimodalAI {
@@ -108,16 +108,6 @@ struct GroupDetailView: View {
                     .buttonStyle(.bordered)
                     .disabled(isVerifyingThisGroup || vm.isDeleting || vm.isGrouping)
                 }
-            }
-
-            if let reason = group.aiReason, !reason.isEmpty {
-                Text(reason)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            } else {
-                Text("Ranked on-device by composition, lighting, face capture quality, sharpness, and resolution.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
             }
         }
         .padding(12)

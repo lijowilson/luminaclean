@@ -35,15 +35,29 @@ struct ContentView: View {
             }
         }
         .alert(
-            "Something went wrong",
+            vm.errorMessage != nil ? "Something went wrong" : "Photo deletion",
             isPresented: Binding(
-                get: { vm.errorMessage != nil },
-                set: { if !$0 { vm.errorMessage = nil } }
+                get: { vm.errorMessage != nil || vm.deletionOutcome != nil },
+                set: { shown in
+                    if !shown {
+                        vm.errorMessage = nil
+                        vm.deletionOutcome = nil
+                    }
+                }
             )
         ) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(vm.errorMessage ?? "")
+            if let error = vm.errorMessage {
+                Text(error)
+            } else if let outcome = vm.deletionOutcome {
+                switch outcome {
+                case .movedToRecentlyDeleted(let count):
+                    Text("\(count) photos moved to Recently Deleted.")
+                case .cancelled:
+                    Text("Deletion cancelled. Your selection was kept.")
+                }
+            }
         }
     }
 }
@@ -175,7 +189,7 @@ struct AIModeControls: View {
         switch vm.multimodalSupport {
         case .available:
             if vm.preferMultimodalAI {
-                return "On-device Apple Intelligence inspects grouped photos to filter false matches, check eyes/expressions, and explain why the best shot won."
+                return "On-device Apple Intelligence reviews similar photos to filter false matches and suggest a photo to keep."
             } else {
                 return "Multimodal review turned off — using fast on-device Vision Aesthetics + Face AI."
             }

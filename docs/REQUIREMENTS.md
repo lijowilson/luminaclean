@@ -12,14 +12,14 @@ Help users rapidly find similar photos and keep what matters. Native iPhone expe
 | SC-03 | Cancel Scan immediately returns to idle, clears in-progress results and prevents stale workers from overwriting a restarted scan. No deletion from scanning. |
 | SC-04 | Initial groups and scoring ready before results. Brief completion state; respect Reduce Motion and differentiate all-skipped/empty outcomes. |
 | AI-01 | Recommend a quality keeper per similar group using local Vision; optional multimodal Apple Intelligence default on when supported, clear unavailable state and manual opt-out. Fallback works without multimodal capability. |
-| AI-02 | Background AI can refine recommendations and safely remove false-positive groups; manual keep/delete decisions take precedence over recommendation changes. No automatic deletion. |
+| AI-02 | Background AI can refine recommendations and safely remove false-positive groups; manual keep/delete decisions take precedence over recommendation changes. No automatic deletion. Display recommendations as advisory and omit unverified reasons. |
 | RV-01 | Show summary metrics, actual groups, recommendation indicators, marked group filter, settings/rescan and useful empty/partial states. |
 | RV-02 | Direct Delete N marked photos plus optional Review selected photos. User can keep any marked photo, disregard the recommendation and retain multiple photos; no need to visit every group. |
 | RV-03 | Select all recommended and clear all; disclose intentional reset of manual marks on regroup/settings changes or reapplying recommendations. |
 | RV-04 | No pinch-to-zoom, synchronized zoom, side-by-side comparison or advanced inspection in Phase 2; consider only after Phase 3 research. |
-| DL-01 | Explicit app confirmation and native PhotoKit approval for both bulk and group deletion. Confirmed IDs must match the submission exactly; reject stale selections. |
+| DL-01 | Explicit app confirmation and native PhotoKit approval for both bulk and group deletion. Explain the handoff to Apple Photos. Confirmed IDs must match the submission exactly; reject stale selections. |
 | DL-02 | Always retain at least one keeper per group. Favorites excluded from automatic and manual deletion even when included in comparison. Revalidate at deletion time. |
-| DL-03 | Prevent concurrent deletion requests and stale/conflicting AI/regroup writes. Cancel/failure must not increment confirmed deletion totals; update results only after success. |
+| DL-03 | Prevent concurrent deletion requests and stale/conflicting AI/regroup writes. Cancel/failure must not increment confirmed deletion totals; update results only after success and show the confirmed count. Tell users if native approval was cancelled. |
 | DL-04 | Support approximately 3,000 marked photos across 1,500 groups without mandatory individual inspection, excessive memory or misleading progress. Lazy thumbnails, bounded work, honest indeterminate deletion progress; real-device performance validation required. |
 | UI-01 | Adaptive sage-green palette and reusable design tokens, light/dark legibility, VoiceOver, Dynamic Type, Reduce Motion, clear button states and safe destructive actions. |
 | UI-02 | Approved first Lumina Aperture logo, sage/coral and central sparkle; default/dark/tinted assets, 1024 px, small-size legibility and real-device appearance. No competitor asset copying. Trademark clearance not yet performed. |

@@ -60,7 +60,6 @@ struct SimilarGroup: Identifiable {
     var items: [GroupItem]
     var bestID: String
     var scoringMethod: ScoringMethod = .visionAesthetics
-    var aiReason: String?
 }
 
 /// Only photos taken within this window of each other are compared.
