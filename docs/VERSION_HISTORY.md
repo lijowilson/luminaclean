@@ -15,14 +15,14 @@ Increment the build number monotonically for every new versioned app change. No 
 
 ## Current version — 1.0.2, build 3 — 2026-12-03
 
-Phase 2, unreleased. Regroup cancellation propagates to clustering. Bulk review explains changed selections and active group updates. Ignore taps on photos or groups that have left the results. Added a delayed-tap regression test and exercised favorite and last-keeper protection against scanned groups. Xcode CI and device validation pending.
+Phase 2, unreleased. Regroup cancellation propagates to clustering. Bulk review explains changed selections and active group updates. Ignore taps on photos or groups that have left the results. Added a delayed-tap regression test and exercised favorite and last-keeper protection against scanned groups. Code revision [018cb7c](https://github.com/lijowilson/luminaclean/commit/018cb7cf192b980dedba07c95ec00747c155fff4). [CI #27](https://github.com/lijowilson/luminaclean/actions/runs/47009192252) passed icon validation, Xcode build and tests, and visual capture and upload. Physical iPhone validation pending.
 
 ## 1.0.1, build 2 — 2026-12-03
 
 - Phase 2, unreleased.
 - Fixes: make group marking controls accessible at larger text sizes, announce selection state, and disable protected actions. Require exact current confirmation IDs, re-fetch selected assets to check favorites and availability, and disregard late on-demand AI results after group membership changes.
 - Coverage: stale confirmation, exact successful submission, cancellation and errors, manual marking after an AI keeper change, and false-positive removal.
-- Validation: static diff and version checks completed. [Code revision 2b53bc3](https://github.com/lijowilson/luminaclean/commit/2b53bc39d79cf06ffdd1a411738a2937e4e56a6d); [CI #26](https://github.com/lijowilson/luminaclean/actions/runs/47004915709): in progress. Physical-iPhone validation pending.
+- Validation: static diff and version checks completed. [Code revision 2b53bc3](https://github.com/lijowilson/luminaclean/commit/2b53bc39d79cf06ffdd1a411738a2937e4e56a6d); [CI #26](https://github.com/lijowilson/luminaclean/actions/runs/47004915709): build and tests passed, and the run was cancelled during visual capture. Physical-iPhone validation pending.
 
 ## 1.0 (legacy baseline, equivalent to 1.0.0), build 1
 
