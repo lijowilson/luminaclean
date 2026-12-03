@@ -6,6 +6,7 @@ on:
       - 'docs/**'
       - '**/*.md'
 
+
 permissions:
   contents: read
 
@@ -51,19 +52,28 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Capture simulator visual previews
+        env:
+          RECORD_SCAN_VIDEOS: ${{ contains(github.event.head_commit.message, '[scan videos]') }}
         run: |
           set -euo pipefail
+          TIMEFORMAT='Elapsed: %3R seconds'
+          timed() {
+            local label="$1"
+            shift
+            echo "Timing: $label" >&2
+            time "$@"
+          }
           # Use a dedicated simulator, independent of XCTest shutdown/clone cleanup.
           SOURCE_ID="$SIMULATOR_ID"
-          SIMULATOR_ID=$(xcrun simctl clone "$SOURCE_ID" "LuminaClean Visual Preview")
-          trap 'xcrun simctl shutdown "$SIMULATOR_ID" || true; xcrun simctl delete "$SIMULATOR_ID" || true' EXIT
+          SIMULATOR_ID=$(timed "Clone preview simulator" xcrun simctl clone "$SOURCE_ID" "LuminaClean Visual Preview")
+          trap 'timed "Shut down simulator" xcrun simctl shutdown "$SIMULATOR_ID" || true; timed "Delete simulator" xcrun simctl delete "$SIMULATOR_ID" || true' EXIT
           echo "Booting dedicated visual simulator: $SIMULATOR_ID"
-          xcrun simctl boot "$SIMULATOR_ID"
-          xcrun simctl bootstatus "$SIMULATOR_ID" -b
+          timed "Request simulator boot" xcrun simctl boot "$SIMULATOR_ID"
+          timed "Wait for simulator boot" xcrun simctl bootstatus "$SIMULATOR_ID" -b
           APP="VisualBuild/Build/Products/Debug-iphonesimulator/LuminaClean.app"
           BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
           echo "Installing $APP on visual simulator"
-          xcrun simctl install "$SIMULATOR_ID" "$APP"
+          timed "Install app" xcrun simctl install "$SIMULATOR_ID" "$APP"
           mkdir -p VisualPreviews
           cp LuminaClean/Assets.xcassets/AppIcon.appiconset/*.png VisualPreviews/
           /usr/libexec/PlistBuddy -c 'Print CFBundleIcons' "$APP/Info.plist"
@@ -71,18 +81,21 @@ jobs:
           for mode in light dark; do
             xcrun simctl ui "$SIMULATOR_ID" appearance "$mode"
             for screen in home scan empty populated all-skipped; do
-              xcrun simctl terminate "$SIMULATOR_ID" "$BUNDLE" || true
+              timed "Terminate previous fixture ($mode / $screen)" xcrun simctl terminate "$SIMULATOR_ID" "$BUNDLE" || true
               echo "Capturing $mode / $screen"
-              xcrun simctl launch "$SIMULATOR_ID" "$BUNDLE" --visual-fixture "$screen"
+              timed "Launch fixture ($mode / $screen)" xcrun simctl launch "$SIMULATOR_ID" "$BUNDLE" --visual-fixture "$screen"
               sleep 3
-              xcrun simctl io "$SIMULATOR_ID" screenshot "VisualPreviews/$mode-$screen.png"
-              if [ "$screen" = scan ]; then
+              timed "Capture screenshot ($mode / $screen)" xcrun simctl io "$SIMULATOR_ID" screenshot "VisualPreviews/$mode-$screen.png"
+              if [[ "$screen" == scan && "$RECORD_SCAN_VIDEOS" == true ]]; then
+                echo "Recording scan video ($mode)"
+                VIDEO_START=$SECONDS
                 xcrun simctl io "$SIMULATOR_ID" recordVideo --codec=h264 "VisualPreviews/$mode-scan.mp4" &
                 VIDEO_PID=$!
                 sleep 6
                 kill -INT "$VIDEO_PID"
                 wait "$VIDEO_PID" || true
                 test -s "VisualPreviews/$mode-scan.mp4"
+                echo "Scan video ($mode): $((SECONDS - VIDEO_START)) seconds"
               fi
             done
           done

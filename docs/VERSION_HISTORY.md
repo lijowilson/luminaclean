@@ -17,6 +17,8 @@ Increment the build number monotonically for every new versioned app change. No 
 
 Phase 2, unreleased. Regroup cancellation propagates to clustering. Bulk review explains changed selections and active group updates. Ignore taps on photos or groups that have left the results. Added a delayed-tap regression test and exercised favorite and last-keeper protection against scanned groups. Code revision [018cb7c](https://github.com/lijowilson/luminaclean/commit/018cb7cf192b980dedba07c95ec00747c155fff4). [CI #27](https://github.com/lijowilson/luminaclean/actions/runs/47009192252) passed icon validation, Xcode build and tests, and visual capture and upload. Physical iPhone validation pending.
 
+CI experiment: time preview commands and make scan videos opt-in via the feature-branch push’s head commit message. Feature pushes retain tests and all ten screenshots. App settings stay at 1.0.2, build 3. Compare against CI #27 after the first timed run.
+
 ## 1.0.1, build 2 — 2026-12-03
 
 - Phase 2, unreleased.
