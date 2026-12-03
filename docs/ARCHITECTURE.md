@@ -46,8 +46,10 @@ No videos, advanced comparisons/zoom, persistent scan history, guaranteed backgr
 
 ## Matching benchmark
 
-A feature push with `[match calibration]` in the commit message runs the opt-in
-macOS Vision benchmark and uploads the `match-calibration` artifact. It reports
+On `feature/match-calibration`, a push with `[match calibration]` in the commit
+message runs only the macOS Vision benchmark and uploads the `match-calibration`
+artifact. Use the marker only for benchmark work. Regular pushes still run the
+app suite. Benchmark and full runs use separate concurrency groups. It reports
 pair distances and connected-component grouping errors at the three presets
 and every observed cutoff. See [fixture notes](../scripts/calibration-fixtures/README.md)
 for dataset and platform limitations.
