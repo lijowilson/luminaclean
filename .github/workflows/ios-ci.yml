@@ -120,7 +120,7 @@ jobs:
           set -euo pipefail
           mkdir -p calibration-output
           cd calibration-output
-          xcrun swift ../scripts/calibrate-matching.swift ../scripts/calibration-fixtures > cutoff-results.csv
+          xcrun swift -O ../scripts/calibrate-matching.swift ../scripts/calibration-fixtures > cutoff-results.csv
           cat cutoff-results.csv
       - name: Measure matching on public photos
         run: |
@@ -128,7 +128,7 @@ jobs:
           python3 scripts/fetch-calibration-fixtures.py public-calibration-images
           mkdir -p calibration-output/public
           cd calibration-output/public
-          xcrun swift ../../scripts/calibrate-matching.swift ../../public-calibration-images > cutoff-results.csv
+          xcrun swift -O ../../scripts/calibrate-matching.swift ../../public-calibration-images > cutoff-results.csv
           cp ../../scripts/calibration-public-fixtures.json sources.json
           cat cutoff-results.csv
       - uses: actions/upload-artifact@v4

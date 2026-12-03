@@ -57,3 +57,9 @@ for dataset and platform limitations.
 The public benchmark runs separately on a pinned set of Google HDR+ burst
 frames and Commons landmark lookalikes. CI verifies download checksums and
 includes the source and license manifest with the public CSVs.
+
+The expanded public set reports feature print, distance calculation and
+grouping/report times in `timing.csv`. The sweep reuses connected components
+as the cutoff rises and emits rows when membership changes or a preset is
+reached. All image pairs are eligible in this benchmark. Timings cover Mac
+Vision and the benchmark sweep, not iPhone scanning or AI review.

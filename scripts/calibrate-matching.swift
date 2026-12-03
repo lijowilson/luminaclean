@@ -44,7 +44,10 @@ func featurePrint(_ file: URL) throws -> VNFeaturePrintObservation {
     return result
 }
 
+let clock = ContinuousClock()
+let start = clock.now
 let prints = try files.map(featurePrint)
+let featureTime = start.duration(to: clock.now)
 var pairs: [(Int, Int, Float)] = []
 for i in files.indices {
     for j in files.indices.dropFirst(i + 1) {
@@ -53,6 +56,9 @@ for i in files.indices {
         pairs.append((i, j, distance))
     }
 }
+
+let distanceTime = start.duration(to: clock.now) - featureTime
+let groupingStart = clock.now
 
 func csv(_ text: String) -> String {
     "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\""
@@ -68,19 +74,28 @@ try (details.joined(separator: "\n") + "\n").write(
 
 let configured: [Float] = [0.25, 0.50, 0.75]
 print("cutoff,preset,correct_pairs,missed_pairs,wrong_pairs,candidate_groups,mixed_groups")
-for cutoff in Set(configured + pairs.map { $0.2 }).sorted() {
-    var parent = Array(files.indices)
-    func root(_ index: Int) -> Int {
-        var current = index
-        while current != parent[current] { current = parent[current] }
-        return current
-    }
+let orderedPairs = pairs.sorted { $0.2 < $1.2 }
+var parent = Array(files.indices)
+func root(_ index: Int) -> Int {
+    var current = index
+    while current != parent[current] { current = parent[current] }
+    return current
+}
 
-    for (i, j, distance) in pairs where distance <= cutoff {
+var nextPair = 0
+for cutoff in Set(configured + pairs.map { $0.2 }).sorted() {
+    var changed = false
+    while nextPair < orderedPairs.count && orderedPairs[nextPair].2 <= cutoff {
+        let (i, j, _) = orderedPairs[nextPair]
+        nextPair += 1
         let first = root(i)
         let second = root(j)
-        parent[first] = second
+        if first != second {
+            parent[first] = second
+            changed = true
+        }
     }
+    guard changed || configured.contains(cutoff) else { continue }
 
     let groups = Dictionary(grouping: files.indices, by: root).values.filter { $0.count > 1 }
     let mixed = groups.filter { Set($0.map { label(files[$0]) }).count > 1 }.count
@@ -96,3 +111,14 @@ for cutoff in Set(configured + pairs.map { $0.2 }).sorted() {
     }
     print("\(cutoff),\(configured.contains(cutoff)),\(correct),\(missed),\(wrong),\(groups.count),\(mixed)")
 }
+
+func seconds(_ duration: Duration) -> Double {
+    Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18
+}
+let timing = """
+photos,comparisons,feature_print_seconds,distance_seconds,report_and_grouping_seconds
+\(files.count),\(pairs.count),\(seconds(featureTime)),\(seconds(distanceTime)),\(seconds(groupingStart.duration(to: clock.now)))
+"""
+try (timing + "\n").write(
+    toFile: "timing.csv", atomically: true, encoding: .utf8
+)

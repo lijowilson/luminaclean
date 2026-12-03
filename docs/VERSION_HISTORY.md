@@ -22,6 +22,8 @@ Increment the build number monotonically for every new versioned app change. No 
 
 - Added a separate public-photo benchmark using pinned HDR+ and Commons inputs. No app changes. Public Vision measurements pending.
 
+- Expanded the public calibration fixture set and added timing CSVs. CI #34 passed the nine-image pilot. Expanded run pending.
+
 ## 1.2.0, build 5 — 2026-12-03
 
 - Phase 2, unreleased. Simplified group cards, removed generated explanations, clarified the native Photos approval step, and added a deletion outcome for success and native cancellation.

@@ -1,6 +1,6 @@
 [
   {
-    "name": "burst-1__0.dng",
+    "name": "burst-01__0.dng",
     "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0006_20160722_115157_431/payload_N000.dng",
     "source": "https://hdrplusdata.org/",
     "author": "Hasinoff et al.",
@@ -8,7 +8,7 @@
     "sha256": "9744f7c309c7aa278d470e497126ae58da439910f46c4c09f3021b76586689d9"
   },
   {
-    "name": "burst-1__1.dng",
+    "name": "burst-01__1.dng",
     "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0006_20160722_115157_431/payload_N001.dng",
     "source": "https://hdrplusdata.org/",
     "author": "Hasinoff et al.",
@@ -16,7 +16,7 @@
     "sha256": "1addfecd85941998c716234bebdeff49b0c4db200aeb80890a42d8cdbe229eb0"
   },
   {
-    "name": "burst-2__0.dng",
+    "name": "burst-02__0.dng",
     "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0006_20160727_185921_651/payload_N000.dng",
     "source": "https://hdrplusdata.org/",
     "author": "Hasinoff et al.",
@@ -24,7 +24,7 @@
     "sha256": "37a82a206537cc63af0446fdcf0a65f6f47b97b9440c413df554c0f53deb5ed3"
   },
   {
-    "name": "burst-2__1.dng",
+    "name": "burst-02__1.dng",
     "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0006_20160727_185921_651/payload_N001.dng",
     "source": "https://hdrplusdata.org/",
     "author": "Hasinoff et al.",
@@ -32,7 +32,23 @@
     "sha256": "afed7d4eebcada0035249c6b7a96e7e627a04a0ae5f99d75929d58537d26ec73"
   },
   {
-    "name": "burst-3__0.dng",
+    "name": "burst-03__0.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0006_20160727_200154_366/payload_N000.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "b54eac7b178a282a9fb814338db0d299aea6510186c71e838209cea255514eb2"
+  },
+  {
+    "name": "burst-03__1.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0006_20160727_200154_366/payload_N001.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "eecc0e5d2c73a9ddd9b768bb67bd5f0d79a72b58ee8fecec93587a96917c17fd"
+  },
+  {
+    "name": "burst-04__0.dng",
     "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0009_20160702_154921_383/payload_N000.dng",
     "source": "https://hdrplusdata.org/",
     "author": "Hasinoff et al.",
@@ -40,7 +56,7 @@
     "sha256": "12505c8ce1b21ec4f1718f64eaa9c91274a8a33f27a35bd992b2954c12b7f265"
   },
   {
-    "name": "burst-3__1.dng",
+    "name": "burst-04__1.dng",
     "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0009_20160702_154921_383/payload_N001.dng",
     "source": "https://hdrplusdata.org/",
     "author": "Hasinoff et al.",
@@ -48,7 +64,143 @@
     "sha256": "fedc56b39774cb3d04eae81aba857ddcbe598c4739735543646bb2b0f8389357"
   },
   {
-    "name": "bridge-1__photo.jpg",
+    "name": "burst-05__0.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0030_20151121_161242_822/payload_N000.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "ca3ac3676b41cd7701a45fc3ba8d787989af4ad259c57dd40b928c792123a4b9"
+  },
+  {
+    "name": "burst-05__1.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0030_20151121_161242_822/payload_N001.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "f691ab2fa0ecd697d6c99ef83d823aec88532d9a8b5d9c910645a1116bdfef79"
+  },
+  {
+    "name": "burst-06__0.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0030_20151214_101221_477/payload_N000.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "04d1681ecf09c56b362f2c78de122241ebc07624b71b56a4ff6d7a71a78c59ac"
+  },
+  {
+    "name": "burst-06__1.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0030_20151214_101221_477/payload_N001.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "124ca4c07f6f9669fd2b39951ec0e684c339fddff99b159c6a9ad0595c570b56"
+  },
+  {
+    "name": "burst-07__0.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0039_20141005_130438_317/payload_N000.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "d9414597d39300e2ff7da63dae4db8ac55a167cf614567be8c9ffb9bf42f6c92"
+  },
+  {
+    "name": "burst-07__1.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0039_20141005_130438_317/payload_N001.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "8450da28c5f418a3de520b5354499a16359937ce3cf6bc61e5af51860623d482"
+  },
+  {
+    "name": "burst-08__0.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0039_20141006_110442_472/payload_N000.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "05708dddd6b9fa9af7476e237e1a3a3d78506d94851d5baaa2c966636c2da014"
+  },
+  {
+    "name": "burst-08__1.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0039_20141006_110442_472/payload_N001.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "fd57fd5265439ad6cfd505a06568f6d0111944c90df6046c5748db226f48fe49"
+  },
+  {
+    "name": "burst-09__0.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0039_20141007_135645_851/payload_N000.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "8837e72056c67477a305851699f1a3cd785a5aec54af5dcfc7503949ce5d8cf1"
+  },
+  {
+    "name": "burst-09__1.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0039_20141007_135645_851/payload_N001.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "621916accea27d22fa8298ea3677dd8958a1b90107606094b95cd7e349a47e83"
+  },
+  {
+    "name": "burst-10__0.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0039_20141009_180342_102/payload_N000.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "fa7eeb3e1325b20ba7fd40f5d0eb13a83b0dc6384e130938ea7c3a69260c626f"
+  },
+  {
+    "name": "burst-10__1.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0039_20141009_180342_102/payload_N001.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "35d5703730bc7f364fd4f94c3c0bbff0a7532d68c704ec717668a14bb38d6b8d"
+  },
+  {
+    "name": "burst-11__0.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0043_20160825_193900_964/payload_N000.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "745b35922be268e134560e3f9d68d3b364810247178080312409fa57e2d72982"
+  },
+  {
+    "name": "burst-11__1.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0043_20160825_193900_964/payload_N001.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "bb76297fd761047738857dac9e68afc5927ec7fbb9ed88736b7dda9c12860510"
+  },
+  {
+    "name": "burst-12__0.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0043_20160917_113940_016/payload_N000.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "ed3466b16772f2b4fb7242939e250827ffd25d990afce1a617f7950a31e95971"
+  },
+  {
+    "name": "burst-12__1.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0043_20160917_113940_016/payload_N001.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "e82471d061dbd402f8350e22ca30f6b982308938c2bb242c66694c71a6c48423"
+  },
+  {
+    "name": "commons-01-01__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/GoldenGateBridge-001.jpg/500px-GoldenGateBridge-001.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:GoldenGateBridge-001.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:RichN\" title=\"User:RichN\">Rich Niewiroski Jr.</a>",
+    "license": "CC BY 2.5",
+    "sha256": "702cc0f02c29d57cc5a786affdde765a3b7f93bea4d5cd1db77fb64d858dad1d"
+  },
+  {
+    "name": "commons-01-02__photo.jpg",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Golden_Gate_Bridge%2C_Sunset_2.JPG/500px-Golden_Gate_Bridge%2C_Sunset_2.JPG",
     "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge,_Sunset_2.JPG",
     "author": "<a href=\"//commons.wikimedia.org/wiki/User:Christoph_Radtke\" title=\"User:Christoph Radtke\">Christoph Radtke</a>",
@@ -56,7 +208,23 @@
     "sha256": "b1a10d3895355cd9db2725188e5b94ec224d0e515d74082daf41253cf9c703f4"
   },
   {
-    "name": "bridge-2__photo.jpg",
+    "name": "commons-01-03__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Golden_Gate_Bridge_%28March_2016_sunset%29.jpg/500px-Golden_Gate_Bridge_%28March_2016_sunset%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_(March_2016_sunset).jpg",
+    "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:BalletBelleMaM&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:BalletBelleMaM (page does not exist)\">BalletBelleMaM</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "9258609323330012b60cbded5152ab33481d94005b083acdfa6a5e60e0e7f992"
+  },
+  {
+    "name": "commons-01-04__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Golden_Gate_Bridge_and_San_Francisco_at_sunset.jpg/500px-Golden_Gate_Bridge_and_San_Francisco_at_sunset.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_and_San_Francisco_at_sunset.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://sites.google.com/site/thebrockeninglory/\">Brocken Inaglory</a>",
+    "license": "CC BY-SA 3.0",
+    "sha256": "44076b3d4b1ae447cd87954c88890efd0efbd497ce1c1a8f1b7879e3c233697a"
+  },
+  {
+    "name": "commons-01-05__photo.jpg",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Golden_Gate_Bridge_at_Purple_sunset.jpg/500px-Golden_Gate_Bridge_at_Purple_sunset.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_at_Purple_sunset.jpg",
     "author": "Umer Sayyam",
@@ -64,11 +232,883 @@
     "sha256": "516bb32bca87feafb4484cb4002d16e0201eefd51bad0eacbf5f48976cbc646e"
   },
   {
-    "name": "bridge-3__photo.jpg",
+    "name": "commons-01-06__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Golden_Gate_Bridge_at_Purple_sunset_%28cropped%29.jpg/500px-Golden_Gate_Bridge_at_Purple_sunset_%28cropped%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_at_Purple_sunset_(cropped).jpg",
+    "author": "Umer Sayyam",
+    "license": "CC0",
+    "sha256": "62198686a42aa63a127f4bafaa0c4ce0ff5ab1cfdbef781bd75968ddb283914b"
+  },
+  {
+    "name": "commons-01-07__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Golden_Gate_Bridge_at_sunset_1.jpg/500px-Golden_Gate_Bridge_at_sunset_1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_at_sunset_1.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://sites.google.com/site/thebrockeninglory/\">Brocken Inaglory</a>",
+    "license": "CC BY-SA 3.0",
+    "sha256": "b67668a75af0ee5fa5ea4eef63d0d8be6f5e75c86fba93217b4179d355d3d650"
+  },
+  {
+    "name": "commons-01-08__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Golden_Gate_Bridge_at_sunset_2026-10-24_1.jpg/500px-Golden_Gate_Bridge_at_sunset_2026-10-24_1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_at_sunset_2026-10-24_1.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Yelderberry&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Yelderberry (page does not exist)\">Yelderberry</a> (<a href=\"//commons.wikimedia.org/wiki/User_talk:Yelderberry\" title=\"User talk:Yelderberry\"><span class=\"signature-talk\">talk</span></a>)",
+    "license": "CC BY-SA 4.0",
+    "sha256": "f009ce64a5e101fbc676ad1e98ee8237ad29aa3ec972b024f9c27b5c160b0750"
+  },
+  {
+    "name": "commons-01-09__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Golden_Gate_Purple_Sunset._%28Unsplash%29.jpg/500px-Golden_Gate_Purple_Sunset._%28Unsplash%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Purple_Sunset._(Unsplash).jpg",
+    "author": "Umer Sayyam <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@sayyam197\">sayyam197</a>",
+    "license": "CC0",
+    "sha256": "bac341c6ec15e02d4988eed149f4d25ea83cfcd8ace46d5d253b9d7cd7883f87"
+  },
+  {
+    "name": "commons-01-10__photo.jpg",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Golden_Gate_Sunset._%2834698082124%29.jpg/500px-Golden_Gate_Sunset._%2834698082124%29.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Sunset._(34698082124).jpg",
     "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/88123769@N02\">Bernard Spragg. NZ</a> from Christchurch, New Zealand",
     "license": "CC0",
     "sha256": "0fc90a44e6f8cba062111eb4be5c1b57f88e9a88b11f7257fab643bad1d1219c"
+  },
+  {
+    "name": "commons-01-11__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Golden_Gate_at_sunset_-_2025.jpg/500px-Golden_Gate_at_sunset_-_2025.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_at_sunset_-_2025.jpg",
+    "author": "~jar{}",
+    "license": "CC BY 4.0",
+    "sha256": "b93d591c467579ed2d343dba820065f6ba00e27720c293fd9e8e771455bdbc4e"
+  },
+  {
+    "name": "commons-01-12__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Golden_gate_bridge_at_sunset_edit.jpg/500px-Golden_gate_bridge_at_sunset_edit.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_gate_bridge_at_sunset_edit.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://sites.google.com/site/thebrockeninglory/\">Brocken Inaglory</a> Tilt corrected by <a href=\"//commons.wikimedia.org/wiki/User:Digon\" title=\"User:Digon\">Digon3</a>",
+    "license": "CC BY-SA 3.0",
+    "sha256": "10a4926c3895bd543dbed3899c2b75bf231891d840ab733cc9a8bb90dce951d3"
+  },
+  {
+    "name": "commons-01-13__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Golden_gate_bridge_sunset_%28Unsplash%29.jpg/500px-Golden_gate_bridge_sunset_%28Unsplash%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_gate_bridge_sunset_(Unsplash).jpg",
+    "author": "Denys Nevozhai <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@dnevozhai\">dnevozhai</a>",
+    "license": "CC0",
+    "sha256": "f365538d70655a51dc1fbfcc79bd5a0e84f0761ef8ab4605b6f091d79c4ac374"
+  },
+  {
+    "name": "commons-01-14__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/San_Francisco_Bay%2C_Golden_Gate_Bridge_and_Marin_Headlands_at_sunset.jpg/500px-San_Francisco_Bay%2C_Golden_Gate_Bridge_and_Marin_Headlands_at_sunset.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:San_Francisco_Bay,_Golden_Gate_Bridge_and_Marin_Headlands_at_sunset.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://sites.google.com/site/thebrockeninglory/\">Brocken Inaglory</a>",
+    "license": "CC BY-SA 3.0",
+    "sha256": "76461e1846a22702ea9923ace891f5c864031b025f5cf5b50be4030265ef43ae"
+  },
+  {
+    "name": "commons-01-15__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Sunset_on_the_Golden_Gate_Bridge_%2816195417466%29.jpg/500px-Sunset_on_the_Golden_Gate_Bridge_%2816195417466%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sunset_on_the_Golden_Gate_Bridge_(16195417466).jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/31016277@N08\">arbitragery</a>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "2634b6d6852cb7e55d76bc7d783f3d518a44a08836c11e2beb5b467a7acfe5ce"
+  },
+  {
+    "name": "commons-02-01__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/ESEAP_2022_dinner_cruise_-_Sydney_Harbour_Bridge_and_Sydney_Opera_House_-_view_from_the_waters.jpg/500px-ESEAP_2022_dinner_cruise_-_Sydney_Harbour_Bridge_and_Sydney_Opera_House_-_view_from_the_waters.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:ESEAP_2022_dinner_cruise_-_Sydney_Harbour_Bridge_and_Sydney_Opera_House_-_view_from_the_waters.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Robertsky\" title=\"User:Robertsky\">Robertsky</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "a0925318853d1d50e1d6440374cecbe7019b734c6bb1ed74bacc554c20aee021"
+  },
+  {
+    "name": "commons-02-02__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/MC_Sydney_Opera_House.jpg/500px-MC_Sydney_Opera_House.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:MC_Sydney_Opera_House.jpg",
+    "author": "Christian Mehlf\u00fchrer, <i><a href=\"//commons.wikimedia.org/wiki/User:Chmehl\" title=\"User:Chmehl\">User:Chmehl</a></i>",
+    "license": "CC BY 2.5",
+    "sha256": "378ac108cc7d5073d2959ab08896b53b65c3e5f6f9f3712582ac20b991b338db"
+  },
+  {
+    "name": "commons-02-03__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Sydney_%28AU%29%2C_View_from_Opera_House%2C_Harbour_Bridge_--_2019_--_3070.jpg/500px-Sydney_%28AU%29%2C_View_from_Opera_House%2C_Harbour_Bridge_--_2019_--_3070.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_(AU),_View_from_Opera_House,_Harbour_Bridge_--_2019_--_3070.jpg",
+    "author": "<bdi><a href=\"https://www.wikidata.org/wiki/Q34788025\" class=\"extiw\" title=\"d:Q34788025\"><span title=\"German photographer and mathematician\">Dietmar Rabich</span></a></bdi>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "ac7e3d4f9e8e7d6e73442924c410c084371e47252b0f5458692b2a6be61dfe47"
+  },
+  {
+    "name": "commons-02-04__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Sydney_Harbour_Bridge_and_Sydney_Opera_House.jpg/500px-Sydney_Harbour_Bridge_and_Sydney_Opera_House.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Harbour_Bridge_and_Sydney_Opera_House.jpg",
+    "author": "Janne R\u00e4kk\u00f6l\u00e4inen",
+    "license": "CC BY-SA 2.0",
+    "sha256": "1249b12fac3867c83c1ca7e06be6d6267bba96835c60feaee6fa018f9191cbef"
+  },
+  {
+    "name": "commons-02-05__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Sydney_Harbour_Bridge_night.jpg/500px-Sydney_Harbour_Bridge_night.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Harbour_Bridge_night.jpg",
+    "author": "<a href=\"https://en.wikipedia.org/wiki/User:Diliff\" class=\"extiw\" title=\"en:User:Diliff\">Diliff</a>",
+    "license": "CC BY-SA 3.0",
+    "sha256": "1e5b4104a44fbe31d6dd9c14e1ae4b4a802b667ae7ba86a13bb7abf4a664e87b"
+  },
+  {
+    "name": "commons-02-06__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Sydney_Opera_House_-_Dec_2008.jpg/500px-Sydney_Opera_House_-_Dec_2008.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_-_Dec_2008.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Diliff\" title=\"User:Diliff\">Diliff</a>",
+    "license": "CC BY-SA 3.0",
+    "sha256": "a26a669e14c801246169e40d2066801810891f7a03789f0ef84c08b9a8014ede"
+  },
+  {
+    "name": "commons-02-07__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Sydney_Opera_House_01.jpg/500px-Sydney_Opera_House_01.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_01.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Bgag\" title=\"User:Bgag\">Bernard Gagnon</a>",
+    "license": "CC BY-SA 3.0",
+    "sha256": "e4bc09378b6f723a2565573b5d23cdae38a62f4eb1e2f9b034b9401b1500a4a1"
+  },
+  {
+    "name": "commons-02-08__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Sydney_Opera_House_and_Harbour_Bridge%2C_southeast_view_20230224_1.jpg/500px-Sydney_Opera_House_and_Harbour_Bridge%2C_southeast_view_20230224_1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge,_southeast_view_20230224_1.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:DXR\" title=\"User:DXR\">DXR</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "20df0778d4cb9a6c98f1fae9d3e050c2e58767e51c7d8f8c08314e6acd733311"
+  },
+  {
+    "name": "commons-02-09__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Sydney_Opera_House_and_Harbour_Bridge_Dusk_%282%29_2019-06-21.jpg/500px-Sydney_Opera_House_and_Harbour_Bridge_Dusk_%282%29_2019-06-21.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge_Dusk_(2)_2019-06-21.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Benh\" title=\"User:Benh\">Benh LIEU SONG</a> (<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/75729488@N03\">Flickr</a>)",
+    "license": "CC BY-SA 4.0",
+    "sha256": "103d887faf0721127772da44b1542010b8cf3cafdd92825414d0c64601bbc697"
+  },
+  {
+    "name": "commons-02-10__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Sydney_Opera_House_and_Harbour_Bridge_Dusk_%283%29_2019-06-21.jpg/500px-Sydney_Opera_House_and_Harbour_Bridge_Dusk_%283%29_2019-06-21.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge_Dusk_(3)_2019-06-21.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Benh\" title=\"User:Benh\">Benh LIEU SONG</a> (<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/75729488@N03\">Flickr</a>)",
+    "license": "CC BY-SA 4.0",
+    "sha256": "d8486d658cc37e33af1463b41b4b663d77e423ea4ac060e214071054a1dea910"
+  },
+  {
+    "name": "commons-02-11__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Sydney_Opera_House_and_Harbour_Bridge_Dusk_2019-06-21.jpg/500px-Sydney_Opera_House_and_Harbour_Bridge_Dusk_2019-06-21.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge_Dusk_2019-06-21.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Benh\" title=\"User:Benh\">Benh LIEU SONG</a> (<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/75729488@N03\">Flickr</a>)",
+    "license": "CC BY-SA 4.0",
+    "sha256": "5b198dd2138afcc455f95570d76097137a3718e3f541967ec56607bdf03dd896"
+  },
+  {
+    "name": "commons-02-12__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Sydney_Opera_House_and_Sydney_Harbour_Bridge_seen_from_Fleet_Steps.jpg/500px-Sydney_Opera_House_and_Sydney_Harbour_Bridge_seen_from_Fleet_Steps.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Sydney_Harbour_Bridge_seen_from_Fleet_Steps.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Ymblanter\" title=\"User:Ymblanter\">Ymblanter</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "7c10de045017e74e97f7fecf7f128ccc65f12942e6db03421fcb2f0112546bc2"
+  },
+  {
+    "name": "commons-02-13__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Sydney_Opera_House_and_Sydney_Harbour_Bridge_seen_from_Mare_and_Foal_Lawn.jpg/500px-Sydney_Opera_House_and_Sydney_Harbour_Bridge_seen_from_Mare_and_Foal_Lawn.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Sydney_Harbour_Bridge_seen_from_Mare_and_Foal_Lawn.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Ymblanter\" title=\"User:Ymblanter\">Ymblanter</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "b3247c004fe9aebfa5a65c5474f0a2b18bdffb824a250b91ec6fbcc4e1085c01"
+  },
+  {
+    "name": "commons-02-14__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Sydney_Opera_House_and_Sydney_Harbour_Bridge_seen_from_Mare_and_Foal_Lawn_monochrome.jpg/500px-Sydney_Opera_House_and_Sydney_Harbour_Bridge_seen_from_Mare_and_Foal_Lawn_monochrome.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Sydney_Harbour_Bridge_seen_from_Mare_and_Foal_Lawn_monochrome.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Ymblanter\" title=\"User:Ymblanter\">Ymblanter</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "3c0627b2662732ef0478c3d9dfebcffdaeedb4a83627dc6345e87a326f31ee65"
+  },
+  {
+    "name": "commons-02-15__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Sydney_opera_house_and_harbour_bridge.jpg/500px-Sydney_opera_house_and_harbour_bridge.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_opera_house_and_harbour_bridge.jpg",
+    "author": "jbreiti",
+    "license": "CC BY-SA 2.0",
+    "sha256": "e17598e1308fad029976de37e931d276519c6d36a6693914729d2d8226916632"
+  },
+  {
+    "name": "commons-03-01__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Eiffel_Tower%2C_full-view_looking_toward_the_Trocadero%2C_Exposition_Universal%2C_1900%2C_Paris%2C_France.jpg/500px-Eiffel_Tower%2C_full-view_looking_toward_the_Trocadero%2C_Exposition_Universal%2C_1900%2C_Paris%2C_France.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Eiffel_Tower,_full-view_looking_toward_the_Trocadero,_Exposition_Universal,_1900,_Paris,_France.jpg",
+    "author": "Unknown author<span style=\"display: none;\">Unknown author</span>",
+    "license": "Public domain",
+    "sha256": "6ecb1ef5a13456209df90bffd0547a46ea71ee96c605f0f9d0d4611eff5525ad"
+  },
+  {
+    "name": "commons-03-02__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Eiffel_Tower_Paris_June_2010.jpg/500px-Eiffel_Tower_Paris_June_2010.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Eiffel_Tower_Paris_June_2010.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:King_of_Hearts\" title=\"User:King of Hearts\">King of Hearts</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "1e0e2e99d6edb1c29406dbd545975f9b44015f268d3078fce3b4b4a82a387256"
+  },
+  {
+    "name": "commons-03-03__photo.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Eiffel_Tower_from_Trocadero%2C_Paris_June_2003_001.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Eiffel_Tower_from_Trocadero,_Paris_June_2003_001.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/9685675@N04\">Rodney</a>",
+    "license": "CC BY 2.0",
+    "sha256": "9fd6e123ca59a6c13714436b8fa76559d393ca0146ab8a6458cc35e598b6c680"
+  },
+  {
+    "name": "commons-03-04__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Eiffel_tower_%28367%29.JPG/500px-Eiffel_tower_%28367%29.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Eiffel_tower_(367).JPG",
+    "author": "<div style=\"clear:both; border: 1px solid #000000; margin: 1em; padding: 1em; background-color: #E0DBD7;\">\n<table cellspacing=\"0\" cellpadding=\"5\" style=\"background:transparent;\">\n<tbody><tr>\n<td valign=\"top\" width=\"180px\">\n</td></tr>\n<tr>\n<td align=\"center\"><small><br></small><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:OptiCC_some_rights_reserved.svg\" class=\"mw-file-description\"><img src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/OptiCC_some_rights_reserved.svg/250px-OptiCC_some_rights_reserved.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"150\" height=\"60\" class=\"mw-file-element\" srcset=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/OptiCC_some_rights_reserved.svg/330px-OptiCC_some_rights_reserved.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x\" data-file-width=\"744\" data-file-height=\"300\"></a></span>\n<p><br>\n</p>\n</td>\n<td>This photograph was taken by <b><a href=\"//commons.wikimedia.org/wiki/User:Rijinatwiki\" title=\"User:Rijinatwiki\">Rijin S</a></b> and released under the license stated below. You are free to use it for any purpose as long as you credit the author (<a href=\"//commons.wikimedia.org/wiki/User:Rijinatwiki\" title=\"User:Rijinatwiki\">Rijin S</a>), the Source (Wikimedia Commons), the license (CC-BY-SA 4.0) in close relation to the image and send me a  <a class=\"external text\" href=\"https://commons.wikimedia.org/w/index.php?title=User_talk:Rijinatwiki&amp;action=edit&amp;section=new\">message</a><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:Crystal_128_mail.png\" class=\"mw-file-description\"><img src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Crystal_128_mail.png/40px-Crystal_128_mail.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"25\" height=\"25\" class=\"mw-file-element\" srcset=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Crystal_128_mail.png/60px-Crystal_128_mail.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x\" data-file-width=\"128\" data-file-height=\"128\"></a></span>\n</td></tr></tbody></table>\n<div style=\"clear:both; border:2px solid #00cc00; background-color:#f7f7f7; margin-top:6px;\">\n<table><tbody><tr><td style=\"padding:4px;\"><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:Telif_inceleme.png\" class=\"mw-file-description\"><img src=\"https://upload.wikimedia.org/wikipedia/commons/a/a5/Telif_inceleme.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail_unscaled\" decoding=\"async\" loading=\"lazy\" width=\"64\" height=\"64\" class=\"mw-file-element\" data-file-width=\"110\" data-file-height=\"110\"></a></span>\n</td><td style=\"padding:4px;\"><div style=\"margin-top:0.5em;\">This image is <b>not <a href=\"https://en.wikipedia.org/wiki/Public_domain\" class=\"extiw\" title=\"en:Public domain\">public domain</a></b>. Please respect the copyright protection. It may only be used according to the rules mentioned here. This specifically <b>excludes use in social media</b>, if applicable terms of the licenses listed here not appropriate.</div>\n</td></tr></tbody></table></div>\n<div style=\"clear:both; border:2px solid #00cc00; background-color:#7ADAF5; margin-top:6px;\">\n<table><tbody><tr><td style=\"padding:4px;\"><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:Upload-problem2.svg\" class=\"mw-file-description\"><img src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Upload-problem2.svg/120px-Upload-problem2.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"64\" height=\"57\" class=\"mw-file-element\" srcset=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Upload-problem2.svg/250px-Upload-problem2.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x\" data-file-width=\"159\" data-file-height=\"142\"></a></span>\n</td><td style=\"padding:4px;\">\n<div>\n<ul><li>Please do not upload an updated image here without consultation with the Author. The author would like to make corrections only at his own source RAW. This ensures that the changes are preserved.<br></li>\n<li>If you think that any changes should be required, please inform the author.<br></li>\n<li>Otherwise you can upload a new image with a new name. Please use one of the templates <a href=\"//commons.wikimedia.org/wiki/Template:Derived_from\" title=\"Template:Derived from\">derivative</a> or <a href=\"//commons.wikimedia.org/wiki/Template:Extracted_from\" title=\"Template:Extracted from\">extract</a>.</li></ul>\n<p><br>\n</p>\n</div>\n</td></tr></tbody></table></div>\n</div>\n<table>\n\n<tbody><tr style=\"vertical-align: top\"><td style=\"\" class=\"fileinfo-paramfield\">Attribution<br><small>(<a href=\"//commons.wikimedia.org/wiki/Commons:Credit_line\" title=\"Commons:Credit line\">required by the license</a>)</small><div style=\"display: none;\">InfoField</div></td><td style=\"\">\u00a9 Rijin S/ Wikimedia Commons\u00a0/\u00a0<div class=\"plainlinks noprint\" style=\"display:inline;\"><a href=\"//creativecommons.org/licenses/by-sa/4.0/\" class=\"extiw\" title=\"creativecommons:by-sa/4.0/\">CC BY-SA 4.0</a></div></td>\n</tr><tr style=\"vertical-align: top\"><td style=\"display:none;\" class=\"fileinfo-paramfield fileinfotpl_credit\" id=\"fileinfotpl_credit\"><div style=\"display: none;\">InfoField</div></td><td style=\"display:none;\">\u00a9 Rijin S/ Wikimedia Commons</td>\n</tr>\n</tbody></table>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "4244d6b7cfedb7b532cf2a180d6a977ad44aa033aec765375ec0a015db8fda87"
+  },
+  {
+    "name": "commons-03-05__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Eiffel_tower_%28369%29.JPG/500px-Eiffel_tower_%28369%29.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Eiffel_tower_(369).JPG",
+    "author": "<div style=\"clear:both; border: 1px solid #000000; margin: 1em; padding: 1em; background-color: #E0DBD7;\">\n<table cellspacing=\"0\" cellpadding=\"5\" style=\"background:transparent;\">\n<tbody><tr>\n<td valign=\"top\" width=\"180px\">\n</td></tr>\n<tr>\n<td align=\"center\"><small><br></small><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:OptiCC_some_rights_reserved.svg\" class=\"mw-file-description\"><img src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/OptiCC_some_rights_reserved.svg/250px-OptiCC_some_rights_reserved.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"150\" height=\"60\" class=\"mw-file-element\" srcset=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/OptiCC_some_rights_reserved.svg/330px-OptiCC_some_rights_reserved.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x\" data-file-width=\"744\" data-file-height=\"300\"></a></span>\n<p><br>\n</p>\n</td>\n<td>This photograph was taken by <b><a href=\"//commons.wikimedia.org/wiki/User:Rijinatwiki\" title=\"User:Rijinatwiki\">Rijin S</a></b> and released under the license stated below. You are free to use it for any purpose as long as you credit the author (<a href=\"//commons.wikimedia.org/wiki/User:Rijinatwiki\" title=\"User:Rijinatwiki\">Rijin S</a>), the Source (Wikimedia Commons), the license (CC-BY-SA 4.0) in close relation to the image and send me a  <a class=\"external text\" href=\"https://commons.wikimedia.org/w/index.php?title=User_talk:Rijinatwiki&amp;action=edit&amp;section=new\">message</a><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:Crystal_128_mail.png\" class=\"mw-file-description\"><img src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Crystal_128_mail.png/40px-Crystal_128_mail.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"25\" height=\"25\" class=\"mw-file-element\" srcset=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Crystal_128_mail.png/60px-Crystal_128_mail.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x\" data-file-width=\"128\" data-file-height=\"128\"></a></span>\n</td></tr></tbody></table>\n<div style=\"clear:both; border:2px solid #00cc00; background-color:#f7f7f7; margin-top:6px;\">\n<table><tbody><tr><td style=\"padding:4px;\"><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:Telif_inceleme.png\" class=\"mw-file-description\"><img src=\"https://upload.wikimedia.org/wikipedia/commons/a/a5/Telif_inceleme.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail_unscaled\" decoding=\"async\" loading=\"lazy\" width=\"64\" height=\"64\" class=\"mw-file-element\" data-file-width=\"110\" data-file-height=\"110\"></a></span>\n</td><td style=\"padding:4px;\"><div style=\"margin-top:0.5em;\">This image is <b>not <a href=\"https://en.wikipedia.org/wiki/Public_domain\" class=\"extiw\" title=\"en:Public domain\">public domain</a></b>. Please respect the copyright protection. It may only be used according to the rules mentioned here. This specifically <b>excludes use in social media</b>, if applicable terms of the licenses listed here not appropriate.</div>\n</td></tr></tbody></table></div>\n<div style=\"clear:both; border:2px solid #00cc00; background-color:#7ADAF5; margin-top:6px;\">\n<table><tbody><tr><td style=\"padding:4px;\"><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:Upload-problem2.svg\" class=\"mw-file-description\"><img src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Upload-problem2.svg/120px-Upload-problem2.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"64\" height=\"57\" class=\"mw-file-element\" srcset=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Upload-problem2.svg/250px-Upload-problem2.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x\" data-file-width=\"159\" data-file-height=\"142\"></a></span>\n</td><td style=\"padding:4px;\">\n<div>\n<ul><li>Please do not upload an updated image here without consultation with the Author. The author would like to make corrections only at his own source RAW. This ensures that the changes are preserved.<br></li>\n<li>If you think that any changes should be required, please inform the author.<br></li>\n<li>Otherwise you can upload a new image with a new name. Please use one of the templates <a href=\"//commons.wikimedia.org/wiki/Template:Derived_from\" title=\"Template:Derived from\">derivative</a> or <a href=\"//commons.wikimedia.org/wiki/Template:Extracted_from\" title=\"Template:Extracted from\">extract</a>.</li></ul>\n<p><br>\n</p>\n</div>\n</td></tr></tbody></table></div>\n</div>\n<table>\n\n<tbody><tr style=\"vertical-align: top\"><td style=\"\" class=\"fileinfo-paramfield\">Attribution<br><small>(<a href=\"//commons.wikimedia.org/wiki/Commons:Credit_line\" title=\"Commons:Credit line\">required by the license</a>)</small><div style=\"display: none;\">InfoField</div></td><td style=\"\">\u00a9 Rijin S/ Wikimedia Commons\u00a0/\u00a0<div class=\"plainlinks noprint\" style=\"display:inline;\"><a href=\"//creativecommons.org/licenses/by-sa/4.0/\" class=\"extiw\" title=\"creativecommons:by-sa/4.0/\">CC BY-SA 4.0</a></div></td>\n</tr><tr style=\"vertical-align: top\"><td style=\"display:none;\" class=\"fileinfo-paramfield fileinfotpl_credit\" id=\"fileinfotpl_credit\"><div style=\"display: none;\">InfoField</div></td><td style=\"display:none;\">\u00a9 Rijin S/ Wikimedia Commons</td>\n</tr>\n</tbody></table>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "1d2ed12f7eab928b673c3aa536ceaab9bfca7664f27483abbbceccf11ab7c82d"
+  },
+  {
+    "name": "commons-03-06__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Eiffel_tower_%28370%29.JPG/500px-Eiffel_tower_%28370%29.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Eiffel_tower_(370).JPG",
+    "author": "<div style=\"clear:both; border: 1px solid #000000; margin: 1em; padding: 1em; background-color: #E0DBD7;\">\n<table cellspacing=\"0\" cellpadding=\"5\" style=\"background:transparent;\">\n<tbody><tr>\n<td valign=\"top\" width=\"180px\">\n</td></tr>\n<tr>\n<td align=\"center\"><small><br></small><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:OptiCC_some_rights_reserved.svg\" class=\"mw-file-description\"><img src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/OptiCC_some_rights_reserved.svg/250px-OptiCC_some_rights_reserved.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"150\" height=\"60\" class=\"mw-file-element\" srcset=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/OptiCC_some_rights_reserved.svg/330px-OptiCC_some_rights_reserved.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x\" data-file-width=\"744\" data-file-height=\"300\"></a></span>\n<p><br>\n</p>\n</td>\n<td>This photograph was taken by <b><a href=\"//commons.wikimedia.org/wiki/User:Rijinatwiki\" title=\"User:Rijinatwiki\">Rijin S</a></b> and released under the license stated below. You are free to use it for any purpose as long as you credit the author (<a href=\"//commons.wikimedia.org/wiki/User:Rijinatwiki\" title=\"User:Rijinatwiki\">Rijin S</a>), the Source (Wikimedia Commons), the license (CC-BY-SA 4.0) in close relation to the image and send me a  <a class=\"external text\" href=\"https://commons.wikimedia.org/w/index.php?title=User_talk:Rijinatwiki&amp;action=edit&amp;section=new\">message</a><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:Crystal_128_mail.png\" class=\"mw-file-description\"><img src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Crystal_128_mail.png/40px-Crystal_128_mail.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"25\" height=\"25\" class=\"mw-file-element\" srcset=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Crystal_128_mail.png/60px-Crystal_128_mail.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x\" data-file-width=\"128\" data-file-height=\"128\"></a></span>\n</td></tr></tbody></table>\n<div style=\"clear:both; border:2px solid #00cc00; background-color:#f7f7f7; margin-top:6px;\">\n<table><tbody><tr><td style=\"padding:4px;\"><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:Telif_inceleme.png\" class=\"mw-file-description\"><img src=\"https://upload.wikimedia.org/wikipedia/commons/a/a5/Telif_inceleme.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail_unscaled\" decoding=\"async\" loading=\"lazy\" width=\"64\" height=\"64\" class=\"mw-file-element\" data-file-width=\"110\" data-file-height=\"110\"></a></span>\n</td><td style=\"padding:4px;\"><div style=\"margin-top:0.5em;\">This image is <b>not <a href=\"https://en.wikipedia.org/wiki/Public_domain\" class=\"extiw\" title=\"en:Public domain\">public domain</a></b>. Please respect the copyright protection. It may only be used according to the rules mentioned here. This specifically <b>excludes use in social media</b>, if applicable terms of the licenses listed here not appropriate.</div>\n</td></tr></tbody></table></div>\n<div style=\"clear:both; border:2px solid #00cc00; background-color:#7ADAF5; margin-top:6px;\">\n<table><tbody><tr><td style=\"padding:4px;\"><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:Upload-problem2.svg\" class=\"mw-file-description\"><img src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Upload-problem2.svg/120px-Upload-problem2.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"64\" height=\"57\" class=\"mw-file-element\" srcset=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Upload-problem2.svg/250px-Upload-problem2.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x\" data-file-width=\"159\" data-file-height=\"142\"></a></span>\n</td><td style=\"padding:4px;\">\n<div>\n<ul><li>Please do not upload an updated image here without consultation with the Author. The author would like to make corrections only at his own source RAW. This ensures that the changes are preserved.<br></li>\n<li>If you think that any changes should be required, please inform the author.<br></li>\n<li>Otherwise you can upload a new image with a new name. Please use one of the templates <a href=\"//commons.wikimedia.org/wiki/Template:Derived_from\" title=\"Template:Derived from\">derivative</a> or <a href=\"//commons.wikimedia.org/wiki/Template:Extracted_from\" title=\"Template:Extracted from\">extract</a>.</li></ul>\n<p><br>\n</p>\n</div>\n</td></tr></tbody></table></div>\n</div>\n<table>\n\n<tbody><tr style=\"vertical-align: top\"><td style=\"\" class=\"fileinfo-paramfield\">Attribution<br><small>(<a href=\"//commons.wikimedia.org/wiki/Commons:Credit_line\" title=\"Commons:Credit line\">required by the license</a>)</small><div style=\"display: none;\">InfoField</div></td><td style=\"\">\u00a9 Rijin S/ Wikimedia Commons\u00a0/\u00a0<div class=\"plainlinks noprint\" style=\"display:inline;\"><a href=\"//creativecommons.org/licenses/by-sa/4.0/\" class=\"extiw\" title=\"creativecommons:by-sa/4.0/\">CC BY-SA 4.0</a></div></td>\n</tr><tr style=\"vertical-align: top\"><td style=\"display:none;\" class=\"fileinfo-paramfield fileinfotpl_credit\" id=\"fileinfotpl_credit\"><div style=\"display: none;\">InfoField</div></td><td style=\"display:none;\">\u00a9 Rijin S/ Wikimedia Commons</td>\n</tr>\n</tbody></table>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "5e3174f8ae27165cd7d86748bc6beaa655998a49779a77e5535eb1eab6e660ea"
+  },
+  {
+    "name": "commons-03-07__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Eiffel_tower_%28372%29.JPG/500px-Eiffel_tower_%28372%29.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Eiffel_tower_(372).JPG",
+    "author": "<div style=\"clear:both; border: 1px solid #000000; margin: 1em; padding: 1em; background-color: #E0DBD7;\">\n<table cellspacing=\"0\" cellpadding=\"5\" style=\"background:transparent;\">\n<tbody><tr>\n<td valign=\"top\" width=\"180px\">\n</td></tr>\n<tr>\n<td align=\"center\"><small><br></small><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:OptiCC_some_rights_reserved.svg\" class=\"mw-file-description\"><img src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/OptiCC_some_rights_reserved.svg/250px-OptiCC_some_rights_reserved.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"150\" height=\"60\" class=\"mw-file-element\" srcset=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/OptiCC_some_rights_reserved.svg/330px-OptiCC_some_rights_reserved.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x\" data-file-width=\"744\" data-file-height=\"300\"></a></span>\n<p><br>\n</p>\n</td>\n<td>This photograph was taken by <b><a href=\"//commons.wikimedia.org/wiki/User:Rijinatwiki\" title=\"User:Rijinatwiki\">Rijin S</a></b> and released under the license stated below. You are free to use it for any purpose as long as you credit the author (<a href=\"//commons.wikimedia.org/wiki/User:Rijinatwiki\" title=\"User:Rijinatwiki\">Rijin S</a>), the Source (Wikimedia Commons), the license (CC-BY-SA 4.0) in close relation to the image and send me a  <a class=\"external text\" href=\"https://commons.wikimedia.org/w/index.php?title=User_talk:Rijinatwiki&amp;action=edit&amp;section=new\">message</a><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:Crystal_128_mail.png\" class=\"mw-file-description\"><img src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Crystal_128_mail.png/40px-Crystal_128_mail.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"25\" height=\"25\" class=\"mw-file-element\" srcset=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Crystal_128_mail.png/60px-Crystal_128_mail.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x\" data-file-width=\"128\" data-file-height=\"128\"></a></span>\n</td></tr></tbody></table>\n<div style=\"clear:both; border:2px solid #00cc00; background-color:#f7f7f7; margin-top:6px;\">\n<table><tbody><tr><td style=\"padding:4px;\"><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:Telif_inceleme.png\" class=\"mw-file-description\"><img src=\"https://upload.wikimedia.org/wikipedia/commons/a/a5/Telif_inceleme.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail_unscaled\" decoding=\"async\" loading=\"lazy\" width=\"64\" height=\"64\" class=\"mw-file-element\" data-file-width=\"110\" data-file-height=\"110\"></a></span>\n</td><td style=\"padding:4px;\"><div style=\"margin-top:0.5em;\">This image is <b>not <a href=\"https://en.wikipedia.org/wiki/Public_domain\" class=\"extiw\" title=\"en:Public domain\">public domain</a></b>. Please respect the copyright protection. It may only be used according to the rules mentioned here. This specifically <b>excludes use in social media</b>, if applicable terms of the licenses listed here not appropriate.</div>\n</td></tr></tbody></table></div>\n<div style=\"clear:both; border:2px solid #00cc00; background-color:#7ADAF5; margin-top:6px;\">\n<table><tbody><tr><td style=\"padding:4px;\"><span typeof=\"mw:File\"><a href=\"//commons.wikimedia.org/wiki/File:Upload-problem2.svg\" class=\"mw-file-description\"><img src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Upload-problem2.svg/120px-Upload-problem2.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"64\" height=\"57\" class=\"mw-file-element\" srcset=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Upload-problem2.svg/250px-Upload-problem2.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail 2x\" data-file-width=\"159\" data-file-height=\"142\"></a></span>\n</td><td style=\"padding:4px;\">\n<div>\n<ul><li>Please do not upload an updated image here without consultation with the Author. The author would like to make corrections only at his own source RAW. This ensures that the changes are preserved.<br></li>\n<li>If you think that any changes should be required, please inform the author.<br></li>\n<li>Otherwise you can upload a new image with a new name. Please use one of the templates <a href=\"//commons.wikimedia.org/wiki/Template:Derived_from\" title=\"Template:Derived from\">derivative</a> or <a href=\"//commons.wikimedia.org/wiki/Template:Extracted_from\" title=\"Template:Extracted from\">extract</a>.</li></ul>\n<p><br>\n</p>\n</div>\n</td></tr></tbody></table></div>\n</div>\n<table>\n\n<tbody><tr style=\"vertical-align: top\"><td style=\"\" class=\"fileinfo-paramfield\">Attribution<br><small>(<a href=\"//commons.wikimedia.org/wiki/Commons:Credit_line\" title=\"Commons:Credit line\">required by the license</a>)</small><div style=\"display: none;\">InfoField</div></td><td style=\"\">\u00a9 Rijin S/ Wikimedia Commons\u00a0/\u00a0<div class=\"plainlinks noprint\" style=\"display:inline;\"><a href=\"//creativecommons.org/licenses/by-sa/4.0/\" class=\"extiw\" title=\"creativecommons:by-sa/4.0/\">CC BY-SA 4.0</a></div></td>\n</tr><tr style=\"vertical-align: top\"><td style=\"display:none;\" class=\"fileinfo-paramfield fileinfotpl_credit\" id=\"fileinfotpl_credit\"><div style=\"display: none;\">InfoField</div></td><td style=\"display:none;\">\u00a9 Rijin S/ Wikimedia Commons</td>\n</tr>\n</tbody></table>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "1d6d5f2e291e1a4a99b94bf3e7c3634badf666b2733c86b65816d6909ef986c6"
+  },
+  {
+    "name": "commons-03-08__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Eiffel_tower_from_trocadero.jpg/500px-Eiffel_tower_from_trocadero.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Eiffel_tower_from_trocadero.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:NonOmnisMoriar\" title=\"User:NonOmnisMoriar\">NonOmnisMoriar</a>",
+    "license": "CC BY-SA 3.0",
+    "sha256": "be94e13a39c583c64bd8fe9d7bb4e003e1a5c34dca8b09de0cbae093ab3fc624"
+  },
+  {
+    "name": "commons-03-09__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Louis-Emile_Durandelle%2C_The_Eiffel_Tower_-_State_of_the_Construction%2C_1888.jpg/500px-Louis-Emile_Durandelle%2C_The_Eiffel_Tower_-_State_of_the_Construction%2C_1888.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Louis-Emile_Durandelle,_The_Eiffel_Tower_-_State_of_the_Construction,_1888.jpg",
+    "author": "<bdi><a href=\"https://en.wikipedia.org/wiki/en:Louis-Emile_Durandelle\" class=\"extiw\" title=\"w:en:Louis-Emile Durandelle\"><span title=\"French photographer (1839-1917)\">Louis-Emile Durandelle</span></a></bdi>",
+    "license": "Public domain",
+    "sha256": "67ae33db5ec0ac1402c1f9516646d0f806eec88a974f5167daf1b1c826c67170"
+  },
+  {
+    "name": "commons-03-10__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Place_du_Trocadero-_View_from_top_of_Eiffel_Tower%2C_Paris_%28Ank_Kumar%29_06.jpg/500px-Place_du_Trocadero-_View_from_top_of_Eiffel_Tower%2C_Paris_%28Ank_Kumar%29_06.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Place_du_Trocadero-_View_from_top_of_Eiffel_Tower,_Paris_(Ank_Kumar)_06.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Ank_gsx\" title=\"User:Ank gsx\">Ank Kumar</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "9ef6c122281e6d24dcb6e65e55a841061395a9897389e1ac80d1b6fe1a04fc26"
+  },
+  {
+    "name": "commons-03-11__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Place_du_Trocadero-_View_from_top_of_Eiffel_Tower%2C_Paris_%28Ank_Kumar%29_07.jpg/500px-Place_du_Trocadero-_View_from_top_of_Eiffel_Tower%2C_Paris_%28Ank_Kumar%29_07.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Place_du_Trocadero-_View_from_top_of_Eiffel_Tower,_Paris_(Ank_Kumar)_07.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Ank_gsx\" title=\"User:Ank gsx\">Ank Kumar</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "783ce51acb986ee4859b3fdc5b51474720d40208cdd393ee36bf87159c0a547f"
+  },
+  {
+    "name": "commons-03-12__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Place_du_Trocadero-_View_from_top_of_Eiffel_Tower%2C_Paris_%28Ank_Kumar%29_09.jpg/500px-Place_du_Trocadero-_View_from_top_of_Eiffel_Tower%2C_Paris_%28Ank_Kumar%29_09.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Place_du_Trocadero-_View_from_top_of_Eiffel_Tower,_Paris_(Ank_Kumar)_09.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Ank_gsx\" title=\"User:Ank gsx\">Ank Kumar</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "c7666d5a90d320a42b5b38526454c0349b637d5a7e57251697265c1e665f6b47"
+  },
+  {
+    "name": "commons-03-13__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Place_du_Trocadero-_View_from_top_of_Eiffel_Tower%2C_Paris_%28Ank_Kumar%29_10.jpg/500px-Place_du_Trocadero-_View_from_top_of_Eiffel_Tower%2C_Paris_%28Ank_Kumar%29_10.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Place_du_Trocadero-_View_from_top_of_Eiffel_Tower,_Paris_(Ank_Kumar)_10.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Ank_gsx\" title=\"User:Ank gsx\">Ank Kumar</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "c3f8eea5a0cf3ec24526b1f9000b6daecc433a2f533248528b96b3ab881a8052"
+  },
+  {
+    "name": "commons-03-14__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Tour_eiffel_at_sunrise_from_the_trocadero.jpg/500px-Tour_eiffel_at_sunrise_from_the_trocadero.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tour_eiffel_at_sunrise_from_the_trocadero.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Nitot\" title=\"User:Nitot\">Tristan Nitot</a>",
+    "license": "CC BY-SA 3.0",
+    "sha256": "0b6be30e6c7158f173c2aa1b2c6e558a2c5cafd76f576ede37824fcf08bce261"
+  },
+  {
+    "name": "commons-03-15__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Vedettes_de_Paris_from_the_Eiffel_Tower%2C_April_2011.jpg/500px-Vedettes_de_Paris_from_the_Eiffel_Tower%2C_April_2011.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Vedettes_de_Paris_from_the_Eiffel_Tower,_April_2011.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/79653482@N00\">Cristian Bortes</a> from Cluj-Napoca, Romania",
+    "license": "CC BY 2.0",
+    "sha256": "60018c85df3090b1e3ca9885f4d9c78e30df14b0854b37ebcf0120f32b9a917f"
+  },
+  {
+    "name": "commons-04-01__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/London_-_Willis_%26_Aviva_%26_30_St_Mary_Axe_%26_The_Tower_seen_from_Tower_Bridge_at_dusk_-_panoramio.jpg/500px-London_-_Willis_%26_Aviva_%26_30_St_Mary_Axe_%26_The_Tower_seen_from_Tower_Bridge_at_dusk_-_panoramio.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:London_-_Willis_%26_Aviva_%26_30_St_Mary_Axe_%26_The_Tower_seen_from_Tower_Bridge_at_dusk_-_panoramio.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://web.archive.org/web/20161010150025/http://www.panoramio.com/user/543460?with_photo_id=7011821\">jeffwarder</a>",
+    "license": "CC BY-SA 3.0",
+    "sha256": "5e9ec49b0f342b7afe5aa4fc6720c0cd0c57c6c82f26618ad64192c0b0618b4f"
+  },
+  {
+    "name": "commons-04-02__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/The_Shard_at_dusk_from_Tower_Bridge.jpg/500px-The_Shard_at_dusk_from_Tower_Bridge.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Shard_at_dusk_from_Tower_Bridge.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Helenilus&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Helenilus (page does not exist)\">Helen Ilus</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "fd81b23d0bcb005bb5e1c19f87b7e97cc7b5f2a2f348072f84775aa7fd3db689"
+  },
+  {
+    "name": "commons-04-03__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Tower_Bridge-London%2C_England%2C_United_Kingdom.jpg/500px-Tower_Bridge-London%2C_England%2C_United_Kingdom.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Bridge-London,_England,_United_Kingdom.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Shawn_M._Kent\" title=\"User:Shawn M. Kent\">Shawn M. Kent</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "b555270a96c46042c03f93380ace813878884051f3c0d8710bf28ce42a1e285a"
+  },
+  {
+    "name": "commons-04-04__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Tower_Bridge_London_2022-10-10.jpg/500px-Tower_Bridge_London_2022-10-10.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_London_2022-10-10.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Benh\" title=\"User:Benh\">Benh LIEU SONG</a> (<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/75729488@N03\">Flickr</a>)",
+    "license": "CC BY-SA 4.0",
+    "sha256": "23eb0aee2b91ab6ddca9948e3cd8c100668ba79f9d28543d9f54a029ae0fcca0"
+  },
+  {
+    "name": "commons-04-05__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Tower_Bridge_London_Dusk_Feb_2006.jpg/500px-Tower_Bridge_London_Dusk_Feb_2006.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_London_Dusk_Feb_2006.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Diliff\" title=\"User:Diliff\">Diliff</a>",
+    "license": "CC BY-SA 3.0",
+    "sha256": "5a6b179607c0e19c1254cc371d782df537a25cedb3f093aebd7ae9e13d72f5db"
+  },
+  {
+    "name": "commons-04-06__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Tower_Bridge_at_dusk%2C_London.jpg/500px-Tower_Bridge_at_dusk%2C_London.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_dusk,_London.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Goyaldevender\" title=\"User:Goyaldevender\">Goyaldevender</a>",
+    "license": "CC BY-SA 3.0",
+    "sha256": "ed9935944057ebf5ef84246f31086c103ef46d711fcff3008b3a59ad1cb2c97b"
+  },
+  {
+    "name": "commons-04-07__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Tower_Bridge_at_dusk_%2810029034793%29.jpg/500px-Tower_Bridge_at_dusk_%2810029034793%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_dusk_(10029034793).jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/14730981@N08\">James E. Petts</a> from London, England",
+    "license": "CC BY-SA 2.0",
+    "sha256": "925aefd3a89c8ff055f71be9f96dd68cdfe6d404385499606e2670d36e5c1df1"
+  },
+  {
+    "name": "commons-04-08__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Tower_Bridge_at_dusk_%2810029148934%29.jpg/500px-Tower_Bridge_at_dusk_%2810029148934%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_dusk_(10029148934).jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/14730981@N08\">James Petts</a> from London, England",
+    "license": "CC BY-SA 2.0",
+    "sha256": "b85d8bab5f2a49f3772b18b835aad1dd9db6028b056699ef189cf0d088cdaed5"
+  },
+  {
+    "name": "commons-04-09__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Tower_Bridge_at_dusk_%2810029156076%29.jpg/500px-Tower_Bridge_at_dusk_%2810029156076%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_dusk_(10029156076).jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/14730981@N08\">James Petts</a> from London, England",
+    "license": "CC BY-SA 2.0",
+    "sha256": "0f0f875ac8a7f41e800c11a6b29c34d85847c315899be36c02bbb92731582868"
+  },
+  {
+    "name": "commons-04-10__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Tower_Bridge_at_dusk_%2810029391574%29.jpg/500px-Tower_Bridge_at_dusk_%2810029391574%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_dusk_(10029391574).jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/14730981@N08\">James Petts</a> from London, England",
+    "license": "CC BY-SA 2.0",
+    "sha256": "63511634cf2595817d4e7fa7af930b49449a054817247984563e8fa805943a46"
+  },
+  {
+    "name": "commons-04-11__photo.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Tower_Bridge_at_dusk_-_geograph.org.uk_-_100598.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_dusk_-_geograph.org.uk_-_100598.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/4180\">RichTea</a>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "b55cf5c366fd3bf8249151a1c3c8a0d4ec756d42a830155f3c761a7d5546b0c9"
+  },
+  {
+    "name": "commons-04-12__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Tower_Bridge_at_dusk_-_geograph.org.uk_-_1502533.jpg/500px-Tower_Bridge_at_dusk_-_geograph.org.uk_-_1502533.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_dusk_-_geograph.org.uk_-_1502533.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/18934\">pam fray</a>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "39c7cd2f7277f7840247b905b4d6806cfd8a24977a1846cfb7ef6be4c65a5fc8"
+  },
+  {
+    "name": "commons-04-13__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Tower_Bridge_at_dusk_as_seen_from_beside_City_Hall_-_geograph.org.uk_-_4291585.jpg/500px-Tower_Bridge_at_dusk_as_seen_from_beside_City_Hall_-_geograph.org.uk_-_4291585.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_dusk_as_seen_from_beside_City_Hall_-_geograph.org.uk_-_4291585.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/4335\">Colin Park</a>\u00a0<span class=\"mw-valign-text-top noprint\" typeof=\"mw:File/Frameless\"><a href=\"//commons.wikimedia.org/wiki/File:Tower_Bridge_at_dusk_as_seen_from_beside_City_Hall_-_geograph.org.uk_-_4291585.jpg#P170\" title=\"Edit this at Structured Data on Commons\"><img alt=\"Edit this at Structured Data on Commons\" src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"10\" height=\"10\" class=\"mw-file-element\" data-file-width=\"20\" data-file-height=\"20\"></a></span>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "55a2027460ca5bc68342a5080e113026fc4b7554fdcd5764c451a29f9703e5f2"
+  },
+  {
+    "name": "commons-04-14__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Tower_Bridge_from_the_Shard_London_Bridge._Evening_2019-09-22.jpg/500px-Tower_Bridge_from_the_Shard_London_Bridge._Evening_2019-09-22.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_from_the_Shard_London_Bridge._Evening_2019-09-22.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Colin\" title=\"User:Colin\">Colin</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "b291f9fff24741b365a3871cd9552fd64a00434c833a8631a86e3172d6d70387"
+  },
+  {
+    "name": "commons-04-15__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/View_of_Tower_Bridge_illuminated_at_dusk_-_geograph.org.uk_-_3981203.jpg/500px-View_of_Tower_Bridge_illuminated_at_dusk_-_geograph.org.uk_-_3981203.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:View_of_Tower_Bridge_illuminated_at_dusk_-_geograph.org.uk_-_3981203.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/26519\">Robert Lamb</a>\u00a0<span class=\"mw-valign-text-top noprint\" typeof=\"mw:File/Frameless\"><a href=\"//commons.wikimedia.org/wiki/File:View_of_Tower_Bridge_illuminated_at_dusk_-_geograph.org.uk_-_3981203.jpg#P170\" title=\"Edit this at Structured Data on Commons\"><img alt=\"Edit this at Structured Data on Commons\" src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"10\" height=\"10\" class=\"mw-file-element\" data-file-width=\"20\" data-file-height=\"20\"></a></span>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "fdda132b265d915c6b70cc497d313d0d5829bd42a81cdbbe0375b8a1c925445f"
+  },
+  {
+    "name": "commons-05-01__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Coffee_Mug_on_Desk.jpg/500px-Coffee_Mug_on_Desk.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Coffee_Mug_on_Desk.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:QuinebaugValleyLibrary&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:QuinebaugValleyLibrary (page does not exist)\">QuinebaugValleyLibrary</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "5bd679cbf4e05161b446317b8af86b03c105e117efb09f897cabbc74164d9325"
+  },
+  {
+    "name": "commons-05-02__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Educaci%C3%B3n_y_TIC.jpg/500px-Educaci%C3%B3n_y_TIC.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Educaci%C3%B3n_y_TIC.jpg",
+    "author": "FirmBee",
+    "license": "CC0",
+    "sha256": "0d4f007b73a9df7a0af715fdbf06fcf76d70005449881b3cb93d4410907e15e2"
+  },
+  {
+    "name": "commons-05-03__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Laptop_and_a_mug_%28Unsplash%29.jpg/500px-Laptop_and_a_mug_%28Unsplash%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Laptop_and_a_mug_(Unsplash).jpg",
+    "author": "Ryan Riggins <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@ryan_riggins\">ryan_riggins</a>",
+    "license": "CC0",
+    "sha256": "0dc5c8899bcc4a1a4601b1d807bfb17b650386ca19f982cd74c7ac6b245bb18f"
+  },
+  {
+    "name": "commons-05-04__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Laptop_and_coffee_on_a_desk.jpg/500px-Laptop_and_coffee_on_a_desk.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Laptop_and_coffee_on_a_desk.jpg",
+    "author": "Lauren Mancke",
+    "license": "CC0",
+    "sha256": "2deed0cf6811af62b8d9c04635f95da96c7f0d0838bf6df0469430b641c5f171"
+  },
+  {
+    "name": "commons-05-05__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Larry_the_cat_lying_on_a_desk_next_to_a_coffee_mug_%28DSC_0055%29.jpg/500px-Larry_the_cat_lying_on_a_desk_next_to_a_coffee_mug_%28DSC_0055%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Larry_the_cat_lying_on_a_desk_next_to_a_coffee_mug_(DSC_0055).jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Trougnouf\" title=\"User:Trougnouf\">Trougnouf (Benoit Brummer)</a>",
+    "license": "CC BY 4.0",
+    "sha256": "170b22ce9c98b0e8bdf9aeeeaadfd6ee596638578d82e6e60585fe6488c8728b"
+  },
+  {
+    "name": "commons-05-06__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Larry_the_cat_lying_on_a_desk_next_to_a_coffee_mug_%28DSC_0063%29.jpg/500px-Larry_the_cat_lying_on_a_desk_next_to_a_coffee_mug_%28DSC_0063%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Larry_the_cat_lying_on_a_desk_next_to_a_coffee_mug_(DSC_0063).jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Trougnouf\" title=\"User:Trougnouf\">Trougnouf (Benoit Brummer)</a>",
+    "license": "CC BY 4.0",
+    "sha256": "417e23a9c9e3771db581d186a9ac6dec941d5958fdd2a329b189366dfabbc145"
+  },
+  {
+    "name": "commons-05-07__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Linking_ImageNet_WordNet_Synsets_with_Wikidata_-_Figure_2a.jpg/500px-Linking_ImageNet_WordNet_Synsets_with_Wikidata_-_Figure_2a.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Linking_ImageNet_WordNet_Synsets_with_Wikidata_-_Figure_2a.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Fnielsen\" title=\"User:Fnielsen\">Finn \u00c5rup Nielsen</a>",
+    "license": "CC BY 4.0",
+    "sha256": "c5a8182a35fc0938cc5dd8bf03a22425407145d2faf1b68909ae49c23fd91814"
+  },
+  {
+    "name": "commons-05-08__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Linking_ImageNet_WordNet_Synsets_with_Wikidata_-_Figure_2b.jpg/500px-Linking_ImageNet_WordNet_Synsets_with_Wikidata_-_Figure_2b.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Linking_ImageNet_WordNet_Synsets_with_Wikidata_-_Figure_2b.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Fnielsen\" title=\"User:Fnielsen\">Finn \u00c5rup Nielsen</a>",
+    "license": "CC BY 4.0",
+    "sha256": "7d0db5c668123e948fb37ef62296859e1b9d28d4ed8c4ba02423e080b1a7866e"
+  },
+  {
+    "name": "commons-05-09__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Office_desk_with_papers_-_DPLA_-_bacc10bd7825152341818a63e9628905.jpg/500px-Office_desk_with_papers_-_DPLA_-_bacc10bd7825152341818a63e9628905.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Office_desk_with_papers_-_DPLA_-_bacc10bd7825152341818a63e9628905.jpg",
+    "author": "David E. Lucas",
+    "license": "Public domain",
+    "sha256": "94b632df67a696a27c94c2cb5e2ca40321403c2a5262d2ee20ac94f027cbcb52"
+  },
+  {
+    "name": "commons-05-10__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Ranger_Meme_%2853438561459%29.jpg/500px-Ranger_Meme_%2853438561459%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ranger_Meme_(53438561459).jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/joshuatreenp/\">Joshua Tree National Park</a>",
+    "license": "Public domain",
+    "sha256": "7a6a8b52ecda7b27be48c6805198914aab30e671b3e96e315b3230ef96d82f89"
+  },
+  {
+    "name": "commons-05-11__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Sharing_his_desk_DVIDS336480.jpg/500px-Sharing_his_desk_DVIDS336480.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sharing_his_desk_DVIDS336480.jpg",
+    "author": "Spc. Michael Blalack",
+    "license": "Public domain",
+    "sha256": "cc47886420f7db6021bcc20614455dd3e302c6f9af922ef7e8f65c9be7e32c06"
+  },
+  {
+    "name": "commons-06-01__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/A_close-up_of_climbing_roses.jpg/500px-A_close-up_of_climbing_roses.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:A_close-up_of_climbing_roses.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Spring%27s_Flowers\" title=\"User:Spring's Flowers\">Spring's Flowers</a>",
+    "license": "CC0",
+    "sha256": "e6be54cd4c30933094f43e67fd5838020646764cb3e692cff3ef47dadc8e1be1"
+  },
+  {
+    "name": "commons-06-02__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Blood-red_rose_up_close_%28Unsplash%29.jpg/500px-Blood-red_rose_up_close_%28Unsplash%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Blood-red_rose_up_close_(Unsplash).jpg",
+    "author": "Jez Timms <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@jeztimms\">jeztimms</a>",
+    "license": "CC0",
+    "sha256": "3cb4044cdefebd640ccf03f601e34291b87eb027be817ac69684778bdf6b3dde"
+  },
+  {
+    "name": "commons-06-03__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Close-up_of_a_red_rose_in_Pennsylvania.jpg/500px-Close-up_of_a_red_rose_in_Pennsylvania.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Close-up_of_a_red_rose_in_Pennsylvania.jpg",
+    "author": "Donald Olszewski",
+    "license": "CC BY 4.0",
+    "sha256": "1a4923384c22c3b016251ecc525ffb4d8129a06e8b32155c96c97804d8a4fee1"
+  },
+  {
+    "name": "commons-06-04__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Close-up_of_a_red_rose_in_Pennsylvania1.jpg/500px-Close-up_of_a_red_rose_in_Pennsylvania1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Close-up_of_a_red_rose_in_Pennsylvania1.jpg",
+    "author": "Donald Olszewski",
+    "license": "CC BY 4.0",
+    "sha256": "fab8abd2f77aa2f787d9693420cc7994eac82543c223567fba5f2309e9dc0392"
+  },
+  {
+    "name": "commons-06-05__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Close-up_of_rose_in_Taipei_Rose_Garden-03.2025-03-19.jpg/500px-Close-up_of_rose_in_Taipei_Rose_Garden-03.2025-03-19.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Close-up_of_rose_in_Taipei_Rose_Garden-03.2025-03-19.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:%E9%98%BF%E9%81%93\" title=\"User:\u963f\u9053\">\u963f\u9053</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "17ca867a95c97bfe4933a15e0deae374b372284e90092aed154b3f5abdf2f5ee"
+  },
+  {
+    "name": "commons-06-06__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Close-up_of_rose_in_Taipei_Rose_Garden-22.2025-03-19.jpg/500px-Close-up_of_rose_in_Taipei_Rose_Garden-22.2025-03-19.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Close-up_of_rose_in_Taipei_Rose_Garden-22.2025-03-19.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:%E9%98%BF%E9%81%93\" title=\"User:\u963f\u9053\">\u963f\u9053</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "bce67f142cc13aa51a830a896d82eebb6998166dd7b6ad7b17ee69b7d4f8556e"
+  },
+  {
+    "name": "commons-06-07__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Close-up_of_rose_in_Taipei_Rose_Garden-46.2025-03-19.jpg/500px-Close-up_of_rose_in_Taipei_Rose_Garden-46.2025-03-19.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Close-up_of_rose_in_Taipei_Rose_Garden-46.2025-03-19.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:%E9%98%BF%E9%81%93\" title=\"User:\u963f\u9053\">\u963f\u9053</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "f93eba51d7904abef04bc074da0935842a507653c9f6ea7256ae268cd0d2f219"
+  },
+  {
+    "name": "commons-06-08__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Close-up_of_rose_in_Taipei_Rose_Garden-55.2025-03-19.jpg/500px-Close-up_of_rose_in_Taipei_Rose_Garden-55.2025-03-19.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Close-up_of_rose_in_Taipei_Rose_Garden-55.2025-03-19.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:%E9%98%BF%E9%81%93\" title=\"User:\u963f\u9053\">\u963f\u9053</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "06b9b7f1900f4a6265a2ee9a39e31913abbb474248f5fb3ccb2eaf9bee6a789e"
+  },
+  {
+    "name": "commons-06-09__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Close_up_of_Red_Rose_in_Brooklyn_botanic_garden.jpg/500px-Close_up_of_Red_Rose_in_Brooklyn_botanic_garden.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Close_up_of_Red_Rose_in_Brooklyn_botanic_garden.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:%D8%AF%D8%A7%D9%86%D9%8A%D8%A9_%D8%AF%D8%B1%D9%88%D8%A8%D9%8A\" title=\"User:\u062f\u0627\u0646\u064a\u0629 \u062f\u0631\u0648\u0628\u064a\">\u062f\u0627\u0646\u064a\u0629 \u062f\u0631\u0648\u0628\u064a</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "611c6017316a2029eb0b350351a4828301ef0b48542d955f2c30b48cd91533f6"
+  },
+  {
+    "name": "commons-06-10__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Red_Rose_up_close_02-2005.jpg/500px-Red_Rose_up_close_02-2005.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_Rose_up_close_02-2005.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/42891849@N00\">#Bela Dona#</a>",
+    "license": "CC BY 2.0",
+    "sha256": "3014ffc7192c5c29ef13473fc992910fc931952a6ecbec8c93d15ce361918981"
+  },
+  {
+    "name": "commons-06-11__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Red_rose_close-up.jpg/500px-Red_rose_close-up.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_rose_close-up.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Vatadoshu\" title=\"User:Vatadoshu\">User:Vatadoshu</a> Phyto",
+    "license": "CC0",
+    "sha256": "73251ea56d1b20d3956d7835a1d08673094518a314851905f3b06703d307d392"
+  },
+  {
+    "name": "commons-06-12__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Red_rose_flower_close_up.jpg/500px-Red_rose_flower_close_up.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_rose_flower_close_up.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Drsssuresh1961&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Drsssuresh1961 (page does not exist)\">Drsssuresh1961</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "76620e64427c4a89c6ab346eb64a73c54cd9e35318e06d1a71b126a202b7d737"
+  },
+  {
+    "name": "commons-06-13__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Red_rose_up_close.jpg/500px-Red_rose_up_close.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_rose_up_close.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:TMorata\" title=\"User:TMorata\">TMorata</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "1d8b21f28299de133a020d0df64a7b93bb6a0e8cee4475202a2f082cf9de2dfc"
+  },
+  {
+    "name": "commons-06-14__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Rosa_gallica_%28Gallic_rose%29%2C_close-up_of_a_deep_crimson_flower_and_a_red_hip_%28SaatPilot%29.jpg/500px-Rosa_gallica_%28Gallic_rose%29%2C_close-up_of_a_deep_crimson_flower_and_a_red_hip_%28SaatPilot%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Rosa_gallica_(Gallic_rose),_close-up_of_a_deep_crimson_flower_and_a_red_hip_(SaatPilot).jpg",
+    "author": "Steffen Bauer (<a rel=\"nofollow\" class=\"external text\" href=\"https://www.saatpilot.de\">www.saatpilot.de</a>)",
+    "license": "CC BY 4.0",
+    "sha256": "a67530918228b0b8b7ebf3efaabb0f3d023d0c1a708dd244ae1c4840a4b11fc0"
+  },
+  {
+    "name": "commons-06-15__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Rose_Close_up.jpg/500px-Rose_Close_up.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Rose_Close_up.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Zyrahila\" title=\"User:Zyrahila\">Zyrahila</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "e2116b47b88064073a2e0496e9b6be4012cf75c421a99c8cc395ccd125e9f4f6"
+  },
+  {
+    "name": "commons-07-01__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Mute_swan_cygnet_pontoon_in_Prospect_Park_%2880364%29.jpg/500px-Mute_swan_cygnet_pontoon_in_Prospect_Park_%2880364%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mute_swan_cygnet_pontoon_in_Prospect_Park_(80364).jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Rhododendrites\" title=\"User:Rhododendrites\">Rhododendrites</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "6cd40800f97bf1177f93c983389640b50cff97e9188d5beb3c7b95326428b79f"
+  },
+  {
+    "name": "commons-07-02__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Mute_swans_%28Cygnus_olor%29_and_cygnets.jpg/500px-Mute_swans_%28Cygnus_olor%29_and_cygnets.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mute_swans_(Cygnus_olor)_and_cygnets.jpg",
+    "author": "<bdi><a href=\"https://www.wikidata.org/wiki/Q54800218\" class=\"extiw\" title=\"d:Q54800218\"><span title=\"Scottish wildlife photographer\">Charles J. Sharp</span></a></bdi>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "b4a44b28a84ba6d5733fff2358935734be55c243827f2a42b26148fbb8f1a21e"
+  },
+  {
+    "name": "commons-07-03__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Silv_crew_planting_White_bark_pine_trees_in_the_Swan_Swan_Lake_Ranger_District_%2849939176511%29.jpg/500px-Silv_crew_planting_White_bark_pine_trees_in_the_Swan_Swan_Lake_Ranger_District_%2849939176511%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Silv_crew_planting_White_bark_pine_trees_in_the_Swan_Swan_Lake_Ranger_District_(49939176511).jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/fsnorthernregion/\">Forest Service - Northern Region</a>",
+    "license": "Public domain",
+    "sha256": "6581a5cda60414488a090c7ada025a01cf2be2e7115e57fbe8568321255f2da8"
+  },
+  {
+    "name": "commons-07-04__photo.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Swan_Lake_or_Snow_White%5E_-_geograph.org.uk_-_734395.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Swan_Lake_or_Snow_White%5E_-_geograph.org.uk_-_734395.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/13364\">Paul Harrop</a>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "e5876f1fa418ace4105da4aaa261b59f55d473a0663ad7cb04aabe81126ba0d7"
+  },
+  {
+    "name": "commons-07-05__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Swan_Lake_prodution_2008_at_the_Royal_Swedish_Opera.jpg/500px-Swan_Lake_prodution_2008_at_the_Royal_Swedish_Opera.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Swan_Lake_prodution_2008_at_the_Royal_Swedish_Opera.jpg",
+    "author": "Alexander Kenney / Kungliga Operan",
+    "license": "CC BY 3.0",
+    "sha256": "53218309a3e4c11ede6f30094146c2f6702f68290a78e771acbafd2604d9a731"
+  },
+  {
+    "name": "commons-07-06__photo.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Swan_on_Brookvale_park_lake_-_geograph.org.uk_-_1236271.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Swan_on_Brookvale_park_lake_-_geograph.org.uk_-_1236271.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/22254\">Derek Bennett</a>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "1749bf9331cc15b0805c4b3e429100a13e8ccdb314055a355bbbeac80b7b365b"
+  },
+  {
+    "name": "commons-07-07__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Trumpeter_Swan_pair%2C_White_Bear_Lake_MN.jpg/500px-Trumpeter_Swan_pair%2C_White_Bear_Lake_MN.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Trumpeter_Swan_pair,_White_Bear_Lake_MN.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Pbolstad\" title=\"User:Pbolstad\">Paul Bolstad</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "ca7b35bfb84c4efe17fb662f51c21a3ac6c08f5225c1db559cd74a6638cfb135"
+  },
+  {
+    "name": "commons-07-08__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/White_Swan_Lake%2C_Dinton_Pasture_Country_Park_-_geograph.org.uk_-_6517713.jpg/500px-White_Swan_Lake%2C_Dinton_Pasture_Country_Park_-_geograph.org.uk_-_6517713.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:White_Swan_Lake,_Dinton_Pasture_Country_Park_-_geograph.org.uk_-_6517713.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/12126\">Simon Mortimer</a>\u00a0<span class=\"mw-valign-text-top noprint\" typeof=\"mw:File/Frameless\"><a href=\"//commons.wikimedia.org/wiki/File:White_Swan_Lake,_Dinton_Pasture_Country_Park_-_geograph.org.uk_-_6517713.jpg#P170\" title=\"Edit this at Structured Data on Commons\"><img alt=\"Edit this at Structured Data on Commons\" src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"10\" height=\"10\" class=\"mw-file-element\" data-file-width=\"20\" data-file-height=\"20\"></a></span>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "3fd50b0b39a24d40ba01188451cca059caf4835ce5747720ede7003e8fdf7d37"
+  },
+  {
+    "name": "commons-07-09__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/White_Swan_Lake%2C_Dinton_Pastures_-_geograph.org.uk_-_226054.jpg/500px-White_Swan_Lake%2C_Dinton_Pastures_-_geograph.org.uk_-_226054.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:White_Swan_Lake,_Dinton_Pastures_-_geograph.org.uk_-_226054.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/999\">Chris Collard</a>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "7a7f41d17e6bde498eb51fb0da69728574d4782db39578433c486b2dcf7263fc"
+  },
+  {
+    "name": "commons-07-10__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/White_Swan_Lake%2C_Dinton_Pastures_Country_Park_-_geograph.org.uk_-_1416122.jpg/500px-White_Swan_Lake%2C_Dinton_Pastures_Country_Park_-_geograph.org.uk_-_1416122.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:White_Swan_Lake,_Dinton_Pastures_Country_Park_-_geograph.org.uk_-_1416122.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/33035\">don cload</a>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "3869eef71c67a4e70fec071b29b7a1b6312319fffd20ff7c1a6c45b473204508"
+  },
+  {
+    "name": "commons-07-11__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/White_Swan_at_Al_Qudra_Lakes_Dubai.jpg/500px-White_Swan_at_Al_Qudra_Lakes_Dubai.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:White_Swan_at_Al_Qudra_Lakes_Dubai.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Josephyousry&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Josephyousry (page does not exist)\">Josephyousry</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "31ea106c5248135315494c45c20631ef5922775405197e44270788a5119992fa"
+  },
+  {
+    "name": "commons-07-12__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/White_Swan_in_the_lake_Pamvotis.jpg/500px-White_Swan_in_the_lake_Pamvotis.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:White_Swan_in_the_lake_Pamvotis.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:KonstantinosLoukas-William&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:KonstantinosLoukas-William (page does not exist)\">KonstantinosLoukas-William</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "bfbc70f3d76a8a04b8c11b3221befe343b819f7c5eb918579dcfb2872c4458aa"
+  },
+  {
+    "name": "commons-07-13__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/White_Swan_swimming_on_lake.jpg/500px-White_Swan_swimming_on_lake.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:White_Swan_swimming_on_lake.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Zhanna_Tyshchuk\" title=\"User:Zhanna Tyshchuk\">Zhanna Tyshchuk</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "8de0f1492dd4d3b39b13cd4baf77d177c18a17a1b9164de63ca4cd7d7e91f736"
+  },
+  {
+    "name": "commons-07-14__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/White_Swans%2C_Black_Swans_-_Swan_Lake_in_Sumter.jpg/500px-White_Swans%2C_Black_Swans_-_Swan_Lake_in_Sumter.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:White_Swans,_Black_Swans_-_Swan_Lake_in_Sumter.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Thomas_Kirchel\" title=\"User:Thomas Kirchel\">Thomas Kirchel</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "cbbdaeb9a3fd280bdad24fd8c1cc37b90e743bb90ac34a0d98f127c22edda759"
+  },
+  {
+    "name": "commons-07-15__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/White_swan_botanic_gardens.jpg/500px-White_swan_botanic_gardens.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:White_swan_botanic_gardens.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:%E8%95%AD%E8%A3%95&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:\u856d\u88d5 (page does not exist)\">\u856d\u88d5</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "ea2f76c164678fef6b619bd7679c7f0fe0317a1a7b090d63fb508e6e6fd47dde"
+  },
+  {
+    "name": "commons-08-01__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Street_intersection%2C_traffic_lights_in_Batman.jpg/500px-Street_intersection%2C_traffic_lights_in_Batman.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Street_intersection,_traffic_lights_in_Batman.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Zalasem1\" title=\"User:Zalasem1\">Zalasem1</a>",
+    "license": "CC BY 4.0",
+    "sha256": "9a20f7f152cd2754e910ab28f6d7c24b2c43b0fc38a027bd5bb53ccc41a2ac47"
+  },
+  {
+    "name": "commons-08-02__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Thurmaston_traffic_lights_-_geograph.org.uk_-_2652703.jpg/500px-Thurmaston_traffic_lights_-_geograph.org.uk_-_2652703.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Thurmaston_traffic_lights_-_geograph.org.uk_-_2652703.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/5589\">Andrew Tatlow</a>\u00a0<span class=\"mw-valign-text-top noprint\" typeof=\"mw:File/Frameless\"><a href=\"//commons.wikimedia.org/wiki/File:Thurmaston_traffic_lights_-_geograph.org.uk_-_2652703.jpg#P170\" title=\"Edit this at Structured Data on Commons\"><img alt=\"Edit this at Structured Data on Commons\" src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"10\" height=\"10\" class=\"mw-file-element\" data-file-width=\"20\" data-file-height=\"20\"></a></span>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "c38e085edad7290b3bf7880fd8dbc537c2a09ae68e5130082a78e50ebdd49fb3"
+  },
+  {
+    "name": "commons-08-03__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Time_difference_type_traffic_lights_%28Osaka%29_1.jpg/500px-Time_difference_type_traffic_lights_%28Osaka%29_1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Time_difference_type_traffic_lights_(Osaka)_1.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Ebiebi2&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Ebiebi2 (page does not exist)\">Ebiebi2</a>",
+    "license": "CC0",
+    "sha256": "255e0bda74220d329be5db6f8c1f3f3b031c6e7184f4dca5017f500e92b70b76"
+  },
+  {
+    "name": "commons-08-04__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Traffic_lights%2C_Acton_-_geograph.org.uk_-_3383025.jpg/500px-Traffic_lights%2C_Acton_-_geograph.org.uk_-_3383025.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Traffic_lights,_Acton_-_geograph.org.uk_-_3383025.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/5089\">Derek Harper</a>\u00a0<span class=\"mw-valign-text-top noprint\" typeof=\"mw:File/Frameless\"><a href=\"//commons.wikimedia.org/wiki/File:Traffic_lights,_Acton_-_geograph.org.uk_-_3383025.jpg#P170\" title=\"Edit this at Structured Data on Commons\"><img alt=\"Edit this at Structured Data on Commons\" src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"10\" height=\"10\" class=\"mw-file-element\" data-file-width=\"20\" data-file-height=\"20\"></a></span>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "d88b76af00879cc0ec61661f71beb205ee81f289454672b4054e7f24ebf0ebe5"
+  },
+  {
+    "name": "commons-08-05__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Traffic_lights%2C_Acton_-_geograph.org.uk_-_3383106.jpg/500px-Traffic_lights%2C_Acton_-_geograph.org.uk_-_3383106.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Traffic_lights,_Acton_-_geograph.org.uk_-_3383106.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/5089\">Derek Harper</a>\u00a0<span class=\"mw-valign-text-top noprint\" typeof=\"mw:File/Frameless\"><a href=\"//commons.wikimedia.org/wiki/File:Traffic_lights,_Acton_-_geograph.org.uk_-_3383106.jpg#P170\" title=\"Edit this at Structured Data on Commons\"><img alt=\"Edit this at Structured Data on Commons\" src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"10\" height=\"10\" class=\"mw-file-element\" data-file-width=\"20\" data-file-height=\"20\"></a></span>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "5170431fd815f58205df7ccf5a3f2514d4f83b2f4bec80702d4cd547eba47db1"
+  },
+  {
+    "name": "commons-08-06__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Traffic_lights%2C_Callington_-_geograph.org.uk_-_2680039.jpg/500px-Traffic_lights%2C_Callington_-_geograph.org.uk_-_2680039.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Traffic_lights,_Callington_-_geograph.org.uk_-_2680039.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/5089\">Derek Harper</a>\u00a0<span class=\"mw-valign-text-top noprint\" typeof=\"mw:File/Frameless\"><a href=\"//commons.wikimedia.org/wiki/File:Traffic_lights,_Callington_-_geograph.org.uk_-_2680039.jpg#P170\" title=\"Edit this at Structured Data on Commons\"><img alt=\"Edit this at Structured Data on Commons\" src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"10\" height=\"10\" class=\"mw-file-element\" data-file-width=\"20\" data-file-height=\"20\"></a></span>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "e7b5d21aab30f3f8e99e0d18e2d5b1e2f1607cc57e70d6116e115d4fb30c8dc0"
+  },
+  {
+    "name": "commons-08-07__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Traffic_lights%2C_Northleach_-_geograph.org.uk_-_4665314.jpg/500px-Traffic_lights%2C_Northleach_-_geograph.org.uk_-_4665314.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Traffic_lights,_Northleach_-_geograph.org.uk_-_4665314.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/5089\">Derek Harper</a>\u00a0<span class=\"mw-valign-text-top noprint\" typeof=\"mw:File/Frameless\"><a href=\"//commons.wikimedia.org/wiki/File:Traffic_lights,_Northleach_-_geograph.org.uk_-_4665314.jpg#P170\" title=\"Edit this at Structured Data on Commons\"><img alt=\"Edit this at Structured Data on Commons\" src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"10\" height=\"10\" class=\"mw-file-element\" data-file-width=\"20\" data-file-height=\"20\"></a></span>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "59cd61d3d29dbed9690b0ac4ed74a9512d44e9776d249c44e87c96251c51f24a"
+  },
+  {
+    "name": "commons-08-08__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Traffic_lights%2C_Oatlands_-_geograph.org.uk_-_5879676.jpg/500px-Traffic_lights%2C_Oatlands_-_geograph.org.uk_-_5879676.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Traffic_lights,_Oatlands_-_geograph.org.uk_-_5879676.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/5089\">Derek Harper</a>\u00a0<span class=\"mw-valign-text-top noprint\" typeof=\"mw:File/Frameless\"><a href=\"//commons.wikimedia.org/wiki/File:Traffic_lights,_Oatlands_-_geograph.org.uk_-_5879676.jpg#P170\" title=\"Edit this at Structured Data on Commons\"><img alt=\"Edit this at Structured Data on Commons\" src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"10\" height=\"10\" class=\"mw-file-element\" data-file-width=\"20\" data-file-height=\"20\"></a></span>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "a03e2596f9849e73ce9147e2b92676c520c32b06b40aa2bbf60b0e394840e48d"
+  },
+  {
+    "name": "commons-08-09__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Traffic_lights_in_Kingswinford_-_geograph.org.uk_-_4781501.jpg/500px-Traffic_lights_in_Kingswinford_-_geograph.org.uk_-_4781501.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Traffic_lights_in_Kingswinford_-_geograph.org.uk_-_4781501.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/42541\">Bill Boaden</a>\u00a0<span class=\"mw-valign-text-top noprint\" typeof=\"mw:File/Frameless\"><a href=\"//commons.wikimedia.org/wiki/File:Traffic_lights_in_Kingswinford_-_geograph.org.uk_-_4781501.jpg#P170\" title=\"Edit this at Structured Data on Commons\"><img alt=\"Edit this at Structured Data on Commons\" src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"10\" height=\"10\" class=\"mw-file-element\" data-file-width=\"20\" data-file-height=\"20\"></a></span>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "2d7a916dbe40f5410a5c0b8c10dba6fafc6b7a61ff66b998769eb5725da37f67"
+  },
+  {
+    "name": "commons-08-10__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Traffic_lights_in_green_at_2409_Nakamizo-cho_Shimada_City.jpg/500px-Traffic_lights_in_green_at_2409_Nakamizo-cho_Shimada_City.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Traffic_lights_in_green_at_2409_Nakamizo-cho_Shimada_City.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:IXTA9839\" title=\"User:IXTA9839\">IXTA9839</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "08f3b85976319b1b911a3303e17ac1f6d726de1879e1504c515031baf3bd0c16"
+  },
+  {
+    "name": "commons-08-11__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Traffic_lights_in_red_at_2409_Nakamizo-cho_Shimada_City.jpg/500px-Traffic_lights_in_red_at_2409_Nakamizo-cho_Shimada_City.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Traffic_lights_in_red_at_2409_Nakamizo-cho_Shimada_City.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:IXTA9839\" title=\"User:IXTA9839\">IXTA9839</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "6e840cfb2d5ae7ac6a84f1fc0677d9fe198c39cb4af5dc79c6cda276cc67f2a6"
+  },
+  {
+    "name": "commons-08-12__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Traffic_lights_on_intersection_of_Nostrand_Avenue_and_avenue_w.jpg/500px-Traffic_lights_on_intersection_of_Nostrand_Avenue_and_avenue_w.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Traffic_lights_on_intersection_of_Nostrand_Avenue_and_avenue_w.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:GK_tramrunner_RU\" title=\"User:GK tramrunner RU\">GK tramrunner RU</a>",
+    "license": "CC BY-SA 4.0",
+    "sha256": "3b1913fe01aeef68f7e17840648d12d439dbedc55b4c74f5862062b6ca53a6e3"
+  },
+  {
+    "name": "commons-08-13__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Traffic_lights_on_the_A4018_-_geograph.org.uk_-_3713615.jpg/500px-Traffic_lights_on_the_A4018_-_geograph.org.uk_-_3713615.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Traffic_lights_on_the_A4018_-_geograph.org.uk_-_3713615.jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/profile/5089\">Derek Harper</a>\u00a0<span class=\"mw-valign-text-top noprint\" typeof=\"mw:File/Frameless\"><a href=\"//commons.wikimedia.org/wiki/File:Traffic_lights_on_the_A4018_-_geograph.org.uk_-_3713615.jpg#P170\" title=\"Edit this at Structured Data on Commons\"><img alt=\"Edit this at Structured Data on Commons\" src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"10\" height=\"10\" class=\"mw-file-element\" data-file-width=\"20\" data-file-height=\"20\"></a></span>",
+    "license": "CC BY-SA 2.0",
+    "sha256": "222acbbe7cc78d714cbe3cadfe29528d96bf9f2e5530f2bc2a0cd463d03b4a3b"
+  },
+  {
+    "name": "commons-08-15__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/YUL_Condos_from_Rue_Guy_intersection%2C_Montreal.jpg/500px-YUL_Condos_from_Rue_Guy_intersection%2C_Montreal.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:YUL_Condos_from_Rue_Guy_intersection,_Montreal.jpg",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Daniel_Case\" title=\"User:Daniel Case\">Daniel Case</a>",
+    "license": "CC BY-SA 3.0",
+    "sha256": "3dace5c9da98fb2b86f1686b17bcc18087581a420cb24f337076473d589398d3"
   }
 ]
