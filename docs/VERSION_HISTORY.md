@@ -18,6 +18,8 @@ Increment the build number monotonically for every new versioned app change. No 
 - Phase 2, unreleased. Added a three-stop Match style selector with provisional Vision cutoffs 0.25, 0.50 (default), and 0.75. Tap or release to regroup. Calibration and iPhone validation pending.
 - Parent revision ba685af passed [CI #30](https://github.com/lijowilson/luminaclean/actions/runs/47020199169); CI for the selector is pending.
 
+- Added an opt-in Vision benchmark with synthetic fixtures and CSV artifacts. No app version or preset change. Benchmark execution pending.
+
 ## 1.2.0, build 5 — 2026-12-03
 
 - Phase 2, unreleased. Simplified group cards, removed generated explanations, clarified the native Photos approval step, and added a deletion outcome for success and native cancellation.

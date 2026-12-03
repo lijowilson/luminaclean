@@ -43,3 +43,11 @@ Use `xcodebuild test -project LuminaClean.xcodeproj -scheme LuminaClean -destina
 
 ## Limits and future work
 No videos, advanced comparisons/zoom, persistent scan history, guaranteed background scans or measured reclaimed storage in Phase 2. Feature print grouping is transitive; iCloud-only/failed assets are skipped; AI false positives remain possible. Device support and real deletion behavior must be verified on a physical iPhone. See roadmap for future phases and status for open validation gaps.
+
+## Matching benchmark
+
+A feature push with `[match calibration]` in the commit message runs the opt-in
+macOS Vision benchmark and uploads the `match-calibration` artifact. It reports
+pair distances and connected-component grouping errors at the three presets
+and every observed cutoff. See [fixture notes](../scripts/calibration-fixtures/README.md)
+for dataset and platform limitations.

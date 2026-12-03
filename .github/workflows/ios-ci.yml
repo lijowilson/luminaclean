@@ -107,3 +107,22 @@ jobs:
           path: VisualPreviews/
           retention-days: 7
           if-no-files-found: warn
+
+  match-calibration:
+    if: contains(github.event.head_commit.message, '[match calibration]')
+    runs-on: xcode-27
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Measure Vision matching cutoffs
+        run: |
+          set -euo pipefail
+          mkdir -p calibration-output
+          cd calibration-output
+          xcrun swift ../scripts/calibrate-matching.swift ../scripts/calibration-fixtures > cutoff-results.csv
+          cat cutoff-results.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: match-calibration
+          path: calibration-output/
+          retention-days: 7
