@@ -13,7 +13,12 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.2.0, build 5 — 2026-12-03
+## Current version — 1.3.0, build 6 — 2026-12-03
+
+- Phase 2, unreleased. Added a three-stop Match style selector with provisional Vision cutoffs 0.25, 0.50 (default), and 0.75. Tap or release to regroup. Calibration and iPhone validation pending.
+- Parent revision ba685af passed [CI #30](https://github.com/lijowilson/luminaclean/actions/runs/47020199169); CI for the selector is pending.
+
+## 1.2.0, build 5 — 2026-12-03
 
 - Phase 2, unreleased. Simplified group cards, removed generated explanations, clarified the native Photos approval step, and added a deletion outcome for success and native cancellation.
 - Regression assertions verify the success count and distinguish native cancellation from a failure. Static checks passed. Xcode CI and physical-iPhone validation pending.

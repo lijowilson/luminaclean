@@ -54,3 +54,7 @@ For the current task queue and CI snapshot, see [PROJECT_STATUS.md](PROJECT_STAT
 
 ## Competitor research
 Pending Phase 2 completion. Record dated official store evidence, ratings/review counts, Android install bands, available credible iOS download estimates, review themes, native alternatives, PhotoKit feasibility, evidence limitations and prioritized opportunities. Popularity proxies are not direct measures of feature demand.
+
+## Matching calibration follow-up
+
+The Phase 2 selector uses provisional distances (0.25 / 0.50 / 0.75). Next, measure candidate and final group quality on labeled photos with the app’s Vision pipeline before tuning the stops.

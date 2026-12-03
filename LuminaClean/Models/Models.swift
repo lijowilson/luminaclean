@@ -81,3 +81,31 @@ enum TimeWindow: String, CaseIterable, Identifiable {
         }
     }
 }
+
+enum MatchStyle: Int, CaseIterable {
+    case nearIdentical, balanced, moreMatches
+
+    var threshold: Float {
+        switch self {
+        case .nearIdentical: return 0.25
+        case .balanced: return 0.50
+        case .moreMatches: return 0.75
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .nearIdentical: return "Near-identical"
+        case .balanced: return "Balanced"
+        case .moreMatches: return "More matches"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .nearIdentical: return "Focuses on photos that look almost the same."
+        case .balanced: return "Includes close repeats and some variations."
+        case .moreMatches: return "Includes wider variations. Review may take longer and some matches may be unrelated."
+        }
+    }
+}

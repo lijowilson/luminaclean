@@ -36,9 +36,7 @@ A free Apple ID build expires after **7 days**; just press Run again to reinstal
 
 ## Tuning
 
-- **Match strictness** is the maximum Vision feature-print distance for two photos to count as
-  similar. Start at 0.45; if unrelated photos get grouped, lower it, and if obvious duplicates are
-  missed, raise it. Changing it regroups instantly without re-scanning.
+- **Match style** offers Near-identical, Balanced (default), and More matches. Tap a stop or drag and release to regroup without rescanning. Broader matching may include unrelated photos and take longer to review.
 - **Photos taken within** limits comparisons to photos shot close together in time. This is what keeps
   big libraries fast; "Any time" compares every pair and gets slow past a few thousand photos.
 
@@ -70,7 +68,7 @@ A free Apple ID build expires after **7 days**; just press Run again to reinstal
 
 ## Current development status
 
-Version **1.2.0**, build **5**, Phase 2 (unreleased). Open **Privacy Policy** in the app toolbar before granting Photos access. Deletion shows a result after Apple Photos responds. The public App Store policy URL is pending. The previous verified code revision [018cb7c](https://github.com/lijowilson/luminaclean/commit/018cb7cf192b980dedba07c95ec00747c155fff4) passed [CI #27](https://github.com/lijowilson/luminaclean/actions/runs/47009192252), including Xcode build, tests and preview capture. Physical iPhone validation and Phase 2 sign-off remain pending. See [project status](docs/PROJECT_STATUS.md) for details.
+Version **1.3.0**, build **6**, Phase 2 (unreleased). Open **Privacy Policy** in the app toolbar before granting Photos access. Deletion shows a result after Apple Photos responds. The public App Store policy URL is pending. The previous verified code revision [018cb7c](https://github.com/lijowilson/luminaclean/commit/018cb7cf192b980dedba07c95ec00747c155fff4) passed [CI #27](https://github.com/lijowilson/luminaclean/actions/runs/47009192252), including Xcode build, tests and preview capture. Physical iPhone validation and Phase 2 sign-off remain pending. See [project status](docs/PROJECT_STATUS.md) for details.
 
 ## Project documentation
 

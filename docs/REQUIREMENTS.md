@@ -16,6 +16,7 @@ Help users rapidly find similar photos and keep what matters. Native iPhone expe
 | RV-01 | Show summary metrics, actual groups, recommendation indicators, marked group filter, settings/rescan and useful empty/partial states. |
 | RV-02 | Direct Delete N marked photos plus optional Review selected photos. User can keep any marked photo, disregard the recommendation and retain multiple photos; no need to visit every group. |
 | RV-03 | Select all recommended and clear all; disclose intentional reset of manual marks on regroup/settings changes or reapplying recommendations. |
+| RV-05 | Offer three named match styles without showing numeric thresholds. Apply the chosen style on tap or release, support VoiceOver adjustments, and explain broader matching. |
 | RV-04 | No pinch-to-zoom, synchronized zoom, side-by-side comparison or advanced inspection in Phase 2; consider only after Phase 3 research. |
 | DL-01 | Explicit app confirmation and native PhotoKit approval for both bulk and group deletion. Explain the handoff to Apple Photos. Confirmed IDs must match the submission exactly; reject stale selections. |
 | DL-02 | Always retain at least one keeper per group. Favorites excluded from automatic and manual deletion even when included in comparison. Revalidate at deletion time. |

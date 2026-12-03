@@ -87,9 +87,11 @@ final class ScanViewModel {
     }
 
     /// Max feature-print distance. Lower = stricter (near-identical only).
-    var threshold: Float = 0.45 {
-        didSet { if phase == .results, oldValue != threshold { regroup() } }
+    var matchStyle: MatchStyle = .balanced {
+        didSet { if phase == .results, oldValue != matchStyle { regroup() } }
     }
+
+    private var threshold: Float { matchStyle.threshold }
 
     // MARK: - Private
 

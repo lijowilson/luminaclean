@@ -111,3 +111,7 @@ SF Pro, SF Symbols, 20pt card radius, 16pt button radius, 20pt page padding. Sup
 - Verify permissions, cancellation, favorite protection, last-keeper protection and real progress.
 - Validate on light/dark appearance and physical device.
 - Wireframes are conceptual text layouts, not pixel-perfect mockups.
+
+## Match style in Settings
+
+Show the active label above a capsule with three stops and its description below. The selected stop uses the sage accent and a ring. A drag previews the style while moving and commits on release; each stop also responds to a tap. The time window is a separate setting.

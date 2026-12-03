@@ -212,19 +212,7 @@ struct SettingsControls: View {
             }
         }
 
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Match tolerance")
-                Spacer()
-                Text(String(format: "%.2f", vm.threshold))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-            }
-            Slider(value: $vm.threshold, in: 0.1...1.0, step: 0.05)
-            Text("Lower = only near-identical shots. Higher = looser matches. Tune this on your own library.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
+        MatchStyleSelector(selection: $vm.matchStyle)
 
         if showScreenshotToggle {
             Toggle("Include screenshots", isOn: $vm.includeScreenshots)
@@ -252,6 +240,81 @@ struct SettingsControls: View {
         } else {
             return "Favorites are compared too, but are never pre-marked for deletion."
         }
+    }
+}
+
+private struct MatchStyleSelector: View {
+    @Binding var selection: MatchStyle
+    @GestureState private var preview: MatchStyle?
+    @Environment(\.layoutDirection) private var layoutDirection
+
+    private var displayed: MatchStyle { preview ?? selection }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Match style").font(.headline)
+            Text(displayed.title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AppTheme.accent)
+
+            GeometryReader { geometry in
+                let inset: CGFloat = 24
+                let span = max(1, geometry.size.width - inset * 2)
+                let styles = MatchStyle.allCases
+                let reversed = layoutDirection == .rightToLeft
+
+                ZStack {
+                    Capsule().fill(Color.primary.opacity(0.06))
+                    ForEach(styles, id: \.self) { style in
+                        let index = reversed ? styles.count - 1 - style.rawValue : style.rawValue
+                        Circle()
+                            .fill(style == displayed ? AppTheme.accent : Color.secondary.opacity(0.4))
+                            .frame(width: style == displayed ? 24 : 8, height: style == displayed ? 24 : 8)
+                            .overlay {
+                                if style == displayed {
+                                    Circle().strokeBorder(.background, lineWidth: 3)
+                                        .padding(3)
+                                }
+                            }
+                            .position(x: inset + span * CGFloat(index) / CGFloat(styles.count - 1),
+                                      y: geometry.size.height / 2)
+                    }
+                }
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .updating($preview) { value, state, _ in
+                            state = style(at: value.location.x, inset: inset, span: span)
+                        }
+                        .onEnded { value in
+                            selection = style(at: value.location.x, inset: inset, span: span)
+                        }
+                )
+            }
+            .frame(height: 48)
+
+            Text(displayed.detail)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Match style")
+        .accessibilityValue(selection.title)
+        .accessibilityHint(selection.detail)
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: selection = MatchStyle(rawValue: selection.rawValue + 1) ?? selection
+            case .decrement: selection = MatchStyle(rawValue: selection.rawValue - 1) ?? selection
+            @unknown default: break
+            }
+        }
+    }
+
+    private func style(at x: CGFloat, inset: CGFloat, span: CGFloat) -> MatchStyle {
+        let progress = min(1, max(0, (x - inset) / span))
+        let logicalProgress = layoutDirection == .rightToLeft ? 1 - progress : progress
+        let index = Int((logicalProgress * CGFloat(MatchStyle.allCases.count - 1)).rounded())
+        return MatchStyle(rawValue: index) ?? .balanced
     }
 }
 
