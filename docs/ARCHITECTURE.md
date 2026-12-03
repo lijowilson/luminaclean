@@ -63,3 +63,7 @@ grouping/report times in `timing.csv`. The sweep reuses connected components
 as the cutoff rises and emits rows when membership changes or a preset is
 reached. All image pairs are eligible in this benchmark. Timings cover Mac
 Vision and the benchmark sweep, not iPhone scanning or AI review.
+
+The hard fixture set uses 13 synthetic photos with known groups, including
+lookalikes. A benchmark push also marked `[hard fixtures]` runs only that set
+at 0.50, 0.525, 0.55 and 0.75.

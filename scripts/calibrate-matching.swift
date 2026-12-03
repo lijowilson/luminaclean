@@ -5,8 +5,8 @@ import Vision
 
 // Fixture filenames share the expected group label before the first "__".
 // All fixtures are treated as falling within the same capture-time window.
-guard CommandLine.arguments.count == 2 else {
-    fatalError("Usage: swift calibrate-matching.swift <fixture-directory>")
+guard CommandLine.arguments.count >= 2 else {
+    fatalError("Usage: swift calibrate-matching.swift <fixture-directory> [cutoff ...]")
 }
 let directory = URL(fileURLWithPath: CommandLine.arguments[1])
 let files = try FileManager.default.contentsOfDirectory(
@@ -72,7 +72,13 @@ try (details.joined(separator: "\n") + "\n").write(
     toFile: "vision-distances.csv", atomically: true, encoding: .utf8
 )
 
-let configured: [Float] = [0.25, 0.50, 0.75]
+let cutoffArguments = CommandLine.arguments.dropFirst(2)
+let customCutoffs = cutoffArguments.compactMap(Float.init)
+guard customCutoffs.count == cutoffArguments.count,
+      customCutoffs.allSatisfy({ $0.isFinite && $0 >= 0 }) else {
+    fatalError("Cutoffs must be finite, nonnegative numbers")
+}
+let configured: [Float] = customCutoffs.isEmpty ? [0.25, 0.50, 0.75] : customCutoffs
 print("cutoff,preset,correct_pairs,missed_pairs,wrong_pairs,candidate_groups,mixed_groups")
 let orderedPairs = pairs.sorted { $0.2 < $1.2 }
 var parent = Array(files.indices)

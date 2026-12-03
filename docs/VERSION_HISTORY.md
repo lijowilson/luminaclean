@@ -24,6 +24,8 @@ Increment the build number monotonically for every new versioned app change. No 
 
 - Expanded the public calibration fixture set and added timing CSVs. CI #34 passed the nine-image pilot. CI #35 passed on 139 public photos. The Mac benchmark extracted feature prints in 20.81 s and computed 9,591 distances in 0.0073 s. Grouping sweep and report generation took 10.79 s.
 
+- Added a 13-photo hard fixture benchmark for the proposed upper cutoffs. CI evidence pending.
+
 ## 1.2.0, build 5 — 2026-12-03
 
 - Phase 2, unreleased. Simplified group cards, removed generated explanations, clarified the native Photos approval step, and added a deletion outcome for success and native cancellation.

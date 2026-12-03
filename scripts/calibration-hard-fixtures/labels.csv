@@ -1,0 +1,14 @@
+file,expected_group,description,synthetic_capture_time
+bench__01-wide.jpg,bench,Same moment: the two adults on the bench,2026:12:03 12:00:00
+bench__02-close-blink.jpg,bench,"Same people and moment, closer view and blink",2026:12:03 12:00:15
+bench-lookalike__different-people.jpg,bench-lookalike,Different people on the same bench,2026:12:03 12:00:30
+mug__01-wide.jpg,mug,Same moment: striped ivory mug,2026:12:03 12:00:45
+mug__02-lower-angle.jpg,mug,"Same striped mug, lower angle and changed light",2026:12:03 12:01:00
+mug-lookalike__spotted-cup.jpg,mug-lookalike,Different cup in a similar kitchen,2026:12:03 12:01:15
+umbrella__01-closed.jpg,umbrella,Same moment: adult in a doorway with umbrella,2026:12:03 12:01:30
+umbrella__02-opening.jpg,umbrella,"Same adult and doorway, changed pose and umbrella",2026:12:03 12:01:45
+umbrella-lookalike__different-person.jpg,umbrella-lookalike,Different adult in similar clothing and doorway,2026:12:03 12:02:00
+bicycle__01-wide.jpg,bicycle,Same moment: red bicycle with tan saddle,2026:12:03 12:02:15
+bicycle__02-side-angle.jpg,bicycle,Same bicycle photographed from a different angle,2026:12:03 12:02:30
+bicycle-lookalike__different-bike.jpg,bicycle-lookalike,Different red bicycle with a front basket,2026:12:03 12:02:45
+bench__03-exact-copy.jpg,bench,Byte-identical copy of bench wide photo,2026:12:03 12:00:00

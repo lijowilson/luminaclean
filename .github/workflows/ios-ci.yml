@@ -116,6 +116,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Measure Vision matching cutoffs
+        if: ${{ !contains(github.event.head_commit.message, '[hard fixtures]') }}
         run: |
           set -euo pipefail
           mkdir -p calibration-output
@@ -123,6 +124,7 @@ jobs:
           xcrun swift -O ../scripts/calibrate-matching.swift ../scripts/calibration-fixtures > cutoff-results.csv
           cat cutoff-results.csv
       - name: Measure matching on public photos
+        if: ${{ !contains(github.event.head_commit.message, '[hard fixtures]') }}
         run: |
           set -euo pipefail
           python3 scripts/fetch-calibration-fixtures.py public-calibration-images
@@ -130,6 +132,14 @@ jobs:
           cd calibration-output/public
           xcrun swift -O ../../scripts/calibrate-matching.swift ../../public-calibration-images > cutoff-results.csv
           cp ../../scripts/calibration-public-fixtures.json sources.json
+          cat cutoff-results.csv
+      - name: Measure hard fixture cutoffs
+        run: |
+          set -euo pipefail
+          mkdir -p calibration-output/hard
+          cd calibration-output/hard
+          xcrun swift -O ../../scripts/calibrate-matching.swift ../../scripts/calibration-hard-fixtures 0.50 0.525 0.55 0.75 > cutoff-results.csv
+          cp ../../scripts/calibration-hard-fixtures/labels.csv .
           cat cutoff-results.csv
       - uses: actions/upload-artifact@v4
         with:
