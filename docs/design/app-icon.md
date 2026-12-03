@@ -1,0 +1,3 @@
+# Lumina Aperture
+
+Approved design direction: the first sage-and-coral aperture concept, 3 December 2026. The production icon is a smooth vector-path and gradient-field trace of that artwork, not a byte-for-byte copy of the generated bitmap. The iOS asset catalog contains opaque 1024 × 1024 sRGB PNGs for default, dark and tinted appearances. The system supplies icon masking; no baked rounded-square corners. The existing sage UI palette is unchanged. Regenerate the three PNGs with `node scripts/generate-app-icons.mjs`. Final on-device appearance and small-size legibility remain to be reviewed. The generated artwork has not undergone independent trademark clearance.

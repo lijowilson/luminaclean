@@ -23,6 +23,193 @@ jobs:
         run: |
           xcodebuild -version
           xcodebuild -version | grep '^Xcode 27'
+      - name: Validate app icon source assets
+        run: |
+          set -euo pipefail
+          ICON_DIR="LuminaClean/Assets.xcassets/AppIcon.appiconset"
+          for mode in light dark tinted; do
+            IMAGE="$ICON_DIR/AppIcon-$mode.png"
+            sips -g pixelWidth -g pixelHeight -g hasAlpha "$IMAGE"
+            sips -g pixelWidth "$IMAGE" | grep -E 'pixelWidth: 1024
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d,reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone") and "Duo" not in x["name"] and x.get("isAvailable",False)))')
+          echo "SIMULATOR_ID=$DEVICE" >> "$GITHUB_ENV"
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test -project LuminaClean.xcodeproj -scheme LuminaClean -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath VisualBuild -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results
+          path: TestResults.xcresult
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Capture simulator visual previews
+        run: |
+          set -euo pipefail
+          # Use a dedicated simulator, independent of XCTest shutdown/clone cleanup.
+          SOURCE_ID="$SIMULATOR_ID"
+          SIMULATOR_ID=$(xcrun simctl clone "$SOURCE_ID" "LuminaClean Visual Preview")
+          trap 'xcrun simctl shutdown "$SIMULATOR_ID" || true; xcrun simctl delete "$SIMULATOR_ID" || true' EXIT
+          echo "Booting dedicated visual simulator: $SIMULATOR_ID"
+          xcrun simctl boot "$SIMULATOR_ID"
+          xcrun simctl bootstatus "$SIMULATOR_ID" -b
+          APP="VisualBuild/Build/Products/Debug-iphonesimulator/LuminaClean.app"
+          BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
+          echo "Installing $APP on visual simulator"
+          xcrun simctl install "$SIMULATOR_ID" "$APP"
+          mkdir -p VisualPreviews
+          cp LuminaClean/Assets.xcassets/AppIcon.appiconset/*.png VisualPreviews/
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIcons' "$APP/Info.plist"
+          xcrun simctl status_bar "$SIMULATOR_ID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
+          for mode in light dark; do
+            xcrun simctl ui "$SIMULATOR_ID" appearance "$mode"
+            for screen in home scan empty populated all-skipped; do
+              xcrun simctl terminate "$SIMULATOR_ID" "$BUNDLE" || true
+              echo "Capturing $mode / $screen"
+              xcrun simctl launch "$SIMULATOR_ID" "$BUNDLE" --visual-fixture "$screen"
+              sleep 3
+              xcrun simctl io "$SIMULATOR_ID" screenshot "VisualPreviews/$mode-$screen.png"
+              if [ "$screen" = scan ]; then
+                xcrun simctl io "$SIMULATOR_ID" recordVideo --codec=h264 "VisualPreviews/$mode-scan.mp4" &
+                VIDEO_PID=$!
+                sleep 6
+                kill -INT "$VIDEO_PID"
+                wait "$VIDEO_PID" || true
+                test -s "VisualPreviews/$mode-scan.mp4"
+              fi
+            done
+          done
+      - name: Upload visual previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-visual-previews
+          path: VisualPreviews/
+          retention-days: 7
+          if-no-files-found: warn
+
+            sips -g pixelHeight "$IMAGE" | grep -E 'pixelHeight: 1024
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d,reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone") and "Duo" not in x["name"] and x.get("isAvailable",False)))')
+          echo "SIMULATOR_ID=$DEVICE" >> "$GITHUB_ENV"
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test -project LuminaClean.xcodeproj -scheme LuminaClean -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath VisualBuild -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results
+          path: TestResults.xcresult
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Capture simulator visual previews
+        run: |
+          set -euo pipefail
+          # Use a dedicated simulator, independent of XCTest shutdown/clone cleanup.
+          SOURCE_ID="$SIMULATOR_ID"
+          SIMULATOR_ID=$(xcrun simctl clone "$SOURCE_ID" "LuminaClean Visual Preview")
+          trap 'xcrun simctl shutdown "$SIMULATOR_ID" || true; xcrun simctl delete "$SIMULATOR_ID" || true' EXIT
+          echo "Booting dedicated visual simulator: $SIMULATOR_ID"
+          xcrun simctl boot "$SIMULATOR_ID"
+          xcrun simctl bootstatus "$SIMULATOR_ID" -b
+          APP="VisualBuild/Build/Products/Debug-iphonesimulator/LuminaClean.app"
+          BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
+          echo "Installing $APP on visual simulator"
+          xcrun simctl install "$SIMULATOR_ID" "$APP"
+          mkdir -p VisualPreviews
+          xcrun simctl status_bar "$SIMULATOR_ID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
+          for mode in light dark; do
+            xcrun simctl ui "$SIMULATOR_ID" appearance "$mode"
+            for screen in home scan empty populated all-skipped; do
+              xcrun simctl terminate "$SIMULATOR_ID" "$BUNDLE" || true
+              echo "Capturing $mode / $screen"
+              xcrun simctl launch "$SIMULATOR_ID" "$BUNDLE" --visual-fixture "$screen"
+              sleep 3
+              xcrun simctl io "$SIMULATOR_ID" screenshot "VisualPreviews/$mode-$screen.png"
+              if [ "$screen" = scan ]; then
+                xcrun simctl io "$SIMULATOR_ID" recordVideo --codec=h264 "VisualPreviews/$mode-scan.mp4" &
+                VIDEO_PID=$!
+                sleep 6
+                kill -INT "$VIDEO_PID"
+                wait "$VIDEO_PID" || true
+                test -s "VisualPreviews/$mode-scan.mp4"
+              fi
+            done
+          done
+      - name: Upload visual previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-visual-previews
+          path: VisualPreviews/
+          retention-days: 7
+          if-no-files-found: warn
+
+            sips -g hasAlpha "$IMAGE" | grep -E 'hasAlpha: no
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d,reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone") and "Duo" not in x["name"] and x.get("isAvailable",False)))')
+          echo "SIMULATOR_ID=$DEVICE" >> "$GITHUB_ENV"
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test -project LuminaClean.xcodeproj -scheme LuminaClean -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath VisualBuild -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results
+          path: TestResults.xcresult
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Capture simulator visual previews
+        run: |
+          set -euo pipefail
+          # Use a dedicated simulator, independent of XCTest shutdown/clone cleanup.
+          SOURCE_ID="$SIMULATOR_ID"
+          SIMULATOR_ID=$(xcrun simctl clone "$SOURCE_ID" "LuminaClean Visual Preview")
+          trap 'xcrun simctl shutdown "$SIMULATOR_ID" || true; xcrun simctl delete "$SIMULATOR_ID" || true' EXIT
+          echo "Booting dedicated visual simulator: $SIMULATOR_ID"
+          xcrun simctl boot "$SIMULATOR_ID"
+          xcrun simctl bootstatus "$SIMULATOR_ID" -b
+          APP="VisualBuild/Build/Products/Debug-iphonesimulator/LuminaClean.app"
+          BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
+          echo "Installing $APP on visual simulator"
+          xcrun simctl install "$SIMULATOR_ID" "$APP"
+          mkdir -p VisualPreviews
+          xcrun simctl status_bar "$SIMULATOR_ID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
+          for mode in light dark; do
+            xcrun simctl ui "$SIMULATOR_ID" appearance "$mode"
+            for screen in home scan empty populated all-skipped; do
+              xcrun simctl terminate "$SIMULATOR_ID" "$BUNDLE" || true
+              echo "Capturing $mode / $screen"
+              xcrun simctl launch "$SIMULATOR_ID" "$BUNDLE" --visual-fixture "$screen"
+              sleep 3
+              xcrun simctl io "$SIMULATOR_ID" screenshot "VisualPreviews/$mode-$screen.png"
+              if [ "$screen" = scan ]; then
+                xcrun simctl io "$SIMULATOR_ID" recordVideo --codec=h264 "VisualPreviews/$mode-scan.mp4" &
+                VIDEO_PID=$!
+                sleep 6
+                kill -INT "$VIDEO_PID"
+                wait "$VIDEO_PID" || true
+                test -s "VisualPreviews/$mode-scan.mp4"
+              fi
+            done
+          done
+      - name: Upload visual previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-visual-previews
+          path: VisualPreviews/
+          retention-days: 7
+          if-no-files-found: warn
+
+          done
       - name: Select available iPhone simulator
         run: |
           DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d,reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone") and "Duo" not in x["name"] and x.get("isAvailable",False)))')
