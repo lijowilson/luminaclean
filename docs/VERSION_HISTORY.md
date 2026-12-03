@@ -22,7 +22,7 @@ Increment the build number monotonically for every new versioned app change. No 
 
 - Added a separate public-photo benchmark using pinned HDR+ and Commons inputs. No app changes. Public Vision measurements pending.
 
-- Expanded the public calibration fixture set and added timing CSVs. CI #34 passed the nine-image pilot. Expanded run pending.
+- Expanded the public calibration fixture set and added timing CSVs. CI #34 passed the nine-image pilot. CI #35 passed on 139 public photos. The Mac benchmark extracted feature prints in 20.81 s and computed 9,591 distances in 0.0073 s. Grouping sweep and report generation took 10.79 s.
 
 ## 1.2.0, build 5 — 2026-12-03
 
