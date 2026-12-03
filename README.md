@@ -68,7 +68,7 @@ A free Apple ID build expires after **7 days**; just press Run again to reinstal
 
 ## Current development status
 
-Version **1.3.0**, build **6**, Phase 2 (unreleased). Open **Privacy Policy** in the app toolbar before granting Photos access. Deletion shows a result after Apple Photos responds. The public App Store policy URL is pending. The previous verified code revision [018cb7c](https://github.com/lijowilson/luminaclean/commit/018cb7cf192b980dedba07c95ec00747c155fff4) passed [CI #27](https://github.com/lijowilson/luminaclean/actions/runs/47009192252), including Xcode build, tests and preview capture. Physical iPhone validation and Phase 2 sign-off remain pending. See [project status](docs/PROJECT_STATUS.md) for details.
+Version **1.3.1**, build **7**, Phase 2 (unreleased). Open **Privacy Policy** in the app toolbar before granting Photos access. Deletion shows a result after Apple Photos responds. The public App Store policy URL is pending. The previous selector build passed [CI #31](https://github.com/lijowilson/luminaclean/actions/runs/47032393759). Physical iPhone validation and Phase 2 sign-off remain pending. See [project status](docs/PROJECT_STATUS.md) for details.
 
 ## Project documentation
 

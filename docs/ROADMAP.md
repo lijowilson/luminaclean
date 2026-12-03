@@ -57,4 +57,4 @@ Pending Phase 2 completion. Record dated official store evidence, ratings/review
 
 ## Matching calibration follow-up
 
-The Phase 2 selector uses provisional distances (0.25 / 0.50 / 0.75). Next, measure candidate and final group quality on labeled photos with the app’s Vision pipeline before tuning the stops.
+The Phase 2 selector uses provisional distances (0.25 / 0.50 / 0.61). Mac Vision calibration supported testing the lower upper cutoff. Verify the extra matches and AI review behavior on an iPhone before confirming it.

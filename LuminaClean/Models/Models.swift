@@ -89,7 +89,7 @@ enum MatchStyle: Int, CaseIterable {
         switch self {
         case .nearIdentical: return 0.25
         case .balanced: return 0.50
-        case .moreMatches: return 0.75
+        case .moreMatches: return 0.61
         }
     }
 

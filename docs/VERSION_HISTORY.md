@@ -13,10 +13,15 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.3.0, build 6 — 2026-12-03
+## Current version — 1.3.1, build 7 — 2026-12-03
+
+- Phase 2, unreleased. Reduced the provisional More matches cutoff from 0.75 to 0.61. The hard fixture sweep recovered all six expected pairs at 0.6034 (rounded), while broader matching increased mixed pairs in the public benchmark. See [hard fixture CI #36](https://github.com/lijowilson/luminaclean/actions/runs/47046726468).
+- Xcode CI and physical iPhone validation are pending.
+
+## 1.3.0, build 6 — 2026-12-03
 
 - Phase 2, unreleased. Added a three-stop Match style selector with provisional Vision cutoffs 0.25, 0.50 (default), and 0.75. Tap or release to regroup. Calibration and iPhone validation pending.
-- Parent revision ba685af passed [CI #30](https://github.com/lijowilson/luminaclean/actions/runs/47020199169); CI for the selector is pending.
+- Parent revision ba685af passed [CI #30](https://github.com/lijowilson/luminaclean/actions/runs/47020199169); The selector passed [CI #31](https://github.com/lijowilson/luminaclean/actions/runs/47032393759).
 
 ## 1.2.0, build 5 — 2026-12-03
 
