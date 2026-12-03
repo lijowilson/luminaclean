@@ -64,8 +64,27 @@ struct PhotoLibraryService: PhotoLibraryServicing {
     }
 
     func deleteAssets(_ assets: [PHAsset]) async throws {
+        let selectedIDs = Set(assets.map(\.localIdentifier))
+        let current = PHAsset.fetchAssets(withLocalIdentifiers: Array(selectedIDs), options: nil)
+        var verified: [PHAsset] = []
+        verified.reserveCapacity(current.count)
+        current.enumerateObjects { asset, _, _ in
+            if !asset.isFavorite { verified.append(asset) }
+        }
+        guard Set(verified.map(\.localIdentifier)) == selectedIDs else {
+            throw DeletionError.selectionUnavailable
+        }
+        let verifiedAssets = verified
         try await PHPhotoLibrary.shared().performChanges {
-            PHAssetChangeRequest.deleteAssets(assets as NSArray)
+            PHAssetChangeRequest.deleteAssets(verifiedAssets as NSArray)
+        }
+    }
+
+    private enum DeletionError: LocalizedError {
+        case selectionUnavailable
+
+        var errorDescription: String? {
+            "Some selected photos are now favorites or unavailable. Review your selection or scan again."
         }
     }
 

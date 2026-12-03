@@ -13,7 +13,14 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.0 (legacy baseline, equivalent to 1.0.0), build 1
+## Current version — 1.0.1, build 2 — 2026-12-03
+
+- Phase 2, unreleased.
+- Fixes: make group marking controls accessible at larger text sizes, announce selection state, and disable protected actions. Require exact current confirmation IDs, re-fetch selected assets to check favorites and availability, and disregard late on-demand AI results after group membership changes.
+- Coverage: stale confirmation, exact successful submission, cancellation and errors, manual marking after an AI keeper change, and false-positive removal.
+- Validation: static diff and version checks completed. Xcode 27 CI and physical-iPhone validation pending.
+
+## 1.0 (legacy baseline, equivalent to 1.0.0), build 1
 
 - Recorded: 2026-12-03; Phase 1 foundation and Phase 2 work to date; unreleased development baseline.
 - Actual Xcode project settings: MARKETING_VERSION = 1.0; CURRENT_PROJECT_VERSION = 1. Do not invent historical version increments.

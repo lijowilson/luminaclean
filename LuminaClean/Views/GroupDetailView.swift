@@ -34,7 +34,10 @@ struct GroupDetailView: View {
                     PhotoCard(
                         item: item,
                         isBest: item.id == group.bestID,
-                        isMarked: vm.markedForDeletion.contains(item.id)
+                        isMarked: vm.markedForDeletion.contains(item.id),
+                        canToggle: !vm.isDeleting && !vm.isGrouping &&
+                            (vm.markedForDeletion.contains(item.id) ||
+                             (!item.isFavorite && group.items.count - markedHere > 1))
                     ) {
                         vm.toggleMark(item, in: group)
                     }

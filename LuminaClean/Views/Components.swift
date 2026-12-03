@@ -41,6 +41,8 @@ struct PhotoCard: View {
     let item: GroupItem
     let isBest: Bool
     let isMarked: Bool
+    let canToggle: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onToggle: () -> Void
 
     @State private var image: UIImage?
@@ -52,7 +54,10 @@ struct PhotoCard: View {
                     .opacity(isMarked ? 0.45 : 1)
                     .clipShape(RoundedRectangle(cornerRadius: AppTheme.detailRadius))
 
-                HStack(spacing: 6) {
+                let badgeLayout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                    : AnyLayout(HStackLayout(spacing: 6))
+                badgeLayout {
                     if isBest { badge("Suggested keep", "star.fill", AppTheme.success) }
                     if item.isFavorite { badge("Favorite", "heart.fill", AppTheme.favorite) }
                     if isMarked { badge("Will delete", "trash.fill", AppTheme.destructive) }
@@ -60,7 +65,10 @@ struct PhotoCard: View {
                 .padding(8)
             }
 
-            HStack {
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                : AnyLayout(HStackLayout())
+            layout {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(dateText)
                         .font(.subheadline)
@@ -68,15 +76,16 @@ struct PhotoCard: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                Spacer()
-                Button(
-                    isMarked ? "Keep" : "Delete",
-                    systemImage: isMarked ? "arrow.uturn.backward" : "trash",
-                    action: onToggle
-                )
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button(action: onToggle) {
+                    Label(isMarked ? "Keep" : "Mark for deletion",
+                          systemImage: isMarked ? "arrow.uturn.backward" : "trash")
+                        .frame(minHeight: 44)
+                }
                 .buttonStyle(.bordered)
                 .tint(isMarked ? AppTheme.information : AppTheme.destructive)
-                .accessibilityHint(isMarked ? "Marks this photo to keep" : "Marks this photo for deletion")
+                .disabled(!canToggle)
+                .accessibilityValue(isMarked ? "Marked for deletion" : "Kept")
             }
         }
         .accessibilityElement(children: .contain)

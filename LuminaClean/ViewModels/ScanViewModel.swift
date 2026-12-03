@@ -617,9 +617,13 @@ final class ScanViewModel {
         guard multimodalSupport.isAvailable, !isDeleting, !isGrouping else { return }
         guard let currentGroup = groups.first(where: { $0.id == groupID }) else { return }
         AppLog.ai.notice("On-demand multimodal AI review requested for group \(groupID.uuidString, privacy: .public)")
-        if let verdict = await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items) {
-            applyMultimodalVerdict(verdict, toGroupID: groupID)
-        }
+        let verdict = await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items)
+        guard !Task.isCancelled, !isDeleting, !isGrouping,
+              let verdict,
+              let latestGroup = groups.first(where: { $0.id == groupID }),
+              latestGroup.items.map(\.id) == currentGroup.items.map(\.id),
+              latestGroup.scoringMethod != .multimodalAI else { return }
+        applyMultimodalVerdict(verdict, toGroupID: groupID)
     }
 
     func applyMultimodalVerdict(_ verdict: PhotoAnalyzer.MultimodalGroupVerdict, toGroupID groupID: UUID) {
@@ -707,7 +711,7 @@ final class ScanViewModel {
 
     /// Deletes marked photos (all groups, or just one group).
     /// iOS shows its own confirmation, and deleted photos go to Recently Deleted.
-    func deleteMarked(in group: SimilarGroup? = nil, expectedIDs: Set<String>? = nil) async {
+    func deleteMarked(in group: SimilarGroup? = nil, expectedIDs: Set<String>) async {
         guard !isDeleting, !isGrouping, !isRunningMultimodalAI else { return }
         #if DEBUG && targetEnvironment(simulator)
         guard !groups.flatMap(\.items).contains(where: { $0.asset is PreviewAsset }) else { return }
@@ -715,11 +719,19 @@ final class ScanViewModel {
 
         let ids: Set<String>
         if let group {
-            ids = Set(group.items.map(\.id)).intersection(markedForDeletion)
+            guard let currentGroup = groups.first(where: { $0.id == group.id }) else {
+                errorMessage = "This group has changed. Review your selection again."
+                return
+            }
+            ids = Set(currentGroup.items.map(\.id)).intersection(markedForDeletion)
         } else {
             ids = markedForDeletion
         }
-        guard !ids.isEmpty, expectedIDs == nil || expectedIDs == ids else { return }
+        guard !expectedIDs.isEmpty else { return }
+        guard expectedIDs == ids else {
+            errorMessage = "Selection changed. Review your selection again."
+            return
+        }
         // Revalidate current groups before submitting the exact confirmed selection.
         guard groups.allSatisfy({ group in
             group.items.contains { !ids.contains($0.id) } &&
