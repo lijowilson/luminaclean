@@ -1,0 +1,36 @@
+# LuminaClean version history and management
+
+Established 2026-12-03. Canonical register of included changes; development versions are not published releases. See [AGENTS.md](../AGENTS.md) for mandatory workflow.
+
+## Policy
+
+| Change | Rule | Example |
+|---|---|---|
+| Enhancement | Increment minor, reset patch | 1.0.0 → 1.1.0 |
+| Bug fix only | Increment patch | 1.1.0 → 1.1.1 |
+| Major version | Explicit owner approval | 1.2.0 → 2.0.0 |
+| Docs, test, CI or internal refactor only, no app behavior change | Keep app version; record change | 1.1.1 → 1.1.1 |
+
+Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
+
+## Current version — 1.0 (legacy baseline, equivalent to 1.0.0), build 1
+
+- Recorded: 2026-12-03; Phase 1 foundation and Phase 2 work to date; unreleased development baseline.
+- Actual Xcode project settings: MARKETING_VERSION = 1.0; CURRENT_PROJECT_VERSION = 1. Do not invent historical version increments.
+- Phase 1: local PhotoKit scan, Vision feature prints, similarity groups, quality recommendation, manual keep/delete and bulk/group deletion with native confirmation.
+- Phase 2: adaptive sage theme, dynamic scan UI, cancellation, stale-result protection, scan completion transition, results summary/empty states/filter, optional review, restored direct bulk deletion, select all/clear all, manual-choice tracking and strengthened deletion safeguards.
+- Approved Lumina Aperture: default, dark and tinted icon assets, asset catalog and generator. [Implementation](https://github.com/lijowilson/luminaclean/commit/a6259a24d1022e0b6afad0799c1ef5e654ee6047); [workflow fix](https://github.com/lijowilson/luminaclean/commit/265b7e58be5cbd155c266ae2302e0d50d7ebd7c0).
+- Validation: [CI #23](https://github.com/lijowilson/luminaclean/actions/runs/46991962197) passed bulk UI tests; [CI #25](https://github.com/lijowilson/luminaclean/actions/runs/47001204972) passed icon source validation, build/test, visual capture and artifact upload. Actual iPhone validation, visual inspection and remaining regression/accessibility checks pending.
+- Documentation: project handoff in [63a97b6](https://github.com/lijowilson/luminaclean/commit/63a97b62ebbdac6a2a4b44c8c456e6556966555f); mandatory documentation/version policy and CI #25 status recorded in this update. No app version bump for this policy change.
+- Next approved task: accessibility and regression review. First future app enhancement becomes 1.1.0, or a standalone bug fix becomes 1.0.1; build increments from 1 for a versioned change. Phase 3 remains on hold.
+
+## Template for each future version (newest first)
+
+### x.y.z — build N — YYYY-MM-DD
+- Phase / release status:
+- Enhancements:
+- Fixes:
+- Technical and documentation changes:
+- Commit(s) / CI run(s):
+- Tests and validation actually performed:
+- Known limitations and remaining checks:

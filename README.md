@@ -70,4 +70,4 @@ A free Apple ID build expires after **7 days**; just press Run again to reinstal
 
 ## Project documentation
 
-Start with [AGENTS.md](AGENTS.md) and [project status](docs/PROJECT_STATUS.md) when resuming development in a new chat or coding agent. Read the [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [wireframes](docs/design/wireframes.md) and [app icon design](docs/design/app-icon.md) for the relevant task. The repository, not chat history, is the source of truth. Status notes are dated snapshots; verify the live branch and CI before editing.
+Start with [AGENTS.md](AGENTS.md) and [project status](docs/PROJECT_STATUS.md) when resuming development in a new chat or coding agent. Read the [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [version history and policy](docs/VERSION_HISTORY.md), [wireframes](docs/design/wireframes.md) and [app icon design](docs/design/app-icon.md) for the relevant task. The repository, not chat history, is the source of truth. Status notes are dated snapshots; verify the live branch and CI before editing.

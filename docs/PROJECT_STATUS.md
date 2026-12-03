@@ -2,6 +2,9 @@
 
 Snapshot: 2026-12-03. Code/workflow revision [265b7e5](https://github.com/lijowilson/luminaclean/commit/265b7e58be5cbd155c266ae2302e0d50d7ebd7c0), branch `feature/dynamic-scan-ui-and-results`. This documentation commit is not a new code build. Verify current remote head and CI before resuming; do not treat this dated snapshot as live status.
 
+## Version management
+Current configured app version: **1.0**, build **1** (legacy baseline, equivalent to 1.0.0 for version ordering). See [VERSION_HISTORY.md](VERSION_HISTORY.md). Every future enhancement requires a minor bump and synchronized documentation; fixes use a patch bump. This policy-only update leaves Xcode settings unchanged.
+
 ## Current objective
 Finish Phase 2 review experience and validation. Product: fast local photo cleanup, AI recommendation with user control, bulk deletion and simple optional review. Phase 3 on hold pending market research. No main merge authorized.
 
@@ -11,25 +14,24 @@ Finish Phase 2 review experience and validation. Product: fast local photo clean
 | Cancel Scan | Implemented [a272787](https://github.com/lijowilson/luminaclean/commit/a272787b48e44721b571706eb30fe6f81cc43d00); CI #18 passed. |
 | Results metrics, empty/partial states, marked filter, keeper indicator, review sheet | Implemented; sheet compile fix [b045085](https://github.com/lijowilson/luminaclean/commit/b045085f0dbd38fab267c9429e70009ff859802f); [CI #22](https://github.com/lijowilson/luminaclean/actions/runs/46989501895) passed. |
 | Bulk deletion UI refinement | [b5c0c7f](https://github.com/lijowilson/luminaclean/commit/b5c0c7f49b793f26508f741d3f5614cbcf75d38f); [CI #23](https://github.com/lijowilson/luminaclean/actions/runs/46991962197) passed, including build/test and visual capture steps. Direct delete restored; optional review, select all/clear all, manual group tracking, confirmation snapshots, safety checks and progress implemented. |
-| Logo redesign | First concept (Lumina Aperture) approved. [a6259a2](https://github.com/lijowilson/luminaclean/commit/a6259a24d1022e0b6afad0799c1ef5e654ee6047) adds traced default/dark/tinted icons, asset catalog and generator. CI #24 failed before jobs due to workflow formatting. Fix [265b7e5](https://github.com/lijowilson/luminaclean/commit/265b7e58be5cbd155c266ae2302e0d50d7ebd7c0); [CI #25](https://github.com/lijowilson/luminaclean/actions/runs/47001204972) observed **in_progress** when this snapshot was prepared. |
+| Logo redesign | First concept (Lumina Aperture) approved. [a6259a2](https://github.com/lijowilson/luminaclean/commit/a6259a24d1022e0b6afad0799c1ef5e654ee6047) adds traced default/dark/tinted icons, asset catalog and generator. CI #24 failed before jobs due to workflow formatting. Fix [265b7e5](https://github.com/lijowilson/luminaclean/commit/265b7e58be5cbd155c266ae2302e0d50d7ebd7c0); [CI #25](https://github.com/lijowilson/luminaclean/actions/runs/47001204972) passed: icon source validation, build/test, visual capture and upload all succeeded. Physical-iPhone appearance and trademark clearance remain pending. |
 | Accessibility and regression review | Pending. |
 | CI optimization | Pending, except docs-only trigger exclusion already implemented. |
 | Physical iPhone validation / Phase 2 sign-off | Pending; not implied by simulator success. |
 
 ## Next actions in order
-1. Confirm CI #25 result and inspect icon assets and visual previews. Fix verified failures only on existing feature branch. Do not confuse source icon previews with Home Screen proof.
-2. Accessibility and regression review: VoiceOver, Dynamic Type, semantic contrast, Reduce Motion, manual keep/delete, exact confirmation IDs, favorite/last keeper, cancellation/failure/success and stale AI/regroup interactions.
-3. CI performance optimization, preserving test coverage and visual capability. Baseline run #17: 11m25s total, 6m31s build/test, roughly 4m30s capture; prior logs indicated actual tests about 0.56s, substantial simulator overhead. Benchmark preboot, parallel testing setting, separated timing, on-demand previews and caching; measure before/after, no speculative speed claims.
-4. Physical device validation using a disposable test library; free Apple developer account installation through Xcode on Mac. Verify supported AI and fallback, iCloud/limited permissions, large selections and real native confirmation, Home Screen icon and accessibility.
-5. Owner sign-off for Phase 2; no merge to main without approval.
-6. Market research and value-proposition review before deciding Phase 3. Record dated sources and distinguish Android installs, iOS estimates and actual user demand.
+1. Accessibility and regression review: VoiceOver, Dynamic Type, semantic contrast, Reduce Motion, manual keep/delete, exact confirmation IDs, favorite/last keeper, cancellation/failure/success and stale AI/regroup interactions.
+2. CI performance optimization, preserving test coverage and visual capability. Baseline run #17: 11m25s total, 6m31s build/test, roughly 4m30s capture; prior logs indicated actual tests about 0.56s, substantial simulator overhead. Benchmark preboot, parallel testing setting, separated timing, on-demand previews and caching; measure before/after, no speculative speed claims.
+3. Physical device validation using a disposable test library; free Apple developer account installation through Xcode on Mac. Verify supported AI and fallback, iCloud/limited permissions, large selections and real native confirmation, Home Screen icon and accessibility.
+4. Owner sign-off for Phase 2; no merge to main without approval.
+5. Market research and value-proposition review before deciding Phase 3. Record dated sources and distinguish Android installs, iOS estimates and actual user demand.
 
 ## Known evidence gaps
 - The 1,500-group/3,000-mark test uses simulator fixture assets; validates clear/reselect and keeper preservation, not actual deletion latency, native iOS prompts or memory performance.
 - Existing test source has a mock deletion error hook, but dedicated successful deletion, cancellation/failure and manual AI override regression cases need review/addition. Confirm exact-ID protection for on-demand AI and other concurrent changes. Do not claim these edge cases fully tested.
-- Logo source is a trace, not pixel-identical to the generated artwork. Current CI snapshot does not independently establish visual fidelity, Home Screen behavior or trademark clearance.
+- Logo source is a trace, not pixel-identical to the generated artwork. Passing CI does not independently establish visual fidelity, Home Screen behavior or trademark clearance.
 - Scan/AI quality and transitive grouping can yield false positives; cloud-only assets skipped; no video scan or measured storage savings.
 - Final real-device testing cannot be substituted by screenshots, unit tests or debug fixtures.
 
 ## Resuming in a new conversation
-Give the assistant the repository URL and say: Read AGENTS.md, docs/PROJECT_STATUS.md, docs/REQUIREMENTS.md, docs/ARCHITECTURE.md and docs/ROADMAP.md. Verify branch/CI and continue the next approved Phase 2 task. Do not touch main or start Phase 3. Report commit, tests and remaining validation.
+Give the assistant the repository URL and say: Read AGENTS.md, docs/PROJECT_STATUS.md, docs/REQUIREMENTS.md, docs/ARCHITECTURE.md and docs/ROADMAP.md and docs/VERSION_HISTORY.md. Verify branch/CI and continue the next approved Phase 2 task. Do not touch main or start Phase 3. Report commit, tests and remaining validation.
