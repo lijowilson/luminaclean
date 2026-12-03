@@ -13,7 +13,11 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.0.1, build 2 — 2026-12-03
+## Current version — 1.0.2, build 3 — 2026-12-03
+
+Phase 2, unreleased. Regroup cancellation propagates to clustering. Bulk review explains changed selections and active group updates. Ignore taps on photos or groups that have left the results. Added a delayed-tap regression test and exercised favorite and last-keeper protection against scanned groups. Xcode CI and device validation pending.
+
+## 1.0.1, build 2 — 2026-12-03
 
 - Phase 2, unreleased.
 - Fixes: make group marking controls accessible at larger text sizes, announce selection state, and disable protected actions. Require exact current confirmation IDs, re-fetch selected assets to check favorites and availability, and disregard late on-demand AI results after group membership changes.

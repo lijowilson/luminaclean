@@ -70,7 +70,7 @@ A free Apple ID build expires after **7 days**; just press Run again to reinstal
 
 ## Current development status
 
-Version **1.0.1**, build **2**, Phase 2 (unreleased). Latest code revision [2b53bc3](https://github.com/lijowilson/luminaclean/commit/2b53bc39d79cf06ffdd1a411738a2937e4e56a6d); [CI #26](https://github.com/lijowilson/luminaclean/actions/runs/47004915709): **in progress** as checked on 2026-12-03. Logo CI #25 passed. Physical iPhone validation and Phase 2 sign-off remain pending. See [project status](docs/PROJECT_STATUS.md) for details.
+Version **1.0.2**, build **3**, Phase 2 (unreleased). Regroup cancellation propagates to clustering. Bulk review explains changed selections and active group updates. Late taps on removed photos are ignored. Previous code revision [2b53bc3](https://github.com/lijowilson/luminaclean/commit/2b53bc39d79cf06ffdd1a411738a2937e4e56a6d); [CI #26](https://github.com/lijowilson/luminaclean/actions/runs/47004915709): **in progress** as checked on 2026-12-03. Logo CI #25 passed. Physical iPhone validation and Phase 2 sign-off remain pending. See [project status](docs/PROJECT_STATUS.md) for details.
 
 ## Project documentation
 

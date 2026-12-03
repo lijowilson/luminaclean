@@ -314,40 +314,38 @@ struct ScanViewModelTests {
     #endif
 
     @Test("Favorites cannot be manually marked")
-    func favoriteProtection() {
-        let vm = ScanViewModel(photoLibrary: MockPhotoLibraryService(), analyzer: MockPhotoAnalyzer(), multimodalSupport: .unavailable(reason: "Test"))
-        let favorite = GroupItem(asset: StubAsset(id: "favorite", isFavorite: true), score: 0.4)
-        let keeper = GroupItem(asset: StubAsset(id: "keeper"), score: 0.9)
-        let group = SimilarGroup(items: [favorite, keeper], bestID: keeper.id)
+    func favoriteProtection() async throws {
+        let (vm, _, group) = try await scanDeletionGroup(favoriteID: "third")
+        vm.clearAllMarks()
+        let favorite = try #require(group.items.first { $0.isFavorite })
         vm.toggleMark(favorite, in: group)
         #expect(vm.markedForDeletion.isEmpty)
     }
 
     @Test("toggleMark refuses to mark the last remaining keeper in a group")
-    func toggleMarkProtectsLastKeeper() {
-        let vm = ScanViewModel(
-            photoLibrary: MockPhotoLibraryService(),
-            analyzer: MockPhotoAnalyzer(),
-            multimodalSupport: .unavailable(reason: "Test")
-        )
+    func toggleMarkProtectsLastKeeper() async throws {
+        let (vm, _, group) = try await scanDeletionGroup()
+        let keeper = try #require(group.items.first { $0.id == group.bestID })
+        let marks = vm.markedForDeletion
+        #expect(marks.count == group.items.count - 1)
+        vm.toggleMark(keeper, in: group)
+        #expect(vm.markedForDeletion == marks)
+        let other = try #require(group.items.first { marks.contains($0.id) })
+        vm.toggleMark(other, in: group)
+        #expect(vm.markedForDeletion == marks.subtracting([other.id]))
+    }
 
-        let itemA = GroupItem(asset: StubAsset(id: "A"), score: 0.9)
-        let itemB = GroupItem(asset: StubAsset(id: "B"), score: 0.4)
-        let group = SimilarGroup(items: [itemA, itemB], bestID: "A")
-
-        // Mark B -> allowed because A is still kept.
-        vm.toggleMark(itemB, in: group)
-        #expect(vm.markedForDeletion == ["B"])
-
-        // Attempt to mark A -> refused because A is the last keeper.
-        vm.toggleMark(itemA, in: group)
-        #expect(vm.markedForDeletion == ["B"])
-
-        // Unmark B -> allowed.
-        vm.toggleMark(itemB, in: group)
+    @Test("A delayed tap cannot restore marks after AI removes a group")
+    func ignoreTapForRemovedGroup() async throws {
+        let (vm, _, group) = try await scanDeletionGroup()
+        let item = try #require(group.items.first)
+        vm.applyMultimodalVerdict(.init(areTrulySimilar: false, bestAssetID: nil, reason: "Test"), toGroupID: group.id)
+        vm.toggleMark(item, in: group)
+        #expect(vm.groups.isEmpty)
         #expect(vm.markedForDeletion.isEmpty)
     }
-    private func scanDeletionGroup() async throws -> (ScanViewModel, MockPhotoLibraryService, SimilarGroup) {
+
+    private func scanDeletionGroup(favoriteID: String? = nil) async throws -> (ScanViewModel, MockPhotoLibraryService, SimilarGroup) {
         let image = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { context in
             UIColor.white.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
@@ -358,7 +356,7 @@ struct ScanViewModelTests {
         let cgImage = try #require(image.cgImage)
         try VNImageRequestHandler(cgImage: cgImage, options: [:]).perform([request])
         let featurePrint = try #require(request.results?.first)
-        let assets = ["first", "second", "third"].map { StubAsset(id: $0) }
+        let assets = ["first", "second", "third"].map { StubAsset(id: $0, isFavorite: $0 == favoriteID) }
         let library = MockPhotoLibraryService(fetchSummary: .init(
             assets: assets, totalFetched: assets.count, screenshotsExcluded: 0, favoritesExcluded: 0
         ))
@@ -366,6 +364,7 @@ struct ScanViewModelTests {
             photoLibrary: library, analyzer: MatchingAnalyzer(featurePrint: featurePrint),
             multimodalSupport: .unavailable(reason: "Test")
         )
+        vm.skipFavorites = favoriteID == nil
         await vm.startScan().value
         return (vm, library, try #require(vm.groups.first))
     }
@@ -377,6 +376,9 @@ struct ScanViewModelTests {
         #expect(snapshot.count == 2)
         let item = try #require(group.items.first { snapshot.contains($0.id) })
         vm.toggleMark(item, in: group)
+        #expect(!vm.canConfirmSelection(snapshot, current: vm.markedForDeletion))
+        #expect(vm.errorMessage != nil)
+        vm.errorMessage = nil
         await vm.deleteMarked(in: group, expectedIDs: snapshot)
         #expect(library.deletedAssetIDs.isEmpty)
         #expect(vm.deletedTotal == 0)

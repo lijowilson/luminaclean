@@ -31,11 +31,12 @@ enum GroupBuilder {
         var distanceErrors = 0
 
         for i in 0..<(n - 1) {
-            if i % 64 == 0 && Task.isCancelled {
+            if Task.isCancelled {
                 AppLog.grouping.notice("Grouping cancelled at photo \(i)/\(n) after \(comparisons) comparisons")
                 return []
             }
             for j in (i + 1)..<n {
+                if j.isMultiple(of: 256) && Task.isCancelled { return [] }
                 if sorted[j].date.timeIntervalSince(sorted[i].date) > window { break }
 
                 comparisons += 1

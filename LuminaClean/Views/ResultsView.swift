@@ -117,12 +117,9 @@ struct ResultsView: View {
             titleVisibility: .visible
         ) {
             Button("Delete \(reviewedIDs.count) Photos", role: .destructive) {
-                Task {
-                    guard reviewedIDs == vm.markedForDeletion, !vm.isGrouping, !vm.isRunningMultimodalAI else { reviewedIDs = []; return }
-                    let ids = reviewedIDs
-                    reviewedIDs = []
-                    await vm.deleteMarked(expectedIDs: ids)
-                }
+                let ids = reviewedIDs
+                reviewedIDs = []
+                Task { await vm.deleteMarked(expectedIDs: ids) }
             }
             Button("Cancel", role: .cancel) { reviewedIDs = [] }
         } message: {
@@ -132,7 +129,7 @@ struct ResultsView: View {
 
     private func handleReviewDismissal() {
         guard !reviewedIDs.isEmpty else { return }
-        if reviewedIDs == vm.markedForDeletion && !vm.isGrouping && !vm.isRunningMultimodalAI {
+        if vm.canConfirmSelection(reviewedIDs, current: vm.markedForDeletion) {
             confirmDelete = true
         } else {
             reviewedIDs = []

@@ -478,9 +478,14 @@ final class ScanViewModel {
             let groupStart = ContinuousClock.now
             AppLog.grouping.notice("Starting clustering on \(photos.count) photos (threshold=\(threshold, format: .fixed(precision: 2)), window=\(window))")
 
-            var newGroups = await Task.detached(priority: .userInitiated) {
+            let clustering = Task.detached(priority: .userInitiated) {
                 GroupBuilder.build(photos: photos, threshold: threshold, window: window)
-            }.value
+            }
+            var newGroups = await withTaskCancellationHandler {
+                await clustering.value
+            } onCancel: {
+                clustering.cancel()
+            }
 
             if Task.isCancelled { return }
 
@@ -692,7 +697,8 @@ final class ScanViewModel {
     /// remaining keeper in a group, so a group can never be wiped out entirely.
     func toggleMark(_ item: GroupItem, in group: SimilarGroup) {
         guard !isDeleting, !isGrouping else { return }
-        let group = groups.first(where: { $0.id == group.id }) ?? group
+        guard let group = groups.first(where: { $0.id == group.id }),
+              let item = group.items.first(where: { $0.id == item.id }) else { return }
         if markedForDeletion.contains(item.id) {
             markedForDeletion.remove(item.id)
             manuallyEditedGroups.insert(group.id)
@@ -709,10 +715,22 @@ final class ScanViewModel {
 
     // MARK: - Deleting
 
+    func canConfirmSelection(_ expected: Set<String>, current: Set<String>) -> Bool {
+        guard !expected.isEmpty, !isDeleting else { return false }
+        guard !isGrouping, !isRunningMultimodalAI else {
+            errorMessage = "Photo groups are being updated. Review your selection when the update finishes."
+            return false
+        }
+        guard expected == current else {
+            errorMessage = "Selection changed. Review your selection again."
+            return false
+        }
+        return true
+    }
+
     /// Deletes marked photos (all groups, or just one group).
     /// iOS shows its own confirmation, and deleted photos go to Recently Deleted.
     func deleteMarked(in group: SimilarGroup? = nil, expectedIDs: Set<String>) async {
-        guard !isDeleting, !isGrouping, !isRunningMultimodalAI else { return }
         #if DEBUG && targetEnvironment(simulator)
         guard !groups.flatMap(\.items).contains(where: { $0.asset is PreviewAsset }) else { return }
         #endif
@@ -727,11 +745,7 @@ final class ScanViewModel {
         } else {
             ids = markedForDeletion
         }
-        guard !expectedIDs.isEmpty else { return }
-        guard expectedIDs == ids else {
-            errorMessage = "Selection changed. Review your selection again."
-            return
-        }
+        guard canConfirmSelection(expectedIDs, current: ids) else { return }
         // Revalidate current groups before submitting the exact confirmed selection.
         guard groups.allSatisfy({ group in
             group.items.contains { !ids.contains($0.id) } &&
