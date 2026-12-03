@@ -1,12 +1,12 @@
 # LuminaClean – find and delete similar photos (iPhone, SwiftUI)
 
-Scans your photo library, groups look-alike shots, suggests the sharpest one to keep
+Scans your photo library, groups look-alike shots, suggests a high-quality photo to keep
 (favorites are always kept), and lets you review before anything is deleted.
 Deleted photos go to **Recently Deleted** for 30 days.
 
 ## What you need
 
-- A **Mac with Xcode 15 or newer** (iPhone apps can only be built on a Mac)
+- A **Mac with Xcode 27 (current project and CI toolchain)** (iPhone apps can only be built on a Mac)
 - An iPhone on **iOS 17+** and a USB cable
 - A free Apple ID (add it in Xcode → Settings → Accounts)
 
@@ -32,7 +32,7 @@ A free Apple ID build expires after **7 days**; just press Run again to reinstal
 1. Choose the matching settings and tap **Scan Library**.
 2. Each group shows the suggested keeper with a green border. Tap a group to review it,
    and flip any photo between **Keep** and **Delete**.
-3. Tap **Delete N marked photos**. iOS shows its own confirmation before deleting.
+3. Use **Delete N marked photos** for quick bulk cleanup, or **Review selected photos** for optional inspection. Select all recommended or clear all as needed. The app asks for confirmation, followed by iOS's own confirmation.
 
 ## Tuning
 
@@ -46,9 +46,9 @@ A free Apple ID build expires after **7 days**; just press Run again to reinstal
 
 | Step | Code |
 |---|---|
-| Fetch photos, request permission, delete | `ScanViewModel.swift` (PhotoKit) |
+| Fetch photos, request permission, delete | `PhotoLibraryService.swift` (PhotoKit), orchestrated by `ScanViewModel.swift` |
 | Thumbnail loading | `ImageLoader.swift` |
-| Similarity (`VNGenerateImageFeaturePrintRequest`) and quality score (Laplacian sharpness + face capture quality) | `PhotoAnalyzer.swift` |
+| Similarity (`VNGenerateImageFeaturePrintRequest`) and quality score (Vision aesthetics where supported, face capture quality, sharpness and resolution; optional on-device multimodal review) | `PhotoAnalyzer.swift` |
 | Clustering photos into groups | `GroupBuilder.swift` |
 | UI | `ContentView`, `ResultsView`, `GroupDetailView`, `Components` |
 
@@ -57,7 +57,7 @@ A free Apple ID build expires after **7 days**; just press Run again to reinstal
 - Nothing is deleted without you tapping the delete button, then confirming in iOS's own dialog.
 - **Skip favorites** (on by default): photos you've hearted in the Photos app are left out of the
   scan completely, so they're never compared, grouped, or deleted. Turn it off to compare them too;
-  even then, favorites are never pre-marked for deletion.
+  even then, favorites are not eligible for manual or automatic deletion in the current feature branch.
 - You can't mark every photo in a group; at least one keeper always remains.
 - If iOS access is set to "Selected Photos" (limited), only those photos are scanned.
 
@@ -67,3 +67,7 @@ A free Apple ID build expires after **7 days**; just press Run again to reinstal
 - Grouping is transitive: if A≈B and B≈C, all three land in one group even if A and C differ more.
   Lower the strictness if groups look too broad.
 - Videos aren't scanned.
+
+## Project documentation
+
+Start with [AGENTS.md](AGENTS.md) and [project status](docs/PROJECT_STATUS.md) when resuming development in a new chat or coding agent. Read the [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [wireframes](docs/design/wireframes.md) and [app icon design](docs/design/app-icon.md) for the relevant task. The repository, not chat history, is the source of truth. Status notes are dated snapshots; verify the live branch and CI before editing.
