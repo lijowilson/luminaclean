@@ -11,7 +11,7 @@ guard CommandLine.arguments.count == 2 else {
 let directory = URL(fileURLWithPath: CommandLine.arguments[1])
 let files = try FileManager.default.contentsOfDirectory(
     at: directory, includingPropertiesForKeys: nil
-).filter { ["jpg", "jpeg", "png"].contains($0.pathExtension.lowercased()) }
+).filter { ["jpg", "jpeg", "png", "dng"].contains($0.pathExtension.lowercased()) }
     .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
 func label(_ file: URL) -> String {

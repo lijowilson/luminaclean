@@ -53,3 +53,7 @@ app suite. Benchmark and full runs use separate concurrency groups. It reports
 pair distances and connected-component grouping errors at the three presets
 and every observed cutoff. See [fixture notes](../scripts/calibration-fixtures/README.md)
 for dataset and platform limitations.
+
+The public benchmark runs separately on a pinned set of Google HDR+ burst
+frames and Commons landmark lookalikes. CI verifies download checksums and
+includes the source and license manifest with the public CSVs.

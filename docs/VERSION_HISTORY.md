@@ -20,6 +20,8 @@ Increment the build number monotonically for every new versioned app change. No 
 
 - Added an opt-in Vision benchmark with synthetic fixtures and CSV artifacts. No app version or preset change. The benchmark job in CI #32 passed. Added a benchmark-only mode on the calibration branch to skip the simulator suite and previews.
 
+- Added a separate public-photo benchmark using pinned HDR+ and Commons inputs. No app changes. Public Vision measurements pending.
+
 ## 1.2.0, build 5 — 2026-12-03
 
 - Phase 2, unreleased. Simplified group cards, removed generated explanations, clarified the native Photos approval step, and added a deletion outcome for success and native cancellation.

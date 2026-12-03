@@ -1,0 +1,74 @@
+[
+  {
+    "name": "burst-1__0.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0006_20160722_115157_431/payload_N000.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "9744f7c309c7aa278d470e497126ae58da439910f46c4c09f3021b76586689d9"
+  },
+  {
+    "name": "burst-1__1.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0006_20160722_115157_431/payload_N001.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "1addfecd85941998c716234bebdeff49b0c4db200aeb80890a42d8cdbe229eb0"
+  },
+  {
+    "name": "burst-2__0.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0006_20160727_185921_651/payload_N000.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "37a82a206537cc63af0446fdcf0a65f6f47b97b9440c413df554c0f53deb5ed3"
+  },
+  {
+    "name": "burst-2__1.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0006_20160727_185921_651/payload_N001.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "afed7d4eebcada0035249c6b7a96e7e627a04a0ae5f99d75929d58537d26ec73"
+  },
+  {
+    "name": "burst-3__0.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0009_20160702_154921_383/payload_N000.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "12505c8ce1b21ec4f1718f64eaa9c91274a8a33f27a35bd992b2954c12b7f265"
+  },
+  {
+    "name": "burst-3__1.dng",
+    "url": "https://storage.googleapis.com/hdrplusdata/20171106_subset/bursts/0009_20160702_154921_383/payload_N001.dng",
+    "source": "https://hdrplusdata.org/",
+    "author": "Hasinoff et al.",
+    "license": "CC BY-SA 4.0",
+    "sha256": "fedc56b39774cb3d04eae81aba857ddcbe598c4739735543646bb2b0f8389357"
+  },
+  {
+    "name": "bridge-1__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Golden_Gate_Bridge%2C_Sunset_2.JPG/500px-Golden_Gate_Bridge%2C_Sunset_2.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge,_Sunset_2.JPG",
+    "author": "<a href=\"//commons.wikimedia.org/wiki/User:Christoph_Radtke\" title=\"User:Christoph Radtke\">Christoph Radtke</a>",
+    "license": "CC BY 3.0",
+    "sha256": "b1a10d3895355cd9db2725188e5b94ec224d0e515d74082daf41253cf9c703f4"
+  },
+  {
+    "name": "bridge-2__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Golden_Gate_Bridge_at_Purple_sunset.jpg/500px-Golden_Gate_Bridge_at_Purple_sunset.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_at_Purple_sunset.jpg",
+    "author": "Umer Sayyam",
+    "license": "CC0",
+    "sha256": "516bb32bca87feafb4484cb4002d16e0201eefd51bad0eacbf5f48976cbc646e"
+  },
+  {
+    "name": "bridge-3__photo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Golden_Gate_Sunset._%2834698082124%29.jpg/500px-Golden_Gate_Sunset._%2834698082124%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Sunset._(34698082124).jpg",
+    "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/88123769@N02\">Bernard Spragg. NZ</a> from Christchurch, New Zealand",
+    "license": "CC0",
+    "sha256": "0fc90a44e6f8cba062111eb4be5c1b57f88e9a88b11f7257fab643bad1d1219c"
+  }
+]
