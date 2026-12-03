@@ -18,7 +18,7 @@ Increment the build number monotonically for every new versioned app change. No 
 - Phase 2, unreleased.
 - Fixes: make group marking controls accessible at larger text sizes, announce selection state, and disable protected actions. Require exact current confirmation IDs, re-fetch selected assets to check favorites and availability, and disregard late on-demand AI results after group membership changes.
 - Coverage: stale confirmation, exact successful submission, cancellation and errors, manual marking after an AI keeper change, and false-positive removal.
-- Validation: static diff and version checks completed. Xcode 27 CI and physical-iPhone validation pending.
+- Validation: static diff and version checks completed. [Code revision 2b53bc3](https://github.com/lijowilson/luminaclean/commit/2b53bc39d79cf06ffdd1a411738a2937e4e56a6d); [CI #26](https://github.com/lijowilson/luminaclean/actions/runs/47004915709): in progress. Physical-iPhone validation pending.
 
 ## 1.0 (legacy baseline, equivalent to 1.0.0), build 1
 
@@ -29,7 +29,7 @@ Increment the build number monotonically for every new versioned app change. No 
 - Approved Lumina Aperture: default, dark and tinted icon assets, asset catalog and generator. [Implementation](https://github.com/lijowilson/luminaclean/commit/a6259a24d1022e0b6afad0799c1ef5e654ee6047); [workflow fix](https://github.com/lijowilson/luminaclean/commit/265b7e58be5cbd155c266ae2302e0d50d7ebd7c0).
 - Validation: [CI #23](https://github.com/lijowilson/luminaclean/actions/runs/46991962197) passed bulk UI tests; [CI #25](https://github.com/lijowilson/luminaclean/actions/runs/47001204972) passed icon source validation, build/test, visual capture and artifact upload. Actual iPhone validation, visual inspection and remaining regression/accessibility checks pending.
 - Documentation: project handoff in [63a97b6](https://github.com/lijowilson/luminaclean/commit/63a97b62ebbdac6a2a4b44c8c456e6556966555f); mandatory documentation/version policy and CI #25 status recorded in this update. No app version bump for this policy change.
-- Next approved task: accessibility and regression review. First future app enhancement becomes 1.1.0, or a standalone bug fix becomes 1.0.1; build increments from 1 for a versioned change. Phase 3 remains on hold.
+- Historical next task was accessibility and regression review, implemented in 1.0.1 above. Next enhancement from 1.0.1 becomes 1.1.0; next fix becomes 1.0.2; next versioned build is 3. Phase 3 remains on hold.
 
 ## Template for each future version (newest first)
 

@@ -1,6 +1,6 @@
 # LuminaClean project status
 
-Snapshot: 2026-12-03. Code/workflow revision [265b7e5](https://github.com/lijowilson/luminaclean/commit/265b7e58be5cbd155c266ae2302e0d50d7ebd7c0), branch `feature/dynamic-scan-ui-and-results`. This documentation commit is not a new code build. Verify current remote head and CI before resuming; do not treat this dated snapshot as live status.
+Snapshot: 2026-12-03. Code/workflow revision [2b53bc3](https://github.com/lijowilson/luminaclean/commit/2b53bc39d79cf06ffdd1a411738a2937e4e56a6d), branch `feature/dynamic-scan-ui-and-results`. This documentation commit is not a new code build. Verify current remote head and CI before resuming; do not treat this dated snapshot as live status.
 
 ## Version management
 Current configured app version: **1.0.1**, build **2**. See [VERSION_HISTORY.md](VERSION_HISTORY.md).
@@ -15,7 +15,7 @@ Finish Phase 2 review experience and validation. Product: fast local photo clean
 | Results metrics, empty/partial states, marked filter, keeper indicator, review sheet | Implemented; sheet compile fix [b045085](https://github.com/lijowilson/luminaclean/commit/b045085f0dbd38fab267c9429e70009ff859802f); [CI #22](https://github.com/lijowilson/luminaclean/actions/runs/46989501895) passed. |
 | Bulk deletion UI refinement | [b5c0c7f](https://github.com/lijowilson/luminaclean/commit/b5c0c7f49b793f26508f741d3f5614cbcf75d38f); [CI #23](https://github.com/lijowilson/luminaclean/actions/runs/46991962197) passed, including build/test and visual capture steps. Direct delete restored; optional review, select all/clear all, manual group tracking, confirmation snapshots, safety checks and progress implemented. |
 | Logo redesign | First concept (Lumina Aperture) approved. [a6259a2](https://github.com/lijowilson/luminaclean/commit/a6259a24d1022e0b6afad0799c1ef5e654ee6047) adds traced default/dark/tinted icons, asset catalog and generator. CI #24 failed before jobs due to workflow formatting. Fix [265b7e5](https://github.com/lijowilson/luminaclean/commit/265b7e58be5cbd155c266ae2302e0d50d7ebd7c0); [CI #25](https://github.com/lijowilson/luminaclean/actions/runs/47001204972) passed: icon source validation, build/test, visual capture and upload all succeeded. Physical-iPhone appearance and trademark clearance remain pending. |
-| Accessibility and regression review | Group-detail controls adapt to accessibility text sizes and identify marking separately from deletion. Exact selection and live favorite checks tightened. Added mock regressions for stale confirmation, success, cancellation, failure, and AI manual overrides. CI and device checks pending. |
+| Accessibility and regression review | Group-detail controls adapt to accessibility text sizes and identify marking separately from deletion. Exact selection and live favorite checks tightened. Added mock regressions for stale confirmation, success, cancellation, failure, and AI manual overrides. [CI #26](https://github.com/lijowilson/luminaclean/actions/runs/47004915709): in progress; physical-device checks pending. |
 | CI optimization | Pending, except docs-only trigger exclusion already implemented. |
 | Physical iPhone validation / Phase 2 sign-off | Pending; not implied by simulator success. |
 

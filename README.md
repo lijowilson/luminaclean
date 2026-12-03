@@ -68,6 +68,10 @@ A free Apple ID build expires after **7 days**; just press Run again to reinstal
   Lower the strictness if groups look too broad.
 - Videos aren't scanned.
 
+## Current development status
+
+Version **1.0.1**, build **2**, Phase 2 (unreleased). Latest code revision [2b53bc3](https://github.com/lijowilson/luminaclean/commit/2b53bc39d79cf06ffdd1a411738a2937e4e56a6d); [CI #26](https://github.com/lijowilson/luminaclean/actions/runs/47004915709): **in progress** as checked on 2026-12-03. Logo CI #25 passed. Physical iPhone validation and Phase 2 sign-off remain pending. See [project status](docs/PROJECT_STATUS.md) for details.
+
 ## Project documentation
 
 Start with [AGENTS.md](AGENTS.md) and [project status](docs/PROJECT_STATUS.md) when resuming development in a new chat or coding agent. Read the [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [version history and policy](docs/VERSION_HISTORY.md), [wireframes](docs/design/wireframes.md) and [app icon design](docs/design/app-icon.md) for the relevant task. The repository, not chat history, is the source of truth. Status notes are dated snapshots; verify the live branch and CI before editing.
