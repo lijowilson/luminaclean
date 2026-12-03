@@ -34,6 +34,8 @@ The results screen offers direct bulk deletion and optional selected-photo revie
 Group detail distinguishes marking from deletion and stacks its labels and controls at accessibility text sizes. The view disables marking for favorites and the final keeper.
 
 ## Data and privacy
+The app toolbar opens a built-in privacy policy without Photos permission or a network connection. The policy explains that user-facing previews can request iCloud assets through PhotoKit.
+
 AnalyzedPhoto and feature prints, quality cache, groups and selection are in-memory during app use; no persistent photo database is implemented. Image loading uses PhotoKit, and scanning skips assets unavailable locally rather than downloading them. Do not log private image content or introduce network analysis. OS logging categories are Lifecycle, Scan, ImageLoader, Analyzer, Grouping, AI and Deletion.
 
 ## CI and development

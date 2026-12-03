@@ -47,7 +47,7 @@ For the current task queue and CI snapshot, see [PROJECT_STATUS.md](PROJECT_STAT
 - Background execution is opportunistic; never promise continuous scans or unattended deletion.
 
 ## Phase 7 — App Store readiness and monetization
-- Accessibility, performance, localization, permission explanations, privacy disclosures, support and release testing.
+- Accessibility, performance, localization, permission explanations, privacy disclosures, support and release testing. The in-app Privacy Policy was brought forward to Phase 2. Public policy hosting and App Store privacy metadata remain release work.
 - Evaluate transparent free/paid tiers and StoreKit purchase restoration; avoid misleading savings, coercive paywalls and surprise subscriptions.
 - Validate App Review requirements and physical-device behavior before release.
 

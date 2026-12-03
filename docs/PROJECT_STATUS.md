@@ -3,7 +3,7 @@
 Snapshot: 2026-12-03. Code/workflow revision [018cb7c](https://github.com/lijowilson/luminaclean/commit/018cb7cf192b980dedba07c95ec00747c155fff4), branch `feature/dynamic-scan-ui-and-results`. This documentation commit is not a new code build. Verify current remote head and CI before resuming; do not treat this dated snapshot as live status.
 
 ## Version management
-Current configured app version: **1.0.2**, build **3**. See [VERSION_HISTORY.md](VERSION_HISTORY.md).
+Current configured app version: **1.1.0**, build **4**. See [VERSION_HISTORY.md](VERSION_HISTORY.md).
 
 ## Current objective
 Finish Phase 2 review experience and validation. Product: fast local photo cleanup, AI recommendation with user control, bulk deletion and simple optional review. Phase 3 on hold pending market research. No main merge authorized.
@@ -16,6 +16,7 @@ Finish Phase 2 review experience and validation. Product: fast local photo clean
 | Bulk deletion UI refinement | [b5c0c7f](https://github.com/lijowilson/luminaclean/commit/b5c0c7f49b793f26508f741d3f5614cbcf75d38f); [CI #23](https://github.com/lijowilson/luminaclean/actions/runs/46991962197) passed, including build/test and visual capture steps. Direct delete restored; optional review, select all/clear all, manual group tracking, confirmation snapshots, safety checks and progress implemented. |
 | Logo redesign | First concept (Lumina Aperture) approved. [a6259a2](https://github.com/lijowilson/luminaclean/commit/a6259a24d1022e0b6afad0799c1ef5e654ee6047) adds traced default/dark/tinted icons, asset catalog and generator. CI #24 failed before jobs due to workflow formatting. Fix [265b7e5](https://github.com/lijowilson/luminaclean/commit/265b7e58be5cbd155c266ae2302e0d50d7ebd7c0); [CI #25](https://github.com/lijowilson/luminaclean/actions/runs/47001204972) passed: icon source validation, build/test, visual capture and upload all succeeded. Physical-iPhone appearance and trademark clearance remain pending. |
 | Accessibility and regression review | Group-detail controls adapt to accessibility text sizes and identify marking separately from deletion. Regroup cancellation propagates to clustering. Bulk review explains changed selections and active group updates. Marking now requires current group and item membership. Exact selection and live favorite checks tightened. Added mock regressions for stale confirmation, success, cancellation, failure, and AI manual overrides. [CI #27](https://github.com/lijowilson/luminaclean/actions/runs/47009192252) passed Xcode build, tests and preview capture. Physical-device checks pending. |
+| Privacy Policy | In-app entry available before Photos authorization. Public policy URL and App Store Connect metadata pending. |
 | CI optimization | First experiment configured: timed preview commands and optional scan videos. Full tests and ten screenshots still run on feature pushes. Measure the first run against CI #27. |
 | Physical iPhone validation / Phase 2 sign-off | Pending; not implied by simulator success. |
 

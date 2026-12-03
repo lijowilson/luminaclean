@@ -4,6 +4,8 @@ struct ContentView: View {
     @Environment(ScanViewModel.self) private var vm
     @Environment(\.scenePhase) private var scenePhase
 
+    @State private var showPrivacyPolicy = false
+
     var body: some View {
         @Bindable var vm = vm
 
@@ -17,6 +19,14 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("LuminaClean")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Privacy Policy") { showPrivacyPolicy = true }
+                }
+            }
+        }
+        .sheet(isPresented: $showPrivacyPolicy) {
+            PrivacyPolicyView()
         }
         .tint(AppTheme.accent)
         .onChange(of: scenePhase) { _, newPhase in
@@ -34,6 +44,34 @@ struct ContentView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(vm.errorMessage ?? "")
+        }
+    }
+}
+
+private struct PrivacyPolicyView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Photos access") {
+                    Text("LuminaClean uses your selected or full Photos library access to find similar photos and show them for review. You can change or revoke access at any time in Settings under Privacy & Security → Photos.")
+                }
+                Section("Processing and storage") {
+                    Text("Photo analysis and intelligent review run on your device. LuminaClean does not transmit your photos to its developer or to a third-party analysis service. Scan results and selections are kept in memory for your session.")
+                    Text("Scanning uses photos available on your device. When you view a photo preview, Apple Photos may retrieve it from iCloud if it is not stored locally.")
+                }
+                Section("Deleting photos") {
+                    Text("LuminaClean requests deletion only after you confirm your selection. iOS asks for approval before Photos moves the selected photos to Recently Deleted. If you use iCloud Photos, Apple may sync the deletion to your other devices.")
+                }
+            }
+            .navigationTitle("Privacy Policy")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
         }
     }
 }

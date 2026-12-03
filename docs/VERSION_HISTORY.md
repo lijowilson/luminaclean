@@ -13,7 +13,13 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.0.2, build 3 — 2026-12-03
+## Current version — 1.1.0, build 4 — 2026-12-03
+
+- Phase 2, unreleased.
+- Added a Privacy Policy in the app toolbar that opens before Photos permission and works offline. It covers permissions, local processing, iCloud previews and approved deletion.
+- Static diff and version checks passed. Xcode CI, device validation and the public App Store policy URL are pending.
+
+## 1.0.2, build 3 — 2026-12-03
 
 Phase 2, unreleased. Regroup cancellation propagates to clustering. Bulk review explains changed selections and active group updates. Ignore taps on photos or groups that have left the results. Added a delayed-tap regression test and exercised favorite and last-keeper protection against scanned groups. Code revision [018cb7c](https://github.com/lijowilson/luminaclean/commit/018cb7cf192b980dedba07c95ec00747c155fff4). [CI #27](https://github.com/lijowilson/luminaclean/actions/runs/47009192252) passed icon validation, Xcode build and tests, and visual capture and upload. Physical iPhone validation pending.
 

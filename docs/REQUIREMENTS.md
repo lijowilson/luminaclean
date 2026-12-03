@@ -24,6 +24,7 @@ Help users rapidly find similar photos and keep what matters. Native iPhone expe
 | UI-01 | Adaptive sage-green palette and reusable design tokens, light/dark legibility, VoiceOver, Dynamic Type, Reduce Motion, clear button states and safe destructive actions. |
 | UI-02 | Approved first Lumina Aperture logo, sage/coral and central sparkle; default/dark/tinted assets, 1024 px, small-size legibility and real-device appearance. No competitor asset copying. Trademark clearance not yet performed. |
 | PR-01 | On-device analysis only, no unnecessary photo retention or network downloads of cloud-only scan assets. No private APIs, uploads or secret-bearing logs. |
+| PR-02 | Provide an accessible in-app privacy policy before Photos authorization. Disclose local analysis, potential iCloud preview retrieval, deletion approval and permission controls. A public policy URL is required before App Store submission. |
 | QA-01 | Swift Testing regression coverage for cancellation, permissions, results states, AI capability, selection/reset, favorite/last keeper, stale confirmation, cancellation/failure/success and manual overrides. |
 | QA-02 | Feature-branch green CI, visual previews and final physical-iPhone checks before Phase 2 sign-off; no bypassing tests. |
 

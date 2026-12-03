@@ -70,7 +70,7 @@ A free Apple ID build expires after **7 days**; just press Run again to reinstal
 
 ## Current development status
 
-Version **1.0.2**, build **3**, Phase 2 (unreleased). Regroup cancellation propagates to clustering. Bulk review explains changed selections and active group updates. Late taps on removed photos are ignored. Code revision [018cb7c](https://github.com/lijowilson/luminaclean/commit/018cb7cf192b980dedba07c95ec00747c155fff4) passed [CI #27](https://github.com/lijowilson/luminaclean/actions/runs/47009192252), including Xcode build, tests and preview capture. Physical iPhone validation and Phase 2 sign-off remain pending. See [project status](docs/PROJECT_STATUS.md) for details.
+Version **1.1.0**, build **4**, Phase 2 (unreleased). Open **Privacy Policy** in the app toolbar before granting Photos access. The public App Store policy URL is pending. The previous verified code revision [018cb7c](https://github.com/lijowilson/luminaclean/commit/018cb7cf192b980dedba07c95ec00747c155fff4) passed [CI #27](https://github.com/lijowilson/luminaclean/actions/runs/47009192252), including Xcode build, tests and preview capture. Physical iPhone validation and Phase 2 sign-off remain pending. See [project status](docs/PROJECT_STATUS.md) for details.
 
 ## Project documentation
 
