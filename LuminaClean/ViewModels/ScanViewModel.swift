@@ -703,10 +703,19 @@ final class ScanViewModel {
     /// Toggles a photo between keep and delete. Refuses to mark the last
     /// remaining keeper in a group, so a group can never be wiped out entirely.
     func toggleMark(_ item: GroupItem, in group: SimilarGroup) {
+        updateMark(item, in: group, keep: false)
+    }
+
+    /// Record a manual decision even when the current recommendation already keeps this photo.
+    func keepPhoto(_ item: GroupItem, in group: SimilarGroup) {
+        updateMark(item, in: group, keep: true)
+    }
+
+    private func updateMark(_ item: GroupItem, in group: SimilarGroup, keep: Bool) {
         guard !isDeleting, !isGrouping else { return }
         guard let group = groups.first(where: { $0.id == group.id }),
               let item = group.items.first(where: { $0.id == item.id }) else { return }
-        if markedForDeletion.contains(item.id) {
+        if keep || markedForDeletion.contains(item.id) {
             markedForDeletion.remove(item.id)
             manuallyEditedGroups.insert(group.id)
         } else {

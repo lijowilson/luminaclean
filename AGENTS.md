@@ -10,7 +10,7 @@ Last consolidated: 2026-12-03. Applies to human and AI contributors, including a
 5. Report exact branch, commit and CI URL/status, tests actually executed, known gaps and physical-device checks. Never label a queued build or uninspected artifact as passed. Update the status document after every change; use dated snapshots and live verification.
 
 ## Product principles
-Keep the memories. Lose the clutter. Prioritize fast, understandable, local photo cleanup. Make AI advisory, optional manual review easy, and direct bulk deletion available. No mandatory individual review, zoom, side-by-side comparison or advanced editing in Phase 2. Reuse the deletion engine rather than rewriting it for UI changes. Sage-green adaptive UI and approved Lumina Aperture icon are the design baseline. No copied competitor assets or unverified claims of trademark clearance.
+Keep the memories. Lose the clutter. Prioritize fast, understandable, local photo cleanup. Make AI advisory, optional manual review easy, and direct bulk deletion available. Phase 2 includes optional single-photo comparison with zoom. Bulk deletion remains available without individual review. Side-by-side comparison and advanced editing remain deferred. Reuse the deletion engine rather than rewriting it for UI changes. Sage-green adaptive UI and approved Lumina Aperture icon are the design baseline. No copied competitor assets or unverified claims of trademark clearance.
 
 ## Non-negotiable safety
 - Never delete automatically. Require explicit app confirmation and native PhotoKit approval; validate exact selected IDs and current keeper/favorite protection before submitting.

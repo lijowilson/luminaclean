@@ -91,7 +91,7 @@ Only display storage savings when reliably calculated. Preserve scan counts, ski
 │ [ Delete N in this group   ] │
 └──────────────────────────────┘
 ```
-Recommendation is advisory. Use a single column of photo cards with explicit marking controls. Disable marking for favorites and the final keeper. At accessibility text sizes, stack badges and put the action below photo metadata. Group deletion requires both in-app and native PhotoKit confirmation.
+Recommendation is advisory. An optional **Compare photos** sheet opens on the suggested keeper. It shows one photo at a time with previous/next, pinch and button zoom, recommendation and selection status, and **Keep this photo**. Switching photos resets zoom. Use a single column of photo cards with explicit marking controls. Disable marking for favorites and the final keeper. At accessibility text sizes, stack badges and put the action below photo metadata. Group deletion requires both in-app and native PhotoKit confirmation.
 
 ## Design tokens
 | Token | Light | Dark |

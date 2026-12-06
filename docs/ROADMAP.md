@@ -1,6 +1,6 @@
 # LuminaClean roadmap
 
-Updated 2026-12-03. Planning only; phases 3–7 are not implemented by this document.
+Updated 2026-12-07. Planning only; phases 3–7 are not implemented by this document.
 
 ## Phase 2 — Review experience
 Complete the scan-to-results transition, adaptive sage-green results, simple manual keep/delete overrides and bulk cleanup, accessibility and regression coverage. Preserve actual scan counts, favorite and last-keeper safeguards, on-device processing and explicit PhotoKit deletion confirmation. Gate: green CI and physical-device validation (including limited library access, iCloud-only assets, light/dark, VoiceOver and Reduce Motion).
@@ -11,7 +11,7 @@ Complete the scan-to-results transition, adaptive sage-green results, simple man
 - **Bulk cleanup UI refinement and optional manual review (implemented; CI #23 passed; device and remaining regression validation pending):**
   - Offer two clear results actions: “Delete N marked photos” for quick bulk cleanup and “Review selected photos” for optional manual inspection. Do not require visiting every group or photo. Both paths require explicit confirmation, including native PhotoKit confirmation; never delete automatically.
   - Support large selections (acceptance scenario: approximately 3,000 marked photos across 1,500 groups). Provide select all recommended photos and clear all selections, while retaining at least one keeper in every group and respecting favorite protection.
-  - Keep the manual review interface simple: allow users to retain any photo, disregard the AI-suggested keeper and retain multiple photos. Manual choices take precedence over background AI updates; intentional selection resets must be clearly communicated. No side-by-side comparison or zoom tooling in Phase 2.
+  - Keep the manual review interface simple: allow users to retain any photo, disregard the AI-suggested keeper and retain multiple photos. Manual choices take precedence over background AI updates; intentional selection resets must be clearly communicated. Optional single-photo comparison, pinch and button zoom, and an explicit Keep action are included in Phase 2. Side-by-side comparison remains deferred.
   - Revalidate the exact selected asset IDs and keeper/favorite safeguards before deletion; prevent stale selections and conflicting AI/regrouping updates. Disable repeated deletion submissions while a request is active.
   - Use lazy thumbnail loading and bounded memory; avoid loading all full-resolution images. Show an honest in-progress indicator (indeterminate if PhotoKit does not expose granular progress), handle cancellation and errors, and report confirmed deletion counts without claiming unverified success.
   - Add regression coverage for large selections, selection reset, keeper/favorite protection, confirmation cancellation and deletion failure; verify performance and usability on a physical iPhone.
@@ -29,7 +29,7 @@ For the current task queue and CI snapshot, see [PROJECT_STATUS.md](PROJECT_STAT
 
 ## Phase 3 — Advanced photo intelligence
 **On hold pending market research and value proposition validation.**
-- Evaluate advanced photo inspection (side-by-side comparison, pinch-to-zoom, synchronized zoom and detailed previews) only if market research demonstrates demand; deferred from Phase 2, not a commitment to implement.
+- Evaluate side-by-side comparison, synchronized zoom and deeper inspection if research demonstrates demand beyond the optional Phase 2 comparison sheet.
 - Evaluate on-device blur, exposure and near-duplicate ranking; recommendations remain advisory.
 - Categorize screenshots using metadata and optional local OCR; avoid retaining recognized sensitive text unnecessarily.
 - Batch review with undoable marks, favorite protection and explicit deletion review. Measure false positives and review time on representative libraries.

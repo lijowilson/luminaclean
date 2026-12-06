@@ -17,7 +17,7 @@ Help users rapidly find similar photos and keep what matters. Native iPhone expe
 | RV-02 | Direct Delete N marked photos plus optional Review selected photos. User can keep any marked photo, disregard the recommendation and retain multiple photos; no need to visit every group. |
 | RV-03 | Select all recommended and clear all; disclose intentional reset of manual marks on regroup/settings changes or reapplying recommendations. |
 | RV-05 | Offer three named match styles without showing numeric thresholds. Apply the chosen style on tap or release, support VoiceOver adjustments, and explain broader matching. |
-| RV-04 | No pinch-to-zoom, synchronized zoom, side-by-side comparison or advanced inspection in Phase 2; consider only after Phase 3 research. |
+| RV-04 | Optional comparison within a similar group shows one photo at a time, with previous/next navigation, pinch and accessible zoom buttons, recommendation and mark status, and an explicit Keep action. Side-by-side and synchronized zoom remain future proposals. |
 | DL-01 | Explicit app confirmation and native PhotoKit approval for both bulk and group deletion. Explain the handoff to Apple Photos. Confirmed IDs must match the submission exactly; reject stale selections. |
 | DL-02 | Always retain at least one keeper per group. Favorites excluded from automatic and manual deletion even when included in comparison. Revalidate at deletion time. |
 | DL-03 | Prevent concurrent deletion requests and stale/conflicting AI/regroup writes. Cancel/failure must not increment confirmed deletion totals; update results only after success and show the confirmed count. Tell users if native approval was cancelled. |
@@ -33,7 +33,7 @@ Help users rapidly find similar photos and keep what matters. Native iPhone expe
 - Authorized, limited and denied permissions; changing access and returning to app.
 - Empty, all-skipped, mixed local/iCloud library, large photo library and real scan cancellation/restart.
 - Compare actual counts with known fixture/photo counts. AI unavailable and supported; manual opt-out; background AI pause and manual selection preservation.
-- Clear all and reselect; switch preferred keeper, keep multiple photos, protect favorite and final keeper.
+- Clear all and reselect; compare photos, pinch/pan and use zoom buttons, keep multiple photos, protect favorites and the final keeper, and verify that changing photos resets zoom.
 - On a disposable test library only: cancel app confirmation and native iOS confirmation; successful group and bulk deletion; failure/error handling; no duplicate request; large-selection performance and counts. Do not use irreplaceable personal photos for destructive testing.
 - Home Screen icon in supported appearance modes, light/dark UI, VoiceOver, Dynamic Type, Reduce Motion and small-screen layouts.
 

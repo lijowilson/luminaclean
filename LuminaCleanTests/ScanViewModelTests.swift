@@ -335,6 +335,24 @@ struct ScanViewModelTests {
         #expect(vm.markedForDeletion == marks.subtracting([other.id]))
     }
 
+    @Test("Comparison keep is idempotent and protects an existing keeper from late AI changes")
+    func comparisonKeepIsManualAndIdempotent() async throws {
+        let (vm, library, group) = try await scanDeletionGroup()
+        let keeper = try #require(group.items.first { $0.id == group.bestID })
+        let alternative = try #require(group.items.first { vm.markedForDeletion.contains($0.id) })
+        let initialMarks = vm.markedForDeletion
+
+        vm.keepPhoto(keeper, in: group)
+        vm.applyMultimodalVerdict(.init(areTrulySimilar: true, bestAssetID: alternative.id), toGroupID: group.id)
+        #expect(vm.groups.first?.bestID == alternative.id)
+        #expect(vm.markedForDeletion == initialMarks)
+
+        vm.keepPhoto(alternative, in: group)
+        vm.keepPhoto(alternative, in: group)
+        #expect(vm.markedForDeletion == initialMarks.subtracting([alternative.id]))
+        #expect(library.deletedAssetIDs.isEmpty)
+    }
+
     @Test("A delayed tap cannot restore marks after AI removes a group")
     func ignoreTapForRemovedGroup() async throws {
         let (vm, _, group) = try await scanDeletionGroup()

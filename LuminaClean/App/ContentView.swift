@@ -562,8 +562,12 @@ private struct ResultsTransitionView: View {
                     .transition(.opacity)
             }
         }
-        .task {
-            guard !reduceMotion else { return }
+        .task(id: reduceMotion) {
+            if reduceMotion {
+                showResults = true
+                return
+            }
+            guard !showResults else { return }
             do {
                 try await Task.sleep(for: AppTheme.completionDuration)
                 guard !Task.isCancelled else { return }
