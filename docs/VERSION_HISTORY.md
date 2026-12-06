@@ -16,7 +16,8 @@ Increment the build number monotonically for every new versioned app change. No 
 ## Current version — 1.4.0, build 8 — 2026-12-07
 
 - Phase 2, unreleased. Added optional comparison with previous/next navigation, pinch and button zoom, and manual Keep. Added regression coverage for repeated keep and late AI updates. Adjusted the completion transition to latch results when Reduce Motion is enabled.
-- Xcode CI and physical iPhone validation pending.
+- [7c7c867](https://github.com/lijowilson/luminaclean/commit/7c7c867bae3e12322cbc270de16b5d30e79933d5) passed [CI #38](https://github.com/lijowilson/luminaclean/actions/runs/47717646451): icon validation, Xcode 27 build, 20 simulator tests across two suites, and existing preview capture and upload. Physical iPhone validation pending.
+- Documentation: added a dated iOS and Android competitor study and phased priorities to the roadmap; no app version change for the research.
 
 ## 1.3.1, build 7 — 2026-12-03
 

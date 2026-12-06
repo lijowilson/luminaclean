@@ -6,7 +6,7 @@ Snapshot: 2026-12-07, on `feature/dynamic-scan-ui-and-results`. Verify current r
 Current configured app version: **1.4.0**, build **8**. See [VERSION_HISTORY.md](VERSION_HISTORY.md).
 
 ## Current objective
-Finish Phase 2 review experience and validation. Product: fast local photo cleanup, AI recommendation with user control, bulk deletion and simple optional review. Phase 3 on hold pending market research. No main merge authorized.
+Finish Phase 2 review experience and validation. Product: fast local photo cleanup, AI recommendation with user control, bulk deletion and simple optional review. Phase 3 remains on hold pending device validation and a decision on the roadmap proposals. No main merge authorized.
 
 | Workstream | Evidence / status |
 |---|---|
@@ -20,7 +20,7 @@ Finish Phase 2 review experience and validation. Product: fast local photo clean
 | Deletion clarity and AI copy | Simplified group cards and Photos confirmation handoff. Show successful deletion counts or native cancellation; generated reasons removed. CI and device checks pending. |
 | Privacy Policy | In-app entry available before Photos authorization. Public policy URL and App Store Connect metadata pending. |
 | CI optimization | First experiment configured: timed preview commands and optional scan videos. Full tests and ten screenshots still run on feature pushes. CI #28 passed all 19 tests and produced ten screenshots. Capture was 4m09s compared with 6m57s in CI #27; simulator timing varied between runs. |
-| Optional comparison and zoom | Single-photo navigation, local detail preview, pinch and button zoom, and an explicit keep choice. Regression covers idempotent keep and a late AI recommendation change. CI and physical-device validation pending. |
+| Optional comparison and zoom | Single-photo navigation, local detail preview, pinch and button zoom, and an explicit keep choice. [7c7c867](https://github.com/lijowilson/luminaclean/commit/7c7c867bae3e12322cbc270de16b5d30e79933d5) passed [CI #38](https://github.com/lijowilson/luminaclean/actions/runs/47717646451): Xcode 27 simulator build, all 20 tests (including idempotent keep and late AI changes), and visual preview capture and upload. Comparison gestures and accessibility require physical-device validation; the preview set covers the existing screens. |
 | Physical iPhone validation / Phase 2 sign-off | Pending; not implied by simulator success. |
 
 ## Next actions in order
@@ -28,7 +28,7 @@ Finish Phase 2 review experience and validation. Product: fast local photo clean
 2. CI performance optimization, preserving test coverage and visual capability. Latest baseline, CI #27: 13m32s job, 6m11s build/test, 6m57s previews, 1m48s preview simulator boot, 19 tests in 18.4s. Historical baseline run #17: 11m25s total, 6m31s build/test, roughly 4m30s capture; prior logs indicated actual tests about 0.56s, substantial simulator overhead. Benchmark preboot, parallel testing setting, separated timing, on-demand previews and caching; measure before/after, no speculative speed claims.
 3. Physical device validation using a disposable test library; free Apple developer account installation through Xcode on Mac. Verify supported AI and fallback, iCloud/limited permissions, large selections and real native confirmation, Home Screen icon and accessibility.
 4. Owner sign-off for Phase 2; no merge to main without approval.
-5. Market research and value-proposition review before deciding Phase 3. Record dated sources and distinguish Android installs, iOS estimates and actual user demand.
+5. Review the [dated competitor findings](ROADMAP.md#competitor-research-findings--2026-12-07-australia) and validate Phase 3 priorities before authorizing implementation.
 
 ## Known evidence gaps
 - The 1,500-group/3,000-mark test uses simulator fixture assets; validates clear/reselect and keeper preservation, not actual deletion latency, native iOS prompts or memory performance.
