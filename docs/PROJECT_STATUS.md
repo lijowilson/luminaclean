@@ -21,7 +21,7 @@ Phase 2 was merged to main in [PR #4](https://github.com/lijowilson/luminaclean/
 | Privacy Policy | In-app entry available before Photos authorization. Public policy URL and App Store Connect metadata pending. |
 | CI optimization | First experiment configured: timed preview commands and optional scan videos. Full tests and ten screenshots still run on feature pushes. CI #28 passed all 19 tests and produced ten screenshots. Capture was 4m09s compared with 6m57s in CI #27; simulator timing varied between runs. |
 | Optional comparison and zoom | Single-photo navigation, local detail preview, pinch and button zoom, and an explicit keep choice. [7c7c867](https://github.com/lijowilson/luminaclean/commit/7c7c867bae3e12322cbc270de16b5d30e79933d5) passed [CI #38](https://github.com/lijowilson/luminaclean/actions/runs/47717646451): Xcode 27 simulator build, all 20 tests (including idempotent keep and late AI changes), and visual preview capture and upload. Comparison gestures and accessibility require physical-device validation; the preview set covers the existing screens. |
-| Continued AI verification | Added an opt-in request and in-memory resume cursor. Xcode CI and real switch-app, lock and expiration behavior pending. |
+| Continued AI verification | Added an opt-in request and in-memory resume cursor. [1b1efa5](https://github.com/lijowilson/luminaclean/commit/1b1efa52950b68adb877fbe1ef601808fb7e417e) passed [CI #39](https://github.com/lijowilson/luminaclean/actions/runs/47749324373), including all 21 simulator tests and preview capture. Real switch-app, lock and expiration behavior pending. |
 | Physical iPhone validation / Phase 2 sign-off | Pending; not implied by simulator success. |
 
 ## Next actions in order

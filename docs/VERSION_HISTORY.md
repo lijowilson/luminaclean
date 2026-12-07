@@ -16,7 +16,7 @@ Increment the build number monotonically for every new versioned app change. No 
 ## Current version — 1.5.0, build 9 — 2026-12-07
 
 - Unreleased background verification follow-up. Optional continued processing for the current Apple Intelligence pass, with system progress and in-session resume. Regression covers resuming from the unfinished group.
-- Xcode CI and physical iPhone validation pending. Progress remains in memory during the current scan session.
+- [1b1efa5](https://github.com/lijowilson/luminaclean/commit/1b1efa52950b68adb877fbe1ef601808fb7e417e) passed [CI #39](https://github.com/lijowilson/luminaclean/actions/runs/47749324373): Xcode build, 21 simulator tests and preview capture and upload. Physical iPhone validation pending. Progress remains in memory during the current scan session.
 
 ## 1.4.0, build 8 — 2026-12-07
 
