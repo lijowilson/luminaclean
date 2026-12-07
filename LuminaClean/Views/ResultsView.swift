@@ -234,26 +234,8 @@ struct ResultsView: View {
     private var groupList: some View {
         List {
             Section { scanSummary.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
-            if vm.isRunningMultimodalAI {
-                Section {
-                    HStack(spacing: 10) {
-                        ProgressView()
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Apple Intelligence verifying \(vm.aiReviewedCount) of \(vm.aiTotalGroups)")
-                                .font(.subheadline.weight(.medium))
-                                .monospacedDigit()
-                            Text("Checking duplicates & picking sharpest shots…")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Button("Pause") {
-                            vm.cancelMultimodalReview()
-                        }
-                        .font(.caption.weight(.semibold))
-                        .buttonStyle(.bordered)
-                    }
-                }
+            if vm.isRunningMultimodalAI || vm.canResumeMultimodalReview {
+                Section { aiVerificationStatus }
             }
 
             Section {
@@ -300,6 +282,36 @@ struct ResultsView: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+    }
+
+    private var aiVerificationStatus: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if vm.isRunningMultimodalAI {
+                ProgressView(value: Double(vm.aiReviewedCount), total: Double(max(vm.aiTotalGroups, 1))) {
+                    Text("Apple Intelligence verifying \(vm.aiReviewedCount) of \(vm.aiTotalGroups)")
+                }
+            } else {
+                Text("Verification paused at \(vm.aiReviewedCount) of \(vm.aiTotalGroups)")
+            }
+            if let status = vm.backgroundReviewStatus {
+                Text(status)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if vm.isRunningMultimodalAI {
+                if #available(iOS 26.0, *), !vm.isBackgroundReviewRequested {
+                    Button("Continue in background") { vm.requestBackgroundMultimodalReview() }
+                        .buttonStyle(.bordered)
+                }
+                Button("Pause") { vm.cancelMultimodalReview() }
+                    .buttonStyle(.bordered)
+            } else {
+                Button("Resume verification") { vm.resumeMultimodalReview() }
+                    .buttonStyle(.bordered)
+            }
+        }
+        .font(.subheadline)
+        .monospacedDigit()
     }
 
     private var deleteBar: some View {

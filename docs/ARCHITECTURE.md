@@ -1,6 +1,6 @@
 # LuminaClean architecture
 
-Snapshot: 2026-12-07, Phase 2 comparison enhancement. Describes the current feature branch, not a promise of future features.
+Snapshot: 2026-12-07, Background verification follow-up. Describes the current feature branch, not a promise of future features.
 
 ## Platform and source map
 Native iPhone app, SwiftUI, Swift 5 language mode, iOS deployment target 17.0, Xcode 27 toolchain in CI. Runtime availability gates enable newer capabilities. No server component is present in this source tree.

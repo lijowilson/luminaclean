@@ -13,7 +13,12 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.4.0, build 8 — 2026-12-07
+## Current version — 1.5.0, build 9 — 2026-12-07
+
+- Unreleased background verification follow-up. Optional continued processing for the current Apple Intelligence pass, with system progress and in-session resume. Regression covers resuming from the unfinished group.
+- Xcode CI and physical iPhone validation pending. Progress remains in memory during the current scan session.
+
+## 1.4.0, build 8 — 2026-12-07
 
 - Phase 2, unreleased. Added optional comparison with previous/next navigation, pinch and button zoom, and manual Keep. Added regression coverage for repeated keep and late AI updates. Adjusted the completion transition to latch results when Reduce Motion is enabled.
 - [7c7c867](https://github.com/lijowilson/luminaclean/commit/7c7c867bae3e12322cbc270de16b5d30e79933d5) passed [CI #38](https://github.com/lijowilson/luminaclean/actions/runs/47717646451): icon validation, Xcode 27 build, 20 simulator tests across two suites, and existing preview capture and upload. Physical iPhone validation pending.
