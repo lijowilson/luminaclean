@@ -14,11 +14,18 @@ struct AssetThumbnail: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
+            } else {
+                Image(systemName: "photo")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
             }
         }
         .frame(width: side, height: side)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.thumbnailRadius))
         .task(id: asset.localIdentifier) {
+            #if DEBUG && targetEnvironment(simulator)
+            if asset.localIdentifier.hasPrefix("preview-") { return }
+            #endif
             image = await ImageLoader.load(
                 asset,
                 targetSize: CGSize(width: side * 3, height: side * 3),
@@ -34,6 +41,8 @@ struct PhotoCard: View {
     let item: GroupItem
     let isBest: Bool
     let isMarked: Bool
+    let canToggle: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onToggle: () -> Void
 
     @State private var image: UIImage?
@@ -43,17 +52,23 @@ struct PhotoCard: View {
             ZStack(alignment: .topLeading) {
                 photo
                     .opacity(isMarked ? 0.45 : 1)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.detailRadius))
 
-                HStack(spacing: 6) {
-                    if isBest { badge("Suggested keep", "star.fill", .green) }
-                    if item.isFavorite { badge("Favorite", "heart.fill", .pink) }
-                    if isMarked { badge("Will delete", "trash.fill", .red) }
+                let badgeLayout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                    : AnyLayout(HStackLayout(spacing: 6))
+                badgeLayout {
+                    if isBest { badge("Suggested keep", "star.fill", AppTheme.success) }
+                    if item.isFavorite { badge("Favorite", "heart.fill", AppTheme.favorite) }
+                    if isMarked { badge("Will delete", "trash.fill", AppTheme.destructive) }
                 }
                 .padding(8)
             }
 
-            HStack {
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                : AnyLayout(HStackLayout())
+            layout {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(dateText)
                         .font(.subheadline)
@@ -61,15 +76,16 @@ struct PhotoCard: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                Spacer()
-                Button(
-                    isMarked ? "Keep" : "Delete",
-                    systemImage: isMarked ? "arrow.uturn.backward" : "trash",
-                    action: onToggle
-                )
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button(action: onToggle) {
+                    Label(isMarked ? "Keep" : "Mark for deletion",
+                          systemImage: isMarked ? "arrow.uturn.backward" : "trash")
+                        .frame(minHeight: 44)
+                }
                 .buttonStyle(.bordered)
-                .tint(isMarked ? .blue : .red)
-                .accessibilityHint(isMarked ? "Marks this photo to keep" : "Marks this photo for deletion")
+                .tint(isMarked ? AppTheme.information : AppTheme.destructive)
+                .disabled(!canToggle)
+                .accessibilityValue(isMarked ? "Marked for deletion" : "Kept")
             }
         }
         .accessibilityElement(children: .contain)
@@ -111,6 +127,6 @@ struct PhotoCard: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(color, in: Capsule())
-            .foregroundStyle(.white)
+            .foregroundStyle(AppTheme.badgeText)
     }
 }

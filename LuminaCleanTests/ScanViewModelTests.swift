@@ -1,5 +1,7 @@
 import Photos
 import Testing
+import UIKit
+import Vision
 @testable import LuminaClean
 
 private final class StubAsset: PHAsset, @unchecked Sendable {
@@ -21,6 +23,7 @@ private final class MockPhotoLibraryService: PhotoLibraryServicing, @unchecked S
     var fetchSummary: PhotoFetchSummary
     var deletedAssetIDs: [[String]] = []
     var deleteError: Error?
+    var fetchHook: (@Sendable () async -> PhotoFetchSummary)?
 
     init(
         status: PHAuthorizationStatus = .authorized,
@@ -39,7 +42,8 @@ private final class MockPhotoLibraryService: PhotoLibraryServicing, @unchecked S
     func requestAuthorization() async -> PHAuthorizationStatus { status }
 
     func fetchImageAssets(skipScreenshots: Bool, skipFavorites: Bool) async -> PhotoFetchSummary {
-        fetchSummary
+        if let fetchHook { return await fetchHook() }
+        return fetchSummary
     }
 
     func deleteAssets(_ assets: [PHAsset]) async throws {
@@ -62,9 +66,141 @@ private struct MockPhotoAnalyzer: PhotoAnalyzing {
     }
 }
 
+// A gate that deliberately ignores cancellation, to reproduce a late PhotoKit response.
+private actor FetchGate {
+    private var continuation: CheckedContinuation<PhotoFetchSummary, Never>?
+    private var started = false
+
+    func fetch() async -> PhotoFetchSummary {
+        await withCheckedContinuation {
+            continuation = $0
+            started = true
+        }
+    }
+
+    func hasStarted() -> Bool { started }
+
+    func finish() {
+        continuation?.resume(returning: PhotoFetchSummary(
+            assets: [StubAsset(id: "stale")], totalFetched: 1,
+            screenshotsExcluded: 0, favoritesExcluded: 7
+        ))
+        continuation = nil
+    }
+}
+
+private actor CancellationProbe {
+    private(set) var started = 0
+    private(set) var cancelled = 0
+
+    func analyze(_ asset: PHAsset) async -> PhotoAnalyzer.AnalysisOutcome {
+        started += 1
+        do {
+            try await Task.sleep(for: .seconds(30))
+        } catch {
+            cancelled += 1
+        }
+        return .skipped(assetID: asset.localIdentifier, reason: .cancelled, detail: nil, imageLoadMs: 0)
+    }
+}
+
+private struct BlockingAnalyzer: PhotoAnalyzing {
+    let probe: CancellationProbe
+
+    func analyze(_ asset: PHAsset) async -> PhotoAnalyzer.AnalysisOutcome {
+        await probe.analyze(asset)
+    }
+
+    func evaluateQuality(for asset: PHAsset) async -> PhotoAnalyzer.QualityEvaluation {
+        .init(score: 0.5, method: .visionAesthetics)
+    }
+
+    func reviewGroupWithMultimodalAI(items: [GroupItem]) async -> PhotoAnalyzer.MultimodalGroupVerdict? { nil }
+}
+
 @MainActor
 @Suite("ScanViewModel")
 struct ScanViewModelTests {
+    @Test("Cancel during fetch resets immediately and late fetch cannot overwrite a restarted scan")
+    func cancelDuringFetchAndRestart() async throws {
+        let gate = FetchGate()
+        let library = MockPhotoLibraryService()
+        library.fetchHook = { await gate.fetch() }
+        let vm = ScanViewModel(photoLibrary: library, analyzer: MockPhotoAnalyzer())
+        let first = vm.startScan()
+        for _ in 0..<200 {
+            if await gate.hasStarted() { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let started = await gate.hasStarted()
+        #expect(started)
+        guard started else { first.cancel(); return }
+        vm.cancelScan()
+        #expect(vm.phase == .idle)
+        #expect(vm.progress == 0)
+        #expect(vm.totalCount == 0)
+        #expect(vm.groups.isEmpty)
+        #expect(vm.markedForDeletion.isEmpty)
+
+        library.fetchHook = nil
+        await vm.startScan().value
+        #expect(vm.phase == .results)
+        await gate.finish()
+        await first.value
+        #expect(vm.phase == .results)
+        #expect(vm.totalCount == 0)
+        #expect(vm.favoritesExcludedCount == 0)
+        #expect(library.deletedAssetIDs.isEmpty)
+    }
+
+    @Test("Cancel propagates to in-flight analysis and prevents more photos being scheduled")
+    func cancelDuringAnalysis() async throws {
+        let assets = (0..<10).map { StubAsset(id: String($0)) }
+        let library = MockPhotoLibraryService(fetchSummary: .init(
+            assets: assets, totalFetched: assets.count,
+            screenshotsExcluded: 0, favoritesExcluded: 0
+        ))
+        let probe = CancellationProbe()
+        let vm = ScanViewModel(photoLibrary: library, analyzer: BlockingAnalyzer(probe: probe))
+        let scan = vm.startScan()
+        for _ in 0..<200 {
+            if await probe.started == 3 { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let initial = await probe.started
+        #expect(initial == 3)
+        vm.cancelScan()
+        #expect(vm.phase == .idle)
+        #expect(vm.scannedCount == 0)
+        #expect(vm.totalCount == 0)
+        #expect(vm.estimatedSecondsRemaining == nil)
+        await scan.value
+        let cancelled = await probe.cancelled
+        let started = await probe.started
+        #expect(cancelled == initial)
+        #expect(started == initial)
+        #expect(vm.phase == .idle)
+        #expect(vm.progress == 0)
+        #expect(vm.groups.isEmpty)
+        #expect(library.deletedAssetIDs.isEmpty)
+        library.fetchSummary = .init(assets: [], totalFetched: 0, screenshotsExcluded: 0, favoritesExcluded: 0)
+        await vm.startScan().value
+        #expect(vm.phase == .results)
+    }
+
+    @Test("Cancel before scan starts is safe and repeatable")
+    func cancelBeforeStart() async {
+        let library = MockPhotoLibraryService()
+        let vm = ScanViewModel(photoLibrary: library, analyzer: MockPhotoAnalyzer())
+        let scan = vm.startScan()
+        vm.cancelScan()
+        vm.cancelScan()
+        await scan.value
+        #expect(vm.phase == .idle)
+        #expect(vm.totalCount == 0)
+        #expect(library.deletedAssetIDs.isEmpty)
+    }
+
     @Test("Denied authorization transitions to needsPermission")
     func deniedPermissionTransitionsToNeedsPermission() async {
         let library = MockPhotoLibraryService(status: .denied)
@@ -113,6 +249,34 @@ struct ScanViewModelTests {
         #expect(!vm.isGrouping)
     }
 
+    @Test("Initial results wait for grouping and preserve skipped counts")
+    func initialResultsFinishGrouping() async {
+        let assets = [StubAsset(id: "skipped-a"), StubAsset(id: "skipped-b")]
+        let library = MockPhotoLibraryService(fetchSummary: .init(
+            assets: assets, totalFetched: assets.count,
+            screenshotsExcluded: 0, favoritesExcluded: 0
+        ))
+        let vm = ScanViewModel(photoLibrary: library, analyzer: MockPhotoAnalyzer())
+        await vm.startScan().value
+        #expect(vm.phase == .results)
+        #expect(!vm.isGrouping)
+        #expect(vm.scannedCount == 2)
+        #expect(vm.totalCount == 2)
+        #expect(vm.skippedCount == 2)
+        #expect(vm.analyzedCount == 0)
+        #expect(vm.progress == 1)
+        #expect(vm.groups.isEmpty)
+        #expect(library.deletedAssetIDs.isEmpty)
+    }
+
+    @Test("Empty results distinguish missing analysis from no matches")
+    func emptyResultTitles() {
+        #expect(ResultsView.emptyTitle(analyzed: 0, skipped: 12, total: 12) == "Photos could not be analyzed")
+        #expect(ResultsView.emptyTitle(analyzed: 0, skipped: 0, total: 0) == "No eligible photos to scan")
+        #expect(ResultsView.emptyTitle(analyzed: 5, skipped: 2, total: 7) == "No matches in analyzed photos")
+        #expect(ResultsView.emptyTitle(analyzed: 5, skipped: 0, total: 5) == "No similar photos found")
+    }
+
     @Test("isMultimodalActive requires both preference and device support")
     func multimodalActiveLogic() {
         let unavailableVM = ScanViewModel(
@@ -132,28 +296,167 @@ struct ScanViewModelTests {
         #expect(!availableVM.isMultimodalActive)
     }
 
-    @Test("toggleMark refuses to mark the last remaining keeper in a group")
-    func toggleMarkProtectsLastKeeper() {
-        let vm = ScanViewModel(
-            photoLibrary: MockPhotoLibraryService(),
-            analyzer: MockPhotoAnalyzer(),
-            multimodalSupport: .unavailable(reason: "Test")
-        )
+    #if DEBUG && targetEnvironment(simulator)
+    @Test("Large selection can be cleared and restored without deleting photos")
+    func largeSelectionReset() {
+        let library = MockPhotoLibraryService()
+        let vm = ScanViewModel(photoLibrary: library, analyzer: MockPhotoAnalyzer(), multimodalSupport: .unavailable(reason: "Test"))
+        vm.configureVisualFixture("large-selection")
+        #expect(vm.groups.count == 1500)
+        #expect(vm.markedCount == 3000)
+        vm.clearAllMarks()
+        #expect(vm.markedCount == 0)
+        vm.selectAllRecommended()
+        #expect(vm.markedCount == 3000)
+        #expect(vm.groups.allSatisfy { !vm.markedForDeletion.contains($0.bestID) })
+        #expect(library.deletedAssetIDs.isEmpty)
+    }
+    #endif
 
-        let itemA = GroupItem(asset: StubAsset(id: "A"), score: 0.9)
-        let itemB = GroupItem(asset: StubAsset(id: "B"), score: 0.4)
-        let group = SimilarGroup(items: [itemA, itemB], bestID: "A")
-
-        // Mark B -> allowed because A is still kept.
-        vm.toggleMark(itemB, in: group)
-        #expect(vm.markedForDeletion == ["B"])
-
-        // Attempt to mark A -> refused because A is the last keeper.
-        vm.toggleMark(itemA, in: group)
-        #expect(vm.markedForDeletion == ["B"])
-
-        // Unmark B -> allowed.
-        vm.toggleMark(itemB, in: group)
+    @Test("Favorites cannot be manually marked")
+    func favoriteProtection() async throws {
+        let (vm, _, group) = try await scanDeletionGroup(favoriteID: "third")
+        vm.clearAllMarks()
+        let favorite = try #require(group.items.first { $0.isFavorite })
+        vm.toggleMark(favorite, in: group)
         #expect(vm.markedForDeletion.isEmpty)
     }
+
+    @Test("toggleMark refuses to mark the last remaining keeper in a group")
+    func toggleMarkProtectsLastKeeper() async throws {
+        let (vm, _, group) = try await scanDeletionGroup()
+        let keeper = try #require(group.items.first { $0.id == group.bestID })
+        let marks = vm.markedForDeletion
+        #expect(marks.count == group.items.count - 1)
+        vm.toggleMark(keeper, in: group)
+        #expect(vm.markedForDeletion == marks)
+        let other = try #require(group.items.first { marks.contains($0.id) })
+        vm.toggleMark(other, in: group)
+        #expect(vm.markedForDeletion == marks.subtracting([other.id]))
+    }
+
+    @Test("Comparison keep is idempotent and protects an existing keeper from late AI changes")
+    func comparisonKeepIsManualAndIdempotent() async throws {
+        let (vm, library, group) = try await scanDeletionGroup()
+        let keeper = try #require(group.items.first { $0.id == group.bestID })
+        let alternative = try #require(group.items.first { vm.markedForDeletion.contains($0.id) })
+        let initialMarks = vm.markedForDeletion
+
+        vm.keepPhoto(keeper, in: group)
+        vm.applyMultimodalVerdict(.init(areTrulySimilar: true, bestAssetID: alternative.id), toGroupID: group.id)
+        #expect(vm.groups.first?.bestID == alternative.id)
+        #expect(vm.markedForDeletion == initialMarks)
+
+        vm.keepPhoto(alternative, in: group)
+        vm.keepPhoto(alternative, in: group)
+        #expect(vm.markedForDeletion == initialMarks.subtracting([alternative.id]))
+        #expect(library.deletedAssetIDs.isEmpty)
+    }
+
+    @Test("A delayed tap cannot restore marks after AI removes a group")
+    func ignoreTapForRemovedGroup() async throws {
+        let (vm, _, group) = try await scanDeletionGroup()
+        let item = try #require(group.items.first)
+        vm.applyMultimodalVerdict(.init(areTrulySimilar: false, bestAssetID: nil), toGroupID: group.id)
+        vm.toggleMark(item, in: group)
+        #expect(vm.groups.isEmpty)
+        #expect(vm.markedForDeletion.isEmpty)
+    }
+
+    private func scanDeletionGroup(favoriteID: String? = nil) async throws -> (ScanViewModel, MockPhotoLibraryService, SimilarGroup) {
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
+            UIColor.black.setFill()
+            context.fill(CGRect(x: 4, y: 8, width: 32, height: 40))
+        }
+        let request = VNGenerateImageFeaturePrintRequest()
+        let cgImage = try #require(image.cgImage)
+        try VNImageRequestHandler(cgImage: cgImage, options: [:]).perform([request])
+        let featurePrint = try #require(request.results?.first)
+        let assets = ["first", "second", "third"].map { StubAsset(id: $0, isFavorite: $0 == favoriteID) }
+        let library = MockPhotoLibraryService(fetchSummary: .init(
+            assets: assets, totalFetched: assets.count, screenshotsExcluded: 0, favoritesExcluded: 0
+        ))
+        let vm = ScanViewModel(
+            photoLibrary: library, analyzer: MatchingAnalyzer(featurePrint: featurePrint),
+            multimodalSupport: .unavailable(reason: "Test")
+        )
+        vm.skipFavorites = favoriteID == nil
+        await vm.startScan().value
+        return (vm, library, try #require(vm.groups.first))
+    }
+
+    @Test("Confirmation rejects changed selections and submits only reconfirmed IDs")
+    func deletionRequiresCurrentSelection() async throws {
+        let (vm, library, group) = try await scanDeletionGroup()
+        let snapshot = vm.markedForDeletion
+        #expect(snapshot.count == 2)
+        let item = try #require(group.items.first { snapshot.contains($0.id) })
+        vm.toggleMark(item, in: group)
+        #expect(!vm.canConfirmSelection(snapshot, current: vm.markedForDeletion))
+        #expect(vm.errorMessage != nil)
+        vm.errorMessage = nil
+        await vm.deleteMarked(in: group, expectedIDs: snapshot)
+        #expect(library.deletedAssetIDs.isEmpty)
+        #expect(vm.deletedTotal == 0)
+        #expect(vm.errorMessage != nil)
+
+        let confirmed = vm.markedForDeletion
+        await vm.deleteMarked(in: group, expectedIDs: confirmed)
+        #expect(library.deletedAssetIDs.map { Set($0) } == [confirmed])
+        #expect(vm.deletedTotal == 1)
+        #expect(vm.deletionOutcome == .movedToRecentlyDeleted(1))
+        #expect(vm.markedForDeletion.isEmpty)
+    }
+
+    @Test("Native cancellation and deletion errors preserve marks and counts", arguments: [true, false])
+    func unsuccessfulDeletionPreservesSelection(cancelled: Bool) async throws {
+        let (vm, library, _) = try await scanDeletionGroup()
+        library.deleteError = cancelled
+            ? NSError(domain: PHPhotosErrorDomain, code: PHPhotosError.Code.userCancelled.rawValue)
+            : NSError(domain: "MockDeletion", code: 1)
+        let confirmed = vm.markedForDeletion
+        await vm.deleteMarked(expectedIDs: confirmed)
+        #expect(vm.markedForDeletion == confirmed)
+        #expect(vm.deletedTotal == 0)
+        #expect(vm.groups.count == 1)
+        #expect(!vm.isDeleting)
+        #expect((vm.errorMessage == nil) == cancelled)
+        #expect(vm.deletionOutcome == (cancelled ? .cancelled : nil))
+    }
+
+    @Test("AI keeper changes respect manual marks and false positives clear them")
+    func manualMarksSurviveAIKeeperChange() async throws {
+        let (vm, _, group) = try await scanDeletionGroup()
+        let item = try #require(group.items.first { vm.markedForDeletion.contains($0.id) })
+        vm.toggleMark(item, in: group)
+        let remaining = try #require(group.items.first { vm.markedForDeletion.contains($0.id) })
+        vm.applyMultimodalVerdict(.init(
+            areTrulySimilar: true, bestAssetID: remaining.id
+        ), toGroupID: group.id)
+        #expect(vm.groups.first?.bestID == remaining.id)
+        #expect(vm.markedForDeletion == [remaining.id])
+
+        vm.applyMultimodalVerdict(.init(
+            areTrulySimilar: false, bestAssetID: nil
+        ), toGroupID: group.id)
+        #expect(vm.groups.isEmpty)
+        #expect(vm.markedForDeletion.isEmpty)
+    }
+
+}
+
+private struct MatchingAnalyzer: PhotoAnalyzing, @unchecked Sendable {
+    let featurePrint: VNFeaturePrintObservation
+
+    func analyze(_ asset: PHAsset) async -> PhotoAnalyzer.AnalysisOutcome {
+        .analyzed(.init(asset: asset, featurePrint: featurePrint, score: 0.5), imageLoadMs: 0, visionMs: 0)
+    }
+
+    func evaluateQuality(for asset: PHAsset) async -> PhotoAnalyzer.QualityEvaluation {
+        .init(score: 0.5, method: .visionAesthetics)
+    }
+
+    func reviewGroupWithMultimodalAI(items: [GroupItem]) async -> PhotoAnalyzer.MultimodalGroupVerdict? { nil }
 }

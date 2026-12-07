@@ -53,7 +53,6 @@ final class PhotoAnalyzer: PhotoAnalyzing, @unchecked Sendable {
     struct MultimodalGroupVerdict: Sendable {
         let areTrulySimilar: Bool
         let bestAssetID: String?
-        let reason: String
     }
 
     // MARK: - Capability Detection
@@ -279,25 +278,20 @@ final class PhotoAnalyzer: PhotoAnalyzing, @unchecked Sendable {
                         ),
                         .init(
                             name: "bestPhotoNumber",
-                            description: "1-based photo number (1...\(loaded.count)) of the single best shot with sharpest focus, open eyes, natural expression, and best framing.",
+                            description: "1-based photo number (1...\(loaded.count)) of the best shot based on focus, lighting, and framing. Consider eyes and expression only when a face is visible.",
                             schema: DynamicGenerationSchema(type: Int.self)
-                        ),
-                        .init(
-                            name: "reason",
-                            description: "Short friendly explanation (max 16 words) of why the winning photo is best, or why they are not duplicates.",
-                            schema: DynamicGenerationSchema(type: String.self)
                         )
                     ]
                 )
                 let schema = try GenerationSchema(root: rootSchema, dependencies: [])
 
                 let session = LanguageModelSession(
-                    instructions: "You are an expert photo editor helping a user clean up near-duplicate photos on their iPhone. Compare the attached photos carefully for focus, open eyes, facial expression, lighting, and framing."
+                    instructions: "You are an expert photo editor helping a user clean up near-duplicate photos on their iPhone. Compare the attached photos for focus, lighting, and framing. Consider eyes and facial expression only when a face is visible."
                 )
 
                 let count = loaded.count
                 let prompt = Prompt {
-                    "Review these \(count) candidate photos (\(1)...\(count)). Decide if they are near-duplicates of the same shot, pick the best photo number to keep, and give a concise reason."
+                    "Review these \(count) candidate photos (\(1)...\(count)). Decide if they are near-duplicates of the same shot, pick the best photo number to keep."
                     for candidate in loaded {
                         "Photo \(candidate.number):"
                         Attachment(candidate.cgImage, orientation: candidate.orientation)
@@ -308,17 +302,15 @@ final class PhotoAnalyzer: PhotoAnalyzing, @unchecked Sendable {
                 let response = try await session.respond(to: prompt, schema: schema)
                 let areSimilar = try response.content.value(Bool.self, forProperty: "areTrulySimilar")
                 let bestNumber = try response.content.value(Int.self, forProperty: "bestPhotoNumber")
-                let reason = try response.content.value(String.self, forProperty: "reason")
 
                 let clampedIndex = min(max(bestNumber - 1, 0), loaded.count - 1)
                 let chosenID = loaded[clampedIndex].assetID
 
-                AppLog.ai.notice("Multimodal AI reviewed \(loaded.count) photos in \(start.duration(to: .now), privacy: .public): similar=\(areSimilar), pick=#\(clampedIndex + 1), reason=\(reason, privacy: .public)")
+                AppLog.ai.notice("Multimodal AI reviewed \(loaded.count) photos in \(start.duration(to: .now), privacy: .public): similar=\(areSimilar), pick=#\(clampedIndex + 1)")
 
                 return MultimodalGroupVerdict(
                     areTrulySimilar: areSimilar,
-                    bestAssetID: areSimilar ? chosenID : nil,
-                    reason: reason
+                    bestAssetID: areSimilar ? chosenID : nil
                 )
             } catch {
                 AppLog.ai.warning("Multimodal AI review failed (keeping Vision Aesthetics fallback): \(error.localizedDescription, privacy: .public)")

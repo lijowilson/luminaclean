@@ -60,7 +60,6 @@ struct SimilarGroup: Identifiable {
     var items: [GroupItem]
     var bestID: String
     var scoringMethod: ScoringMethod = .visionAesthetics
-    var aiReason: String?
 }
 
 /// Only photos taken within this window of each other are compared.
@@ -79,6 +78,34 @@ enum TimeWindow: String, CaseIterable, Identifiable {
         case .thirtyMinutes: return 1_800
         case .oneDay: return 86_400
         case .anyTime: return .infinity
+        }
+    }
+}
+
+enum MatchStyle: Int, CaseIterable {
+    case nearIdentical, balanced, moreMatches
+
+    var threshold: Float {
+        switch self {
+        case .nearIdentical: return 0.25
+        case .balanced: return 0.50
+        case .moreMatches: return 0.61
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .nearIdentical: return "Near-identical"
+        case .balanced: return "Balanced"
+        case .moreMatches: return "More matches"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .nearIdentical: return "Focuses on photos that look almost the same."
+        case .balanced: return "Includes close repeats and some variations."
+        case .moreMatches: return "Includes wider variations. Review may take longer and some matches may be unrelated."
         }
     }
 }

@@ -1,0 +1,77 @@
+# LuminaClean version history and management
+
+Established 2026-12-03. Canonical register of included changes; development versions are not published releases. See [AGENTS.md](../AGENTS.md) for mandatory workflow.
+
+## Policy
+
+| Change | Rule | Example |
+|---|---|---|
+| Enhancement | Increment minor, reset patch | 1.0.0 → 1.1.0 |
+| Bug fix only | Increment patch | 1.1.0 → 1.1.1 |
+| Major version | Explicit owner approval | 1.2.0 → 2.0.0 |
+| Docs, test, CI or internal refactor only, no app behavior change | Keep app version; record change | 1.1.1 → 1.1.1 |
+
+Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
+
+## Current version — 1.4.0, build 8 — 2026-12-07
+
+- Phase 2, unreleased. Added optional comparison with previous/next navigation, pinch and button zoom, and manual Keep. Added regression coverage for repeated keep and late AI updates. Adjusted the completion transition to latch results when Reduce Motion is enabled.
+- [7c7c867](https://github.com/lijowilson/luminaclean/commit/7c7c867bae3e12322cbc270de16b5d30e79933d5) passed [CI #38](https://github.com/lijowilson/luminaclean/actions/runs/47717646451): icon validation, Xcode 27 build, 20 simulator tests across two suites, and existing preview capture and upload. Physical iPhone validation pending.
+- Documentation: added a dated iOS and Android competitor study and phased priorities to the roadmap; no app version change for the research.
+
+## 1.3.1, build 7 — 2026-12-03
+
+- Phase 2, unreleased. Reduced the provisional More matches cutoff from 0.75 to 0.61. The hard fixture sweep recovered all six expected pairs at 0.6034 (rounded), while broader matching increased mixed pairs in the public benchmark. See [hard fixture CI #36](https://github.com/lijowilson/luminaclean/actions/runs/47046726468).
+- [Xcode CI #37](https://github.com/lijowilson/luminaclean/actions/runs/47047286844) passed. Physical iPhone validation pending.
+
+## 1.3.0, build 6 — 2026-12-03
+
+- Phase 2, unreleased. Added a three-stop Match style selector with provisional Vision cutoffs 0.25, 0.50 (default), and 0.75. Tap or release to regroup. Calibration and iPhone validation pending.
+- Parent revision ba685af passed [CI #30](https://github.com/lijowilson/luminaclean/actions/runs/47020199169); The selector passed [CI #31](https://github.com/lijowilson/luminaclean/actions/runs/47032393759).
+
+## 1.2.0, build 5 — 2026-12-03
+
+- Phase 2, unreleased. Simplified group cards, removed generated explanations, clarified the native Photos approval step, and added a deletion outcome for success and native cancellation.
+- Regression assertions verify the success count and distinguish native cancellation from a failure. Static checks passed. Xcode CI and physical-iPhone validation pending.
+- CI #28 passed on the preview timing change before this revision. CI #29 passed the in-app Privacy Policy build before this revision.
+
+## 1.1.0, build 4 — 2026-12-03
+
+- Phase 2, unreleased.
+- Added a Privacy Policy in the app toolbar that opens before Photos permission and works offline. It covers permissions, local processing, iCloud previews and approved deletion.
+- Static diff and version checks passed. Xcode CI, device validation and the public App Store policy URL are pending.
+
+## 1.0.2, build 3 — 2026-12-03
+
+Phase 2, unreleased. Regroup cancellation propagates to clustering. Bulk review explains changed selections and active group updates. Ignore taps on photos or groups that have left the results. Added a delayed-tap regression test and exercised favorite and last-keeper protection against scanned groups. Code revision [018cb7c](https://github.com/lijowilson/luminaclean/commit/018cb7cf192b980dedba07c95ec00747c155fff4). [CI #27](https://github.com/lijowilson/luminaclean/actions/runs/47009192252) passed icon validation, Xcode build and tests, and visual capture and upload. Physical iPhone validation pending.
+
+CI experiment: time preview commands and make scan videos opt-in via the feature-branch push’s head commit message. Feature pushes retain tests and all ten screenshots. App settings stay at 1.0.2, build 3. Compare against CI #27 after the first timed run.
+
+## 1.0.1, build 2 — 2026-12-03
+
+- Phase 2, unreleased.
+- Fixes: make group marking controls accessible at larger text sizes, announce selection state, and disable protected actions. Require exact current confirmation IDs, re-fetch selected assets to check favorites and availability, and disregard late on-demand AI results after group membership changes.
+- Coverage: stale confirmation, exact successful submission, cancellation and errors, manual marking after an AI keeper change, and false-positive removal.
+- Validation: static diff and version checks completed. [Code revision 2b53bc3](https://github.com/lijowilson/luminaclean/commit/2b53bc39d79cf06ffdd1a411738a2937e4e56a6d); [CI #26](https://github.com/lijowilson/luminaclean/actions/runs/47004915709): build and tests passed, and the run was cancelled during visual capture. Physical-iPhone validation pending.
+
+## 1.0 (legacy baseline, equivalent to 1.0.0), build 1
+
+- Recorded: 2026-12-03; Phase 1 foundation and Phase 2 work to date; unreleased development baseline.
+- Actual Xcode project settings: MARKETING_VERSION = 1.0; CURRENT_PROJECT_VERSION = 1. Do not invent historical version increments.
+- Phase 1: local PhotoKit scan, Vision feature prints, similarity groups, quality recommendation, manual keep/delete and bulk/group deletion with native confirmation.
+- Phase 2: adaptive sage theme, dynamic scan UI, cancellation, stale-result protection, scan completion transition, results summary/empty states/filter, optional review, restored direct bulk deletion, select all/clear all, manual-choice tracking and strengthened deletion safeguards.
+- Approved Lumina Aperture: default, dark and tinted icon assets, asset catalog and generator. [Implementation](https://github.com/lijowilson/luminaclean/commit/a6259a24d1022e0b6afad0799c1ef5e654ee6047); [workflow fix](https://github.com/lijowilson/luminaclean/commit/265b7e58be5cbd155c266ae2302e0d50d7ebd7c0).
+- Validation: [CI #23](https://github.com/lijowilson/luminaclean/actions/runs/46991962197) passed bulk UI tests; [CI #25](https://github.com/lijowilson/luminaclean/actions/runs/47001204972) passed icon source validation, build/test, visual capture and artifact upload. Actual iPhone validation, visual inspection and remaining regression/accessibility checks pending.
+- Documentation: project handoff in [63a97b6](https://github.com/lijowilson/luminaclean/commit/63a97b62ebbdac6a2a4b44c8c456e6556966555f); mandatory documentation/version policy and CI #25 status recorded in this update. No app version bump for this policy change.
+- Historical next task was accessibility and regression review, implemented in 1.0.1 above. Next enhancement from 1.0.1 becomes 1.1.0; next fix becomes 1.0.2; next versioned build is 3. Phase 3 remains on hold.
+
+## Template for each future version (newest first)
+
+### x.y.z — build N — YYYY-MM-DD
+- Phase / release status:
+- Enhancements:
+- Fixes:
+- Technical and documentation changes:
+- Commit(s) / CI run(s):
+- Tests and validation actually performed:
+- Known limitations and remaining checks:

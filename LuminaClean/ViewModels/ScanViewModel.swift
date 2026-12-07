@@ -7,6 +7,10 @@ import SwiftUI
 @Observable
 final class ScanViewModel {
     enum Phase { case idle, needsPermission, scanning, results }
+    enum DeletionOutcome: Equatable {
+        case movedToRecentlyDeleted(Int)
+        case cancelled
+    }
 
     // MARK: - State
 
@@ -23,8 +27,10 @@ final class ScanViewModel {
     private(set) var groupingStatus = "Finding similar photos…"
     private(set) var groups: [SimilarGroup] = []
     private(set) var deletedTotal = 0
+    var deletionOutcome: DeletionOutcome?
     private(set) var markedForDeletion: Set<String> = []
     var errorMessage: String?
+    @ObservationIgnored private var manuallyEditedGroups: Set<UUID> = []
 
     // MARK: - AI State & Settings
 
@@ -81,9 +87,11 @@ final class ScanViewModel {
     }
 
     /// Max feature-print distance. Lower = stricter (near-identical only).
-    var threshold: Float = 0.45 {
-        didSet { if phase == .results, oldValue != threshold { regroup() } }
+    var matchStyle: MatchStyle = .balanced {
+        didSet { if phase == .results, oldValue != matchStyle { regroup() } }
     }
+
+    private var threshold: Float { matchStyle.threshold }
 
     // MARK: - Private
 
@@ -92,6 +100,7 @@ final class ScanViewModel {
     @ObservationIgnored private var analyzed: [AnalyzedPhoto] = []
     @ObservationIgnored private var qualityCache: [String: PhotoAnalyzer.QualityEvaluation] = [:]
     @ObservationIgnored private var scanTask: Task<Void, Never>?
+    @ObservationIgnored private var scanGeneration = UUID()
     @ObservationIgnored private var regroupTask: Task<Void, Never>?
     @ObservationIgnored private var aiReviewTask: Task<Void, Never>?
 
@@ -111,6 +120,58 @@ final class ScanViewModel {
             AppLog.ai.notice("Multimodal AI unavailable (\(reason, privacy: .public))")
         }
     }
+
+    #if DEBUG && targetEnvironment(simulator)
+    private final class PreviewAsset: PHAsset, @unchecked Sendable {
+        let previewID: String
+        init(_ id: String) { previewID = id; super.init() }
+        override var localIdentifier: String { previewID }
+        override var isFavorite: Bool { false }
+    }
+
+    // Explicit simulator-only fixture; never used by production scans.
+    func configureVisualFixture(_ fixture: String) {
+        switch fixture {
+        case "scan":
+            phase = .scanning
+            totalCount = 5172
+            scannedCount = 2172
+            analyzedCount = 2100
+            skippedCount = 72
+            progress = Double(scannedCount) / Double(totalCount)
+            photosPerSecond = 267
+            estimatedSecondsRemaining = 12
+        case "populated", "large-selection":
+            phase = .results
+            totalCount = 120
+            scannedCount = 120
+            analyzedCount = 116
+            skippedCount = 4
+            progress = 1
+            groups = (0..<(fixture == "large-selection" ? 1500 : 3)).map { index in
+                let items = (0..<3).map { item in
+                    GroupItem(asset: PreviewAsset("preview-\(index)-\(item)"), score: Double(3 - item) / 3)
+                }
+                return SimilarGroup(items: items, bestID: items[0].id)
+            }
+            markedForDeletion = Self.defaultMarks(for: groups)
+        case "all-skipped":
+            phase = .results
+            totalCount = 12
+            scannedCount = 12
+            skippedCount = 12
+            progress = 1
+        case "empty":
+            phase = .results
+            totalCount = 120
+            scannedCount = 120
+            analyzedCount = 120
+            progress = 1
+        default:
+            break
+        }
+    }
+    #endif
 
     var markedCount: Int { markedForDeletion.count }
 
@@ -137,14 +198,49 @@ final class ScanViewModel {
         regroupTask?.cancel()
         aiReviewTask?.cancel()
         isRunningMultimodalAI = false
-        let task = Task { await self.requestAccessAndScan() }
+        scanGeneration = UUID()
+        let generation = scanGeneration
+        resetScanState()
+        let task = Task { await self.requestAccessAndScan(generation: generation) }
         scanTask = task
         return task
     }
 
     func cancelScan() {
         AppLog.scan.notice("User cancelled scan at \(self.scannedCount)/\(self.totalCount)")
+        guard phase == .scanning || scanTask != nil else { return }
+        scanGeneration = UUID()
         scanTask?.cancel()
+        scanTask = nil
+        regroupTask?.cancel()
+        aiReviewTask?.cancel()
+        resetScanState()
+        phase = .idle
+    }
+
+    private func resetScanState() {
+        progress = 0
+        scannedCount = 0
+        totalCount = 0
+        analyzedCount = 0
+        skippedCount = 0
+        photosPerSecond = 0
+        estimatedSecondsRemaining = nil
+        isGrouping = false
+        groupingStatus = "Finding similar photos…"
+        isRunningMultimodalAI = false
+        aiReviewedCount = 0
+        aiTotalGroups = 0
+        aiFilteredCount = 0
+        favoritesExcludedCount = 0
+        lastScanIncludedFavorites = false
+        analyzed = []
+        qualityCache = [:]
+        groups = []
+        markedForDeletion = []
+        manuallyEditedGroups = []
+        errorMessage = nil
+        deletionOutcome = nil
     }
 
     func cancelMultimodalReview() {
@@ -162,17 +258,20 @@ final class ScanViewModel {
         }
     }
 
-    private func requestAccessAndScan() async {
+    private func requestAccessAndScan(generation: UUID) async {
+        defer { if scanGeneration == generation { scanTask = nil } }
+        guard !Task.isCancelled, scanGeneration == generation else { return }
         let status = await photoLibrary.requestAuthorization()
+        guard !Task.isCancelled, scanGeneration == generation else { return }
         AppLog.scan.notice("Photo library authorization status: \(PhotoLibraryService.describe(status), privacy: .public)")
         guard status == .authorized || status == .limited else {
             phase = .needsPermission
             return
         }
-        await runScan()
+        await runScan(generation: generation)
     }
 
-    private func runScan() async {
+    private func runScan(generation: UUID) async {
         let scanStart = ContinuousClock.now
         phase = .scanning
         progress = 0
@@ -200,13 +299,8 @@ final class ScanViewModel {
             skipFavorites: skipFavs
         )
 
+        guard !Task.isCancelled, scanGeneration == generation else { return }
         favoritesExcludedCount = fetchSummary.favoritesExcluded
-
-        if Task.isCancelled {
-            AppLog.scan.notice("Scan cancelled during asset fetch")
-            phase = .idle
-            return
-        }
 
         let assets = fetchSummary.assets
         totalCount = assets.count
@@ -225,7 +319,7 @@ final class ScanViewModel {
         AppLog.scan.notice("Starting sliding-window analysis (maxConcurrency=\(maxConcurrency))")
 
         // Run the TaskGroup off MainActor so thousands of completions never starve SwiftUI updates.
-        let scanOutcome = await Task.detached(priority: .userInitiated) {
+        let worker = Task.detached(priority: .userInitiated) {
             var nextIndex = 0
             var completed = 0
             var skipped = 0
@@ -238,12 +332,14 @@ final class ScanViewModel {
             await withTaskGroup(of: PhotoAnalyzer.AnalysisOutcome.self) { group in
                 let initialCount = min(maxConcurrency, assets.count)
                 for _ in 0..<initialCount {
+                    guard !Task.isCancelled else { break }
                     let asset = assets[nextIndex]
                     nextIndex += 1
                     group.addTask { await analyzer.analyze(asset) }
                 }
 
                 while let outcome = await group.next() {
+                    guard !Task.isCancelled else { group.cancelAll(); break }
                     completed += 1
 
                     switch outcome {
@@ -284,6 +380,7 @@ final class ScanViewModel {
                         lastUIUpdate = now
 
                         await MainActor.run {
+                            guard self.scanGeneration == generation, self.phase == .scanning else { return }
                             self.scannedCount = snapCompleted
                             self.analyzedCount = snapAnalyzed
                             self.skippedCount = snapSkipped
@@ -312,7 +409,13 @@ final class ScanViewModel {
                 skipped: skipped,
                 skipBreakdown: skipBreakdown
             )
-        }.value
+        }
+        let scanOutcome = await withTaskCancellationHandler {
+            await worker.value
+        } onCancel: {
+            worker.cancel()
+        }
+        guard !Task.isCancelled, scanGeneration == generation else { return }
 
         self.analyzed = scanOutcome.analyzed
         let completed = scanOutcome.completed
@@ -325,12 +428,6 @@ final class ScanViewModel {
         progress = Double(completed) / Double(max(assets.count, 1))
         estimatedSecondsRemaining = 0
 
-        if Task.isCancelled {
-            AppLog.scan.notice("Scan cancelled after \(completed)/\(assets.count) photos")
-            phase = .idle
-            return
-        }
-
         let summary = skipBreakdown
             .map { "\($0.key.rawValue)=\($0.value)" }
             .sorted()
@@ -338,14 +435,23 @@ final class ScanViewModel {
         let totalElapsed = scanStart.duration(to: .now)
         AppLog.scan.notice("Scan finished in \(totalElapsed, privacy: .public): analyzed=\(self.analyzed.count), skipped=\(skipped) [\(summary.isEmpty ? "none" : summary, privacy: .public)]")
 
-        phase = .results
         regroup(debounce: false)
+        if let initialGrouping = regroupTask {
+            await withTaskCancellationHandler {
+                await initialGrouping.value
+            } onCancel: {
+                initialGrouping.cancel()
+            }
+        }
+        guard !Task.isCancelled, scanGeneration == generation else { return }
+        phase = .results
     }
 
     // MARK: - Grouping & AI Quality Scoring
 
     /// Rebuilds groups from the analyzed photos (no re-scanning of feature prints).
     func regroup(debounce: Bool = true) {
+        guard !isDeleting else { return }
         regroupTask?.cancel()
         aiReviewTask?.cancel()
         isRunningMultimodalAI = false
@@ -380,9 +486,14 @@ final class ScanViewModel {
             let groupStart = ContinuousClock.now
             AppLog.grouping.notice("Starting clustering on \(photos.count) photos (threshold=\(threshold, format: .fixed(precision: 2)), window=\(window))")
 
-            var newGroups = await Task.detached(priority: .userInitiated) {
+            let clustering = Task.detached(priority: .userInitiated) {
                 GroupBuilder.build(photos: photos, threshold: threshold, window: window)
-            }.value
+            }
+            var newGroups = await withTaskCancellationHandler {
+                await clustering.value
+            } onCancel: {
+                clustering.cancel()
+            }
 
             if Task.isCancelled { return }
 
@@ -458,6 +569,7 @@ final class ScanViewModel {
             }
 
             self.groups = newGroups
+            self.manuallyEditedGroups = []
             self.markedForDeletion = Self.defaultMarks(for: newGroups)
             self.isGrouping = false
             AppLog.grouping.notice("Results ready: \(newGroups.count) groups, \(self.markedForDeletion.count) marked for deletion")
@@ -473,7 +585,7 @@ final class ScanViewModel {
 
     func startMultimodalReviewPass() {
         aiReviewTask?.cancel()
-        guard isMultimodalActive else { return }
+        guard isMultimodalActive, !isDeleting else { return }
 
         let targetGroupIDs = groups
             .filter { $0.scoringMethod != .multimodalAI }
@@ -489,7 +601,7 @@ final class ScanViewModel {
 
         aiReviewTask = Task {
             for groupID in targetGroupIDs {
-                if Task.isCancelled { break }
+                if Task.isCancelled { return }
                 guard let currentGroup = self.groups.first(where: { $0.id == groupID }) else {
                     self.aiReviewedCount += 1
                     continue
@@ -499,8 +611,9 @@ final class ScanViewModel {
                     continue
                 }
 
-                if let verdict = await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items) {
-                    if Task.isCancelled { break }
+                let verdict = await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items)
+                guard !Task.isCancelled else { return }
+                if let verdict {
                     self.applyMultimodalVerdict(verdict, toGroupID: groupID)
                 }
 
@@ -514,16 +627,20 @@ final class ScanViewModel {
 
     /// Prioritizes on-demand Apple Intelligence verification for a single group in `GroupDetailView`.
     func verifySingleGroupWithAI(_ groupID: UUID) async {
-        guard multimodalSupport.isAvailable else { return }
+        guard multimodalSupport.isAvailable, !isDeleting, !isGrouping else { return }
         guard let currentGroup = groups.first(where: { $0.id == groupID }) else { return }
         AppLog.ai.notice("On-demand multimodal AI review requested for group \(groupID.uuidString, privacy: .public)")
-        if let verdict = await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items) {
-            applyMultimodalVerdict(verdict, toGroupID: groupID)
-        }
+        let verdict = await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items)
+        guard !Task.isCancelled, !isDeleting, !isGrouping,
+              let verdict,
+              let latestGroup = groups.first(where: { $0.id == groupID }),
+              latestGroup.items.map(\.id) == currentGroup.items.map(\.id),
+              latestGroup.scoringMethod != .multimodalAI else { return }
+        applyMultimodalVerdict(verdict, toGroupID: groupID)
     }
 
-    private func applyMultimodalVerdict(_ verdict: PhotoAnalyzer.MultimodalGroupVerdict, toGroupID groupID: UUID) {
-        guard let idx = groups.firstIndex(where: { $0.id == groupID }) else { return }
+    func applyMultimodalVerdict(_ verdict: PhotoAnalyzer.MultimodalGroupVerdict, toGroupID groupID: UUID) {
+        guard !isDeleting, let idx = groups.firstIndex(where: { $0.id == groupID }) else { return }
         let group = groups[idx]
 
         if !verdict.areTrulySimilar {
@@ -538,7 +655,6 @@ final class ScanViewModel {
 
         var updatedGroup = group
         updatedGroup.scoringMethod = .multimodalAI
-        updatedGroup.aiReason = verdict.reason
 
         if let bestAssetID = verdict.bestAssetID,
            updatedGroup.items.contains(where: { $0.id == bestAssetID }) {
@@ -547,7 +663,7 @@ final class ScanViewModel {
 
             // Update marks in this group if the best keeper changed:
             // never mark the new best keeper or favorites; mark the old keeper if not a favorite.
-            if oldBestID != bestAssetID {
+            if oldBestID != bestAssetID && !manuallyEditedGroups.contains(groupID) {
                 markedForDeletion.remove(bestAssetID)
                 if let oldItem = updatedGroup.items.first(where: { $0.id == oldBestID }), !oldItem.isFavorite {
                     markedForDeletion.insert(oldBestID)
@@ -572,40 +688,98 @@ final class ScanViewModel {
 
     // MARK: - Marking
 
+    func selectAllRecommended() {
+        guard !isDeleting, !isGrouping, !isRunningMultimodalAI else { return }
+        manuallyEditedGroups = []
+        markedForDeletion = Self.defaultMarks(for: groups)
+    }
+
+    func clearAllMarks() {
+        guard !isDeleting, !isGrouping, !isRunningMultimodalAI else { return }
+        manuallyEditedGroups = Set(groups.map(\.id))
+        markedForDeletion = []
+    }
+
     /// Toggles a photo between keep and delete. Refuses to mark the last
     /// remaining keeper in a group, so a group can never be wiped out entirely.
     func toggleMark(_ item: GroupItem, in group: SimilarGroup) {
-        if markedForDeletion.contains(item.id) {
+        updateMark(item, in: group, keep: false)
+    }
+
+    /// Record a manual decision even when the current recommendation already keeps this photo.
+    func keepPhoto(_ item: GroupItem, in group: SimilarGroup) {
+        updateMark(item, in: group, keep: true)
+    }
+
+    private func updateMark(_ item: GroupItem, in group: SimilarGroup, keep: Bool) {
+        guard !isDeleting, !isGrouping else { return }
+        guard let group = groups.first(where: { $0.id == group.id }),
+              let item = group.items.first(where: { $0.id == item.id }) else { return }
+        if keep || markedForDeletion.contains(item.id) {
             markedForDeletion.remove(item.id)
+            manuallyEditedGroups.insert(group.id)
         } else {
+            guard !item.isFavorite else { return }
             let otherKeepers = group.items.filter {
                 $0.id != item.id && !markedForDeletion.contains($0.id)
             }
             guard !otherKeepers.isEmpty else { return }
             markedForDeletion.insert(item.id)
+            manuallyEditedGroups.insert(group.id)
         }
     }
 
     // MARK: - Deleting
 
+    func canConfirmSelection(_ expected: Set<String>, current: Set<String>) -> Bool {
+        guard !expected.isEmpty, !isDeleting else { return false }
+        guard !isGrouping, !isRunningMultimodalAI else {
+            errorMessage = "Photo groups are being updated. Review your selection when the update finishes."
+            return false
+        }
+        guard expected == current else {
+            errorMessage = "Selection changed. Review your selection again."
+            return false
+        }
+        return true
+    }
+
     /// Deletes marked photos (all groups, or just one group).
     /// iOS shows its own confirmation, and deleted photos go to Recently Deleted.
-    func deleteMarked(in group: SimilarGroup? = nil) async {
-        guard !isDeleting else { return }
+    func deleteMarked(in group: SimilarGroup? = nil, expectedIDs: Set<String>) async {
+        #if DEBUG && targetEnvironment(simulator)
+        guard !groups.flatMap(\.items).contains(where: { $0.asset is PreviewAsset }) else { return }
+        #endif
 
         let ids: Set<String>
         if let group {
-            ids = Set(group.items.map(\.id)).intersection(markedForDeletion)
+            guard let currentGroup = groups.first(where: { $0.id == group.id }) else {
+                errorMessage = "This group has changed. Review your selection again."
+                return
+            }
+            ids = Set(currentGroup.items.map(\.id)).intersection(markedForDeletion)
         } else {
             ids = markedForDeletion
         }
-        guard !ids.isEmpty else { return }
+        guard canConfirmSelection(expectedIDs, current: ids) else { return }
+        // Revalidate current groups before submitting the exact confirmed selection.
+        guard groups.allSatisfy({ group in
+            group.items.contains { !ids.contains($0.id) } &&
+            !group.items.contains { ids.contains($0.id) && $0.isFavorite }
+        }) else {
+            errorMessage = "Selection changed or contains protected photos. Review your selection again."
+            return
+        }
 
         let assetsToDelete = groups
             .flatMap(\.items)
             .filter { ids.contains($0.id) }
             .map(\.asset)
 
+        guard Set(assetsToDelete.map(\.localIdentifier)) == ids else {
+            errorMessage = "Selection changed. Review your selection again."
+            return
+        }
         isDeleting = true
         defer { isDeleting = false }
 
@@ -615,11 +789,13 @@ final class ScanViewModel {
             AppLog.deletion.notice("Successfully deleted \(ids.count) photo(s)")
             deletedTotal += ids.count
             removeFromState(ids: ids)
+            deletionOutcome = .movedToRecentlyDeleted(ids.count)
         } catch {
             let nsError = error as NSError
             let cancelled = nsError.domain == PHPhotosErrorDomain
                 && nsError.code == PHPhotosError.Code.userCancelled.rawValue
             if cancelled {
+                deletionOutcome = .cancelled
                 AppLog.deletion.notice("User cancelled PhotoKit delete dialog")
             } else {
                 AppLog.deletion.error("Failed to delete \(ids.count) photo(s): \(error.localizedDescription, privacy: .public)")

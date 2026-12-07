@@ -78,23 +78,20 @@ Only display storage savings when reliably calculated. Preserve scan counts, ski
 └──────────────────────────────┘
 ```
 
-## 4. Photo comparison
+## 4. Group detail
 ```text
 ┌──────────────────────────────┐
 │ ‹ Results     Group 1        │
-│ ┌────────────┬─────────────┐ │
-│ │   Photo A  │   Photo B   │ │
-│ │ Recommended│             │ │
-│ │ Keep   ✓   │ Mark    ○   │ │
-│ └────────────┴─────────────┘ │
-│ [ Other group thumbnails ]   │
 │ Recommendation reason        │
-│ Tap a photo to inspect       │
+│ [ Photo A · Suggested keep ] │
+│ [ Mark for deletion        ] │
+│ [ Photo B · Marked         ] │
+│ [ Keep                     ] │
 │                              │
-│ [ Review selected photos   ] │
+│ [ Delete N in this group   ] │
 └──────────────────────────────┘
 ```
-Recommendation is advisory. Protect favorites according to preferences, prevent marking the final keeper, allow zoom and manual selection. Require native PhotoKit deletion confirmation; no automatic deletion.
+Recommendation is advisory. An optional **Compare photos** sheet opens on the suggested keeper. It shows one photo at a time with previous/next, pinch and button zoom, recommendation and selection status, and **Keep this photo**. Switching photos resets zoom. Use a single column of photo cards with explicit marking controls. Disable marking for favorites and the final keeper. At accessibility text sizes, stack badges and put the action below photo metadata. Group deletion requires both in-app and native PhotoKit confirmation.
 
 ## Design tokens
 | Token | Light | Dark |
@@ -110,7 +107,11 @@ SF Pro, SF Symbols, 20pt card radius, 16pt button radius, 20pt page padding. Sup
 
 ## Acceptance checks
 - Home and scanning: verify existing implementation against wireframes.
-- Results and comparison: implement and test both populated and empty states.
+- Results and group detail: verify populated and empty results and the accessibility layout of photo cards.
 - Verify permissions, cancellation, favorite protection, last-keeper protection and real progress.
 - Validate on light/dark appearance and physical device.
 - Wireframes are conceptual text layouts, not pixel-perfect mockups.
+
+## Match style in Settings
+
+Show the active label above a capsule with three stops and its description below. The selected stop uses the sage accent and a ring. A drag previews the style while moving and commits on release; each stop also responds to a tap. The time window is a separate setting.
