@@ -13,6 +13,7 @@ Help users rapidly find similar photos and keep what matters. Native iPhone expe
 | SC-04 | Initial groups and scoring ready before results. Brief completion state; respect Reduce Motion and differentiate all-skipped/empty outcomes. |
 | AI-01 | Recommend a quality keeper per similar group using local Vision; optional multimodal Apple Intelligence default on when supported, clear unavailable state and manual opt-out. Fallback works without multimodal capability. |
 | AI-02 | Background AI can refine recommendations and safely remove false-positive groups; manual keep/delete decisions take precedence over recommendation changes. No automatic deletion. Display recommendations as advisory and omit unverified reasons. |
+| AI-03 | Let users request continued execution for the current on-device verification pass. Report real processed-group progress, retain the cursor during in-session pauses and handle denial, expiration and manual resume. Deletion still requires foreground review and confirmation. |
 | RV-01 | Show summary metrics, actual groups, recommendation indicators, marked group filter, settings/rescan and useful empty/partial states. |
 | RV-02 | Direct Delete N marked photos plus optional Review selected photos. User can keep any marked photo, disregard the recommendation and retain multiple photos; no need to visit every group. |
 | RV-03 | Select all recommended and clear all; disclose intentional reset of manual marks on regroup/settings changes or reapplying recommendations. |
@@ -32,7 +33,7 @@ Help users rapidly find similar photos and keep what matters. Native iPhone expe
 ## Physical-device acceptance checklist
 - Authorized, limited and denied permissions; changing access and returning to app.
 - Empty, all-skipped, mixed local/iCloud library, large photo library and real scan cancellation/restart.
-- Compare actual counts with known fixture/photo counts. AI unavailable and supported; manual opt-out; background AI pause and manual selection preservation.
+- Compare actual counts with known fixture/photo counts. AI unavailable and supported; manual opt-out; AI pause, resume at the next unfinished group, switching apps, screen lock, Live Activity cancellation, and manual selection preservation. Compare counters before and after the background period.
 - Clear all and reselect; compare photos, pinch/pan and use zoom buttons, keep multiple photos, protect favorites and the final keeper, and verify that changing photos resets zoom.
 - On a disposable test library only: cancel app confirmation and native iOS confirmation; successful group and bulk deletion; failure/error handling; no duplicate request; large-selection performance and counts. Do not use irreplaceable personal photos for destructive testing.
 - Home Screen icon in supported appearance modes, light/dark UI, VoiceOver, Dynamic Type, Reduce Motion and small-screen layouts.

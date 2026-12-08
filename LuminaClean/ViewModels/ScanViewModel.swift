@@ -1,7 +1,9 @@
+import BackgroundTasks
 import Observation
 import os
 import Photos
 import SwiftUI
+import UIKit
 
 @MainActor
 @Observable
@@ -39,6 +41,13 @@ final class ScanViewModel {
     private(set) var aiReviewedCount = 0
     private(set) var aiTotalGroups = 0
     private(set) var aiFilteredCount = 0
+    private(set) var backgroundReviewStatus: String?
+    private(set) var isBackgroundReviewRequested = false
+
+    var canResumeMultimodalReview: Bool {
+        isMultimodalActive && !isRunningMultimodalAI && !isGrouping && !isDeleting
+            && aiReviewedCount < aiTotalGroups
+    }
 
     var preferMultimodalAI = true {
         didSet {
@@ -48,8 +57,6 @@ final class ScanViewModel {
                 if isMultimodalActive {
                     startMultimodalReviewPass()
                 } else {
-                    aiReviewTask?.cancel()
-                    isRunningMultimodalAI = false
                     regroup(debounce: false)
                 }
             }
@@ -103,6 +110,9 @@ final class ScanViewModel {
     @ObservationIgnored private var scanGeneration = UUID()
     @ObservationIgnored private var regroupTask: Task<Void, Never>?
     @ObservationIgnored private var aiReviewTask: Task<Void, Never>?
+    @ObservationIgnored private var aiReviewGroupIDs: [UUID] = []
+    @ObservationIgnored private var backgroundReviewIdentifier: String?
+    @ObservationIgnored private var backgroundReviewTask: BGTask?
 
     init(
         photoLibrary: any PhotoLibraryServicing = PhotoLibraryService(),
@@ -196,8 +206,6 @@ final class ScanViewModel {
         AppLog.scan.notice("startScan tapped (includeScreenshots=\(self.includeScreenshots), threshold=\(self.threshold, format: .fixed(precision: 2)), window=\(self.timeWindow.rawValue, privacy: .public), multimodalActive=\(self.isMultimodalActive))")
         scanTask?.cancel()
         regroupTask?.cancel()
-        aiReviewTask?.cancel()
-        isRunningMultimodalAI = false
         scanGeneration = UUID()
         let generation = scanGeneration
         resetScanState()
@@ -213,12 +221,14 @@ final class ScanViewModel {
         scanTask?.cancel()
         scanTask = nil
         regroupTask?.cancel()
-        aiReviewTask?.cancel()
         resetScanState()
         phase = .idle
     }
 
     private func resetScanState() {
+        stopMultimodalReview()
+        aiReviewGroupIDs = []
+        backgroundReviewStatus = nil
         progress = 0
         scannedCount = 0
         totalCount = 0
@@ -245,8 +255,8 @@ final class ScanViewModel {
 
     func cancelMultimodalReview() {
         AppLog.ai.notice("User paused multimodal AI review at \(self.aiReviewedCount)/\(self.aiTotalGroups)")
-        aiReviewTask?.cancel()
-        isRunningMultimodalAI = false
+        stopMultimodalReview()
+        backgroundReviewStatus = nil
     }
 
     func recheckPermissionIfNeeded() {
@@ -453,9 +463,12 @@ final class ScanViewModel {
     func regroup(debounce: Bool = true) {
         guard !isDeleting else { return }
         regroupTask?.cancel()
-        aiReviewTask?.cancel()
-        isRunningMultimodalAI = false
+        stopMultimodalReview()
+        aiReviewGroupIDs = []
+        aiReviewedCount = 0
+        aiTotalGroups = 0
         aiFilteredCount = 0
+        backgroundReviewStatus = nil
 
         // Favorites never take part in comparison when "Skip favorites" is on
         // (also catches photos favorited after they were scanned).
@@ -584,44 +597,140 @@ final class ScanViewModel {
     // MARK: - Multimodal Apple Intelligence Review
 
     func startMultimodalReviewPass() {
-        aiReviewTask?.cancel()
-        guard isMultimodalActive, !isDeleting else { return }
+        stopMultimodalReview()
+        guard isMultimodalActive, !isDeleting, !isGrouping else { return }
 
-        let targetGroupIDs = groups
+        aiReviewGroupIDs = groups
             .filter { $0.scoringMethod != .multimodalAI }
             .map(\.id)
-        guard !targetGroupIDs.isEmpty else { return }
-
-        isRunningMultimodalAI = true
         aiReviewedCount = 0
-        aiTotalGroups = targetGroupIDs.count
+        aiTotalGroups = aiReviewGroupIDs.count
+        resumeMultimodalReview()
+    }
+
+    func resumeMultimodalReview() {
+        guard canResumeMultimodalReview else { return }
+        backgroundReviewStatus = nil
+        isRunningMultimodalAI = true
+        let remainingIDs = aiReviewGroupIDs.dropFirst(aiReviewedCount)
         let analyzer = self.analyzer
 
-        AppLog.ai.notice("Starting Apple Intelligence multimodal review for \(targetGroupIDs.count) group(s)")
-
         aiReviewTask = Task {
-            for groupID in targetGroupIDs {
-                if Task.isCancelled { return }
-                guard let currentGroup = self.groups.first(where: { $0.id == groupID }) else {
-                    self.aiReviewedCount += 1
-                    continue
-                }
-                if currentGroup.scoringMethod == .multimodalAI {
-                    self.aiReviewedCount += 1
-                    continue
-                }
-
-                let verdict = await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items)
+            for groupID in remainingIDs {
                 guard !Task.isCancelled else { return }
-                if let verdict {
-                    self.applyMultimodalVerdict(verdict, toGroupID: groupID)
+                if let group = self.groups.first(where: { $0.id == groupID }),
+                   group.scoringMethod != .multimodalAI {
+                    let verdict = await analyzer.reviewGroupWithMultimodalAI(items: group.items)
+                    guard !Task.isCancelled else { return }
+                    if let verdict {
+                        self.applyMultimodalVerdict(verdict, toGroupID: groupID)
+                    } else if self.isBackgroundReviewRequested && UIApplication.shared.applicationState == .background {
+                        self.interruptBackgroundReview()
+                        return
+                    }
                 }
 
                 self.aiReviewedCount += 1
+                self.reportBackgroundReviewProgress()
             }
 
             self.isRunningMultimodalAI = false
-            AppLog.ai.notice("Multimodal AI pass finished (reviewed=\(self.aiReviewedCount)/\(self.aiTotalGroups), falsePositivesRemoved=\(self.aiFilteredCount))")
+            self.aiReviewTask = nil
+            self.backgroundReviewStatus = nil
+            self.finishBackgroundReview(success: true)
+            AppLog.ai.notice("Multimodal AI pass finished (processed=\(self.aiReviewedCount)/\(self.aiTotalGroups), falsePositivesRemoved=\(self.aiFilteredCount))")
+        }
+    }
+
+    private func stopMultimodalReview() {
+        aiReviewTask?.cancel()
+        aiReviewTask = nil
+        isRunningMultimodalAI = false
+        finishBackgroundReview(success: false)
+    }
+
+    @available(iOS 26.0, *)
+    func requestBackgroundMultimodalReview() {
+        guard isRunningMultimodalAI, !isBackgroundReviewRequested,
+              UIApplication.shared.applicationState == .active,
+              let bundleID = Bundle.main.bundleIdentifier else { return }
+
+        let identifier = "\(bundleID).ai-review.\(UUID().uuidString)"
+        let scheduler = BGTaskScheduler.shared
+        let registered = scheduler.register(forTaskWithIdentifier: identifier, using: .main) { [weak self] task in
+            Task { @MainActor in
+                guard let self, let continuedTask = task as? BGContinuedProcessingTask,
+                      self.backgroundReviewIdentifier == identifier,
+                      self.isRunningMultimodalAI else {
+                    task.setTaskCompleted(success: false)
+                    return
+                }
+                self.attachBackgroundReview(continuedTask, identifier: identifier)
+            }
+        }
+        guard registered else {
+            backgroundReviewStatus = "Background verification is unavailable. Keep LuminaClean open to continue."
+            AppLog.ai.error("Failed to register continued AI verification")
+            return
+        }
+
+        let request = BGContinuedProcessingTaskRequest(
+            identifier: identifier,
+            title: "Verifying similar photos",
+            subtitle: "Checking on your iPhone"
+        )
+        request.strategy = .fail
+
+        do {
+            try scheduler.submit(request)
+            backgroundReviewIdentifier = identifier
+            isBackgroundReviewRequested = true
+            backgroundReviewStatus = "Waiting for iOS to allow background verification…"
+            AppLog.ai.notice("Requested continued AI verification")
+        } catch {
+            backgroundReviewStatus = "iOS couldn’t start background verification. Keep LuminaClean open to continue."
+            AppLog.ai.error("Continued AI verification submission failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    @available(iOS 26.0, *)
+    private func attachBackgroundReview(_ task: BGContinuedProcessingTask, identifier: String) {
+        backgroundReviewTask = task
+        task.expirationHandler = { [weak self] in
+            Task { @MainActor in
+                guard let self, self.backgroundReviewIdentifier == identifier else { return }
+                self.interruptBackgroundReview()
+            }
+        }
+        reportBackgroundReviewProgress()
+        backgroundReviewStatus = "iOS is allowing this verification to continue in the background."
+        AppLog.ai.notice("iOS started continued AI verification at \(self.aiReviewedCount)/\(self.aiTotalGroups)")
+    }
+
+    private func reportBackgroundReviewProgress() {
+        if #available(iOS 26.0, *), let task = backgroundReviewTask as? BGContinuedProcessingTask {
+            task.progress.totalUnitCount = Int64(aiTotalGroups)
+            task.progress.completedUnitCount = Int64(aiReviewedCount)
+        }
+    }
+
+    private func interruptBackgroundReview() {
+        AppLog.ai.notice("Continued AI verification interrupted at \(self.aiReviewedCount)/\(self.aiTotalGroups)")
+        stopMultimodalReview()
+        backgroundReviewStatus = "Background verification paused. Resume to continue from here."
+    }
+
+    private func finishBackgroundReview(success: Bool) {
+        let task = backgroundReviewTask
+        let identifier = backgroundReviewIdentifier
+        backgroundReviewTask = nil
+        backgroundReviewIdentifier = nil
+        isBackgroundReviewRequested = false
+        if let task {
+            task.expirationHandler = nil
+            task.setTaskCompleted(success: success)
+        } else if let identifier {
+            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: identifier)
         }
     }
 

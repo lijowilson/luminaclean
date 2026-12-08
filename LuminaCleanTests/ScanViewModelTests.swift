@@ -297,6 +297,44 @@ struct ScanViewModelTests {
     }
 
     #if DEBUG && targetEnvironment(simulator)
+    @Test("Paused AI verification resumes with the unfinished group and preserves progress")
+    func pausedVerificationResumesFromCheckpoint() async throws {
+        let probe = ReviewPauseProbe()
+        let vm = ScanViewModel(
+            photoLibrary: MockPhotoLibraryService(),
+            analyzer: PausingReviewAnalyzer(probe: probe),
+            multimodalSupport: .available
+        )
+        vm.configureVisualFixture("populated")
+        vm.startMultimodalReviewPass()
+
+        for _ in 0..<200 {
+            if await probe.attemptedIDs.count >= 2 { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        vm.cancelMultimodalReview()
+        let beforeResume = await probe.attemptedIDs
+        try #require(beforeResume.count == 2)
+        #expect(vm.aiReviewedCount == 1)
+        #expect(vm.aiTotalGroups == 3)
+        #expect(vm.canResumeMultimodalReview)
+
+        vm.resumeMultimodalReview()
+        for _ in 0..<200 {
+            if !vm.isRunningMultimodalAI { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+
+        let attempts = await probe.attemptedIDs
+        #expect(attempts == [
+            "preview-0-0", "preview-1-0", "preview-1-0", "preview-2-0"
+        ])
+        #expect(vm.aiReviewedCount == 3)
+        #expect(vm.aiTotalGroups == 3)
+        #expect(!vm.canResumeMultimodalReview)
+        #expect(!vm.isRunningMultimodalAI)
+    }
+
     @Test("Large selection can be cleared and restored without deleting photos")
     func largeSelectionReset() {
         let library = MockPhotoLibraryService()
@@ -460,3 +498,39 @@ private struct MatchingAnalyzer: PhotoAnalyzing, @unchecked Sendable {
 
     func reviewGroupWithMultimodalAI(items: [GroupItem]) async -> PhotoAnalyzer.MultimodalGroupVerdict? { nil }
 }
+
+
+#if DEBUG && targetEnvironment(simulator)
+private actor ReviewPauseProbe {
+    private(set) var attemptedIDs: [String] = []
+
+    func review(_ id: String) async -> PhotoAnalyzer.MultimodalGroupVerdict? {
+        attemptedIDs.append(id)
+        if attemptedIDs.count == 2 {
+            do {
+                try await Task.sleep(for: .seconds(30))
+            } catch {
+                return nil
+            }
+        }
+        return .init(areTrulySimilar: true, bestAssetID: id)
+    }
+}
+
+private struct PausingReviewAnalyzer: PhotoAnalyzing {
+    let probe: ReviewPauseProbe
+
+    func analyze(_ asset: PHAsset) async -> PhotoAnalyzer.AnalysisOutcome {
+        await MockPhotoAnalyzer().analyze(asset)
+    }
+
+    func evaluateQuality(for asset: PHAsset) async -> PhotoAnalyzer.QualityEvaluation {
+        await MockPhotoAnalyzer().evaluateQuality(for: asset)
+    }
+
+    func reviewGroupWithMultimodalAI(items: [GroupItem]) async -> PhotoAnalyzer.MultimodalGroupVerdict? {
+        guard let id = items.first?.id else { return nil }
+        return await probe.review(id)
+    }
+}
+#endif

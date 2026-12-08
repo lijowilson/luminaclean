@@ -27,6 +27,9 @@ Complete the scan-to-results transition, adaptive sage-green results, simple man
 
 For the current task queue and CI snapshot, see [PROJECT_STATUS.md](PROJECT_STATUS.md). For acceptance criteria, see [REQUIREMENTS.md](REQUIREMENTS.md). Remaining Phase 2 sequence: accessibility and regression review, CI performance optimization, physical-iPhone testing, sign-off. Do not begin Phase 3 implementation without explicit approval after market research.
 
+### Background verification follow-up
+- Continue an explicitly requested Apple Intelligence verification pass where iOS grants runtime. Validate app switching, locking the iPhone and cancellation. Resume from the last processed group in the current scan session after interruption. Persisting a scan across launches remains Phase 6 work.
+
 ## Phase 3 — Advanced photo intelligence
 **On hold pending market research and value proposition validation.**
 - Evaluate side-by-side comparison, synchronized zoom and deeper inspection if research demonstrates demand beyond the optional Phase 2 comparison sheet.
