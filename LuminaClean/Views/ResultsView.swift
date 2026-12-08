@@ -388,13 +388,20 @@ struct GroupRow: View {
             }
 
             HStack {
-                Label("Suggested keep", systemImage: "checkmark.circle")
-                    .foregroundStyle(AppTheme.accent)
+                let aiSuggestedKeeper = group.aiRecommendedKeeperID == group.bestID && group.isAIVerified
+                Label(aiSuggestedKeeper ? "AI suggested keep" : "Suggested keep",
+                      systemImage: aiSuggestedKeeper ? "sparkles" : "checkmark.circle")
+                    .foregroundStyle(aiSuggestedKeeper ? AppTheme.ai : AppTheme.accent)
                 Spacer()
                 Text("\(vm.markedCount(in: group)) marked")
                     .foregroundStyle(.secondary)
             }
             .font(.footnote)
+            if group.isAIVerified {
+                Label("AI verified", systemImage: "sparkles")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(AppTheme.ai)
+            }
         }
         .padding(.vertical, 4)
     }

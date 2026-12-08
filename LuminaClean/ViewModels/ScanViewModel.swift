@@ -151,7 +151,7 @@ final class ScanViewModel {
             progress = Double(scannedCount) / Double(totalCount)
             photosPerSecond = 267
             estimatedSecondsRemaining = 12
-        case "populated", "large-selection":
+        case "populated", "unverified-results", "large-selection":
             phase = .results
             totalCount = 120
             scannedCount = 120
@@ -163,6 +163,9 @@ final class ScanViewModel {
                     GroupItem(asset: PreviewAsset("preview-\(index)-\(item)"), score: Double(3 - item) / 3)
                 }
                 return SimilarGroup(items: items, bestID: items[0].id)
+            }
+            if fixture == "populated", let group = groups.first {
+                applyMultimodalVerdict(.init(areTrulySimilar: true, bestAssetID: group.bestID), toGroupID: group.id)
             }
             markedForDeletion = Self.defaultMarks(for: groups)
         case "all-skipped":
@@ -764,11 +767,13 @@ final class ScanViewModel {
 
         var updatedGroup = group
         updatedGroup.scoringMethod = .multimodalAI
+        updatedGroup.aiRecommendedKeeperID = nil
 
         if let bestAssetID = verdict.bestAssetID,
            updatedGroup.items.contains(where: { $0.id == bestAssetID }) {
             let oldBestID = updatedGroup.bestID
             updatedGroup.bestID = bestAssetID
+            updatedGroup.aiRecommendedKeeperID = bestAssetID
 
             // Update marks in this group if the best keeper changed:
             // never mark the new best keeper or favorites; mark the old keeper if not a favorite.
@@ -922,6 +927,7 @@ final class ScanViewModel {
             group.items.removeAll { ids.contains($0.id) }
             guard group.items.count >= 2 else { continue }
             if !group.items.contains(where: { $0.id == group.bestID }) {
+                group.aiRecommendedKeeperID = nil
                 group.bestID = (group.items.max { $0.score < $1.score } ?? group.items[0]).id
             }
             updated.append(group)

@@ -40,6 +40,7 @@ struct AssetThumbnail: View {
 struct PhotoCard: View {
     let item: GroupItem
     let isBest: Bool
+    let isAISuggestedKeeper: Bool
     let isMarked: Bool
     let canToggle: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -58,7 +59,11 @@ struct PhotoCard: View {
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
                     : AnyLayout(HStackLayout(spacing: 6))
                 badgeLayout {
-                    if isBest { badge("Suggested keep", "star.fill", AppTheme.success) }
+                    if isAISuggestedKeeper {
+                        badge("AI suggested keep", "sparkles", AppTheme.ai)
+                    } else if isBest {
+                        badge("Suggested keep", "star.fill", AppTheme.success)
+                    }
                     if item.isFavorite { badge("Favorite", "heart.fill", AppTheme.favorite) }
                     if isMarked { badge("Will delete", "trash.fill", AppTheme.destructive) }
                 }

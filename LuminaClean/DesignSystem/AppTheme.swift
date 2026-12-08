@@ -17,9 +17,6 @@ enum AppTheme {
     static let orbGlow = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark ? UIColor(red: 0.40, green: 0.95, blue: 0.64, alpha: 1) : UIColor(red: 0.24, green: 0.69, blue: 0.43, alpha: 1)
     })
-    static var orbGradient: AngularGradient {
-        AngularGradient(colors: [orbGlow, accent, orbGlow, accent], center: .center)
-    }
 
     // Semantic system colors retain the existing appearance.
     static let success = Color.green

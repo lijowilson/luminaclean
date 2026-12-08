@@ -305,7 +305,7 @@ struct ScanViewModelTests {
             analyzer: PausingReviewAnalyzer(probe: probe),
             multimodalSupport: .available
         )
-        vm.configureVisualFixture("populated")
+        vm.configureVisualFixture("unverified-results")
         vm.startMultimodalReviewPass()
 
         for _ in 0..<200 {
@@ -423,6 +423,32 @@ struct ScanViewModelTests {
         vm.skipFavorites = favoriteID == nil
         await vm.startScan().value
         return (vm, library, try #require(vm.groups.first))
+    }
+
+    @Test("AI keeper badge follows the selected photo and never transfers to a fallback keeper")
+    func aiKeeperBadgeTracksActualRecommendation() async throws {
+        let (vm, _, group) = try await scanDeletionGroup()
+        let selected = try #require(group.items.last)
+
+        #expect(!group.isAIVerified)
+        #expect(!group.isAISuggestedKeeper(selected))
+
+        vm.applyMultimodalVerdict(.init(areTrulySimilar: true, bestAssetID: nil), toGroupID: group.id)
+        let groupWithoutPick = try #require(vm.groups.first)
+        #expect(groupWithoutPick.isAIVerified)
+        #expect(!groupWithoutPick.items.contains(where: groupWithoutPick.isAISuggestedKeeper))
+
+        vm.applyMultimodalVerdict(.init(areTrulySimilar: true, bestAssetID: selected.id), toGroupID: group.id)
+        let verified = try #require(vm.groups.first)
+        #expect(verified.items.filter(verified.isAISuggestedKeeper).map(\.id) == [selected.id])
+
+        vm.clearAllMarks()
+        vm.toggleMark(selected, in: verified)
+        await vm.deleteMarked(in: verified, expectedIDs: [selected.id])
+        let updated = try #require(vm.groups.first)
+        #expect(updated.items.count == 2)
+        #expect(updated.aiRecommendedKeeperID == nil)
+        #expect(!updated.items.contains(where: updated.isAISuggestedKeeper))
     }
 
     @Test("Confirmation rejects changed selections and submits only reconfirmed IDs")

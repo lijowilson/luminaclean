@@ -13,7 +13,13 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.5.0, build 9 — 2026-12-07
+## Current version — 1.6.0, build 10 — 2026-12-09
+
+- Unreleased scan and results update. Added an organic, in-and-out green aura around real scan progress and fixed overlapping scan messages.
+- Restored AI verified groups and AI-suggested keeper labels. Added regression coverage for missing recommendations and fallback keepers after deletion.
+- Xcode CI and physical iPhone validation pending.
+
+## 1.5.0, build 9 — 2026-12-07
 
 - Unreleased background verification follow-up. Optional continued processing for the current Apple Intelligence pass, with system progress and in-session resume. Regression covers resuming from the unfinished group.
 - [1b1efa5](https://github.com/lijowilson/luminaclean/commit/1b1efa52950b68adb877fbe1ef601808fb7e417e) passed [CI #39](https://github.com/lijowilson/luminaclean/actions/runs/47749324373): Xcode build, 21 simulator tests and preview capture and upload. Physical iPhone validation pending. Progress remains in memory during the current scan session.
