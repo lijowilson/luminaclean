@@ -16,7 +16,7 @@ Increment the build number monotonically for every new versioned app change. No 
 ## Current version — 1.6.1, build 11 — 2026-12-09
 
 - Unreleased background verification fix. Apple Intelligence rate limits can trigger one short retry. If interrupted, the app retains the unfinished group and can resume when it returns to the foreground.
-- Replaced the unsupported favorites symbol with a filled heart. Added a simulator regression for rate-limit recovery and preserving the progress cursor. CI and physical iPhone validation pending.
+- Replaced the unsupported favorites symbol with a filled heart. Added a simulator regression for rate-limit recovery and preserving the progress cursor. [c2aa5fb](https://github.com/lijowilson/luminaclean/commit/c2aa5fb25e441d687db33dcb2ebfa86a4a468245) passed [CI](https://github.com/lijowilson/luminaclean/actions/runs/48273694363), including the new rate-limit regression and visual preview capture. Physical iPhone validation remains pending.
 
 ## 1.6.0, build 10 — 2026-12-09
 
