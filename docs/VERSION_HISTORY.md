@@ -17,7 +17,7 @@ Increment the build number monotonically for every new versioned app change. No 
 
 - Unreleased scan and results update. Added an organic, in-and-out green aura around real scan progress and fixed overlapping scan messages.
 - Restored AI verified groups and AI-suggested keeper labels. Added regression coverage for missing recommendations and fallback keepers after deletion.
-- Xcode CI and physical iPhone validation pending.
+- [91f3236](https://github.com/lijowilson/luminaclean/commit/91f3236291ebc88800f9084116b940315cf1ee4b) passed [CI #40](https://github.com/lijowilson/luminaclean/actions/runs/48190678400): Xcode build, all 22 simulator tests, and light and dark scan videos and screenshots. Physical iPhone validation pending.
 
 ## 1.5.0, build 9 — 2026-12-07
 
