@@ -16,7 +16,7 @@ Increment the build number monotonically for every new versioned app change. No 
 ## Current version — 1.7.0, build 13 — 2026-12-09
 
 - Unreleased background inference capability fix. Added the iOS Background Inference entitlement to the app target and use the continued-task queue strategy when iOS cannot start the task immediately.
-- No simulator result proves the signed provisioning profile contains the entitlement. Apple Intelligence may still throttle or terminate background work; signed iPhone validation is pending. Latest applicable CI before this change: [run 48278220498](https://github.com/lijowilson/luminaclean/actions/runs/48278220498).
+- [CI run #44](https://github.com/lijowilson/luminaclean/actions/runs/48395442227) passed the Xcode build, all 24 Swift Testing cases and visual preview capture/upload for [a2b037e](https://github.com/lijowilson/luminaclean/commit/a2b037e6a0ceb13daf4f41a6479f9f0d50f249a5). No simulator result proves the signed provisioning profile contains the entitlement. Apple Intelligence may still throttle or terminate background work; signed iPhone validation is pending.
 
 ## 1.6.2, build 12 — 2026-12-09
 
