@@ -457,7 +457,7 @@ struct ScanViewModelTests {
         let allAttempts = await probe.attemptedIDs
         #expect(allAttempts == ["preview-1-0", "preview-0-0", "preview-2-0"])
         #expect(vm.aiReviewedCount == 3)
-        #expect(vm.groups.allSatisfy(\.isAIVerified))
+        #expect(vm.groups.allSatisfy { $0.isAIVerified })
     }
 
     #endif
