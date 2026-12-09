@@ -1,3 +1,4 @@
+import Foundation
 import Photos
 import Testing
 import UIKit
@@ -319,6 +320,9 @@ struct ScanViewModelTests {
         #expect(vm.aiTotalGroups == 3)
         #expect(vm.canResumeMultimodalReview)
 
+        vm.resumeVerificationAfterForegrounding()
+        #expect(!vm.isRunningMultimodalAI)
+
         vm.resumeMultimodalReview()
         for _ in 0..<200 {
             if !vm.isRunningMultimodalAI { break }
@@ -349,6 +353,39 @@ struct ScanViewModelTests {
         #expect(vm.groups.allSatisfy { !vm.markedForDeletion.contains($0.bestID) })
         #expect(library.deletedAssetIDs.isEmpty)
     }
+    @Test("Rate-limited AI verification picks up the unfinished group on foregrounding")
+    func rateLimitedVerificationResumesOnForeground() async throws {
+        let probe = ReviewPauseProbe(rateLimitSecondAttempt: true)
+        let vm = ScanViewModel(
+            photoLibrary: MockPhotoLibraryService(),
+            analyzer: PausingReviewAnalyzer(probe: probe),
+            multimodalSupport: .available
+        )
+        vm.configureVisualFixture("unverified-results")
+        vm.startMultimodalReviewPass()
+
+        for _ in 0..<200 {
+            if !vm.isRunningMultimodalAI { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let attemptsBeforeResume = await probe.attemptedIDs
+        #expect(attemptsBeforeResume == ["preview-0-0", "preview-1-0"])
+        #expect(vm.aiReviewedCount == 1)
+        try #require(vm.canResumeMultimodalReview)
+
+        vm.resumeVerificationAfterForegrounding()
+        for _ in 0..<200 {
+            if !vm.isRunningMultimodalAI { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let attemptsAfterResume = await probe.attemptedIDs
+        #expect(attemptsAfterResume == [
+            "preview-0-0", "preview-1-0", "preview-1-0", "preview-2-0"
+        ])
+        #expect(vm.aiReviewedCount == 3)
+        #expect(!vm.canResumeMultimodalReview)
+    }
+
     #endif
 
     @Test("Favorites cannot be manually marked")
@@ -528,11 +565,19 @@ private struct MatchingAnalyzer: PhotoAnalyzing, @unchecked Sendable {
 
 #if DEBUG && targetEnvironment(simulator)
 private actor ReviewPauseProbe {
+    private let rateLimitSecondAttempt: Bool
     private(set) var attemptedIDs: [String] = []
 
-    func review(_ id: String) async -> PhotoAnalyzer.MultimodalGroupVerdict? {
+    init(rateLimitSecondAttempt: Bool = false) {
+        self.rateLimitSecondAttempt = rateLimitSecondAttempt
+    }
+
+    func review(_ id: String) async throws(PhotoAnalyzer.MultimodalReviewError) -> PhotoAnalyzer.MultimodalGroupVerdict? {
         attemptedIDs.append(id)
         if attemptedIDs.count == 2 {
+            if rateLimitSecondAttempt {
+                throw .rateLimited(resetDate: Date().addingTimeInterval(60))
+            }
             do {
                 try await Task.sleep(for: .seconds(30))
             } catch {
@@ -554,9 +599,9 @@ private struct PausingReviewAnalyzer: PhotoAnalyzing {
         await MockPhotoAnalyzer().evaluateQuality(for: asset)
     }
 
-    func reviewGroupWithMultimodalAI(items: [GroupItem]) async -> PhotoAnalyzer.MultimodalGroupVerdict? {
+    func reviewGroupWithMultimodalAI(items: [GroupItem]) async throws(PhotoAnalyzer.MultimodalReviewError) -> PhotoAnalyzer.MultimodalGroupVerdict? {
         guard let id = items.first?.id else { return nil }
-        return await probe.review(id)
+        return try await probe.review(id)
     }
 }
 #endif

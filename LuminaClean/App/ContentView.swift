@@ -32,6 +32,7 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 vm.refreshCapabilitiesOnForeground()
+                vm.resumeVerificationAfterForegrounding()
             }
         }
         .alert(

@@ -11,7 +11,7 @@ import FoundationModels
 protocol PhotoAnalyzing: Sendable {
     func analyze(_ asset: PHAsset) async -> PhotoAnalyzer.AnalysisOutcome
     func evaluateQuality(for asset: PHAsset) async -> PhotoAnalyzer.QualityEvaluation
-    func reviewGroupWithMultimodalAI(items: [GroupItem]) async -> PhotoAnalyzer.MultimodalGroupVerdict?
+    func reviewGroupWithMultimodalAI(items: [GroupItem]) async throws(PhotoAnalyzer.MultimodalReviewError) -> PhotoAnalyzer.MultimodalGroupVerdict?
 }
 
 /// Turns a PHAsset into a feature print (for similarity), scores photo quality using
@@ -215,12 +215,16 @@ final class PhotoAnalyzer: PhotoAnalyzing, @unchecked Sendable {
         }
     }
 
+    enum MultimodalReviewError: Error {
+        case rateLimited(resetDate: Date?)
+    }
+
     // MARK: - Stage 2B: Apple Intelligence Multimodal Group Verification (iOS 27+)
 
     /// Uses Apple's on-device multimodal `FoundationModels` LLM to inspect candidate photos
     /// side-by-side, verify whether they're genuinely near-duplicates, pick the best shot,
-    /// and explain why in one short sentence. Returns `nil` if unavailable or if inference fails.
-    func reviewGroupWithMultimodalAI(items: [GroupItem]) async -> MultimodalGroupVerdict? {
+    /// and retains the Vision fallback if no usable result is available.
+    func reviewGroupWithMultimodalAI(items: [GroupItem]) async throws(MultimodalReviewError) -> MultimodalGroupVerdict? {
         #if canImport(FoundationModels)
         if #available(iOS 27.0, *) {
             guard SystemLanguageModel.default.isAvailable else { return nil }
@@ -312,6 +316,10 @@ final class PhotoAnalyzer: PhotoAnalyzing, @unchecked Sendable {
                     areTrulySimilar: areSimilar,
                     bestAssetID: areSimilar ? chosenID : nil
                 )
+            } catch LanguageModelError.rateLimited(let limit) {
+                throw .rateLimited(resetDate: limit.resetDate)
+            } catch LanguageModelSession.GenerationError.rateLimited {
+                throw .rateLimited(resetDate: nil)
             } catch {
                 AppLog.ai.warning("Multimodal AI review failed (keeping Vision Aesthetics fallback): \(error.localizedDescription, privacy: .public)")
                 return nil

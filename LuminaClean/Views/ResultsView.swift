@@ -191,7 +191,7 @@ struct ResultsView: View {
                 metric("Skipped", vm.skippedCount)
             }
             if vm.favoritesExcludedCount > 0 {
-                Label("\(vm.favoritesExcludedCount) favorites protected", systemImage: "heart.shield")
+                Label("\(vm.favoritesExcludedCount) favorites protected", systemImage: "heart.fill")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
