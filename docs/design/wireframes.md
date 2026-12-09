@@ -40,7 +40,7 @@ Current implementation: hero, scan action, AI controls and advanced settings. Fa
 │ [       Cancel scan        ] │
 └──────────────────────────────┘
 ```
-Illustrative numbers only. Bind progress, counts, speed and ETA to real scan state. Rotate neutral contextual messages; never invent completed stages. Soft breathing glow; optional orbit animation must respect Reduce Motion. Cancellation must remain accessible.
+Illustrative numbers only. Bind progress, counts, speed and ETA to real scan state. Rotate neutral contextual messages; never invent completed stages. An organic green aura expands and draws inward around a steady percentage. Motion stops with Reduce Motion. Show one contextual message at a time. Cancellation must remain accessible.
 
 ## 3. Results — populated
 ```text
@@ -61,7 +61,7 @@ Illustrative numbers only. Bind progress, counts, speed and ETA to real scan sta
 │ [ Review marked photos     ] │
 └──────────────────────────────┘
 ```
-Only display storage savings when reliably calculated. Preserve scan counts, skipped photos, existing grouping controls and AI review status.
+Only display storage savings when reliably calculated. Preserve scan counts, skipped photos and grouping controls. Show AI verified with a sparkle icon on reviewed groups and identify the actual photo Apple Intelligence recommended.
 
 ### Empty results variant
 ```text

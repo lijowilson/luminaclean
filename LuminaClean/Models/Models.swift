@@ -60,6 +60,13 @@ struct SimilarGroup: Identifiable {
     var items: [GroupItem]
     var bestID: String
     var scoringMethod: ScoringMethod = .visionAesthetics
+    var aiRecommendedKeeperID: String?
+
+    var isAIVerified: Bool { scoringMethod == .multimodalAI }
+
+    func isAISuggestedKeeper(_ item: GroupItem) -> Bool {
+        isAIVerified && item.id == bestID && item.id == aiRecommendedKeeperID
+    }
 }
 
 /// Only photos taken within this window of each other are compared.

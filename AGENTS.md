@@ -4,9 +4,9 @@ Last consolidated: 2026-12-03. Applies to human and AI contributors, including a
 
 ## Start here
 1. Read [project status](docs/PROJECT_STATUS.md), [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md) [version history](docs/VERSION_HISTORY.md) and relevant design notes. Inspect actual source and current GitHub state; do not rely on chat summaries as evidence.
-2. Current authorized development branch: `feature/background-ai-verification`. Do not edit, merge into, or push to `main`, create or delete branches, or force-push without explicit owner approval. This restriction is for the current development phase; future changes require updated instructions.
+2. Current authorized development branch: `feature/scan-orb-pulse`. Do not edit, merge into, or push to `main`, create or delete branches, or force-push without explicit owner approval. This restriction is for the current development phase; future changes require updated instructions.
 3. Check remote head and latest applicable CI before changing code. Documentation-only commits may have no run; find the most recent code/workflow run in ancestry. Avoid pushing while CI is active because a new code push can cancel an existing run. Pure documentation changes are excluded by the workflow; verify that the diff contains only ignored paths. If work has advanced, reconcile instead of overwriting it.
-4. Work on the approved background verification follow-up, keep commits focused, and preserve existing working functionality. Do not implement Phase 3 or later without explicit approval. Market research may inform future proposals but is not implementation approval.
+4. Work on the approved scan aura and AI status follow-up, keep commits focused, and preserve existing working functionality. Do not implement Phase 3 or later without explicit approval. Market research may inform future proposals but is not implementation approval.
 5. Report exact branch, commit and CI URL/status, tests actually executed, known gaps and physical-device checks. Never label a queued build or uninspected artifact as passed. Update the status document after every change; use dated snapshots and live verification.
 
 ## Product principles

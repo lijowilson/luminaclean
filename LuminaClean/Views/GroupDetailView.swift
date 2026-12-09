@@ -44,6 +44,7 @@ struct GroupDetailView: View {
                     PhotoCard(
                         item: item,
                         isBest: item.id == group.bestID,
+                        isAISuggestedKeeper: group.isAISuggestedKeeper(item),
                         isMarked: vm.markedForDeletion.contains(item.id),
                         canToggle: !vm.isDeleting && !vm.isGrouping &&
                             (vm.markedForDeletion.contains(item.id) ||
@@ -99,12 +100,12 @@ struct GroupDetailView: View {
     private func aiBanner(for group: SimilarGroup) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Image(systemName: "sparkles")
-                    .foregroundStyle(group.scoringMethod == .multimodalAI ? AppTheme.ai : AppTheme.information)
-                Text("Suggested keeper")
+                Label(group.isAIVerified ? "AI verified" : "Suggested keeper",
+                      systemImage: group.isAIVerified ? "sparkles" : "star")
                     .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(group.isAIVerified ? AppTheme.ai : .primary)
                 Spacer()
-                if vm.multimodalSupport.isAvailable && group.scoringMethod != .multimodalAI {
+                if vm.multimodalSupport.isAvailable && !group.isAIVerified {
                     Button {
                         isVerifyingThisGroup = true
                         Task {
@@ -178,7 +179,10 @@ private struct PhotoComparisonView: View {
                 .id(item.id)
 
             VStack(spacing: 4) {
-                if item.id == group.bestID {
+                if group.isAISuggestedKeeper(item) {
+                    Label("AI suggested keeper", systemImage: "sparkles")
+                        .foregroundStyle(AppTheme.ai)
+                } else if item.id == group.bestID {
                     Label("Suggested keeper", systemImage: "star")
                 }
                 if item.isFavorite {

@@ -27,6 +27,9 @@ Complete the scan-to-results transition, adaptive sage-green results, simple man
 
 For the current task queue and CI snapshot, see [PROJECT_STATUS.md](PROJECT_STATUS.md). For acceptance criteria, see [REQUIREMENTS.md](REQUIREMENTS.md). Remaining Phase 2 sequence: accessibility and regression review, CI performance optimization, physical-iPhone testing, sign-off. Do not begin Phase 3 implementation without explicit approval after market research.
 
+### Scan and results display follow-up
+- Use a slow organic green aura around scan progress and display one scan status message at a time. Restore a visible AI verified label on completed Apple Intelligence groups and identify its specific suggested keeper.
+
 ### Background verification follow-up
 - Continue an explicitly requested Apple Intelligence verification pass where iOS grants runtime. Validate app switching, locking the iPhone and cancellation. Resume from the last processed group in the current scan session after interruption. Persisting a scan across launches remains Phase 6 work.
 

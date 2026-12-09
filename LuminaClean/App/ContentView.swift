@@ -323,6 +323,7 @@ private struct MatchStyleSelector: View {
 struct ScanningView: View {
     @Environment(ScanViewModel.self) private var vm
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var scanStarted = Date()
     let completed: Bool
     let onViewResults: (() -> Void)?
@@ -347,77 +348,42 @@ struct ScanningView: View {
         return ["Examining visual details…", "Checking photos for similarity…", "Processing photos privately…"]
     }
 
-    private var glow: Color { AppTheme.orbGlow }
-    private var ringGradient: AngularGradient { AppTheme.orbGradient }
+    private var animateAura: Bool { !reduceMotion && !completed && scenePhase == .active }
 
     var body: some View {
         VStack(spacing: 28) {
             Spacer()
 
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || completed)) { context in
-                let elapsed = max(0, context.date.timeIntervalSince(scanStarted))
-                let angle = reduceMotion ? 0 : elapsed * 90
-                let breath = reduceMotion || completed ? 0.0 : (1 + cos(elapsed * .pi)) / 2
-                ZStack {
-                    Circle()
-                        .fill(RadialGradient(colors: [glow.opacity(0.48 + breath * 0.16), glow.opacity(0.24), .clear], center: .center, startRadius: 65, endRadius: 126))
-                        .frame(width: 252, height: 252)
-                    Circle()
-                        .fill(RadialGradient(colors: [AppTheme.surface, glow.opacity(0.28), glow.opacity(0.62)], center: .init(x: 0.36, y: 0.30), startRadius: 8, endRadius: 118))
-                        .frame(width: 176, height: 176)
-                    Circle()
-                        .stroke(glow.opacity(0.45), lineWidth: 2)
-                        .frame(width: 190, height: 190)
-                        .blur(radius: 3)
-                    Circle()
-                        .stroke(glow.opacity(0.23), lineWidth: 8)
-                        .frame(width: 176, height: 176)
-                    Circle()
-                        .trim(from: 0, to: completed ? 1 : preparing ? 0.25 : min(1, max(vm.progress, 0)))
-                        .stroke(ringGradient, style: StrokeStyle(lineWidth: 9, lineCap: .round))
-                        .frame(width: 176, height: 176)
-                        .rotationEffect(.degrees(preparing ? angle - 90 : -90))
-                        .shadow(color: glow.opacity(0.85), radius: 7)
-                    if !reduceMotion && !completed {
-                        ForEach(0..<3) { index in
-                            let trailAngle = angle - Double(index) * 9
-                            Circle()
-                                .fill(glow.opacity(1 - Double(index) * 0.28))
-                                .frame(width: CGFloat(8 - index * 2), height: CGFloat(8 - index * 2))
-                                .shadow(color: glow, radius: 5)
-                                .offset(y: -105)
-                                .rotationEffect(.degrees(trailAngle))
-                        }
-                        Circle()
-                            .fill(AppTheme.accent)
-                            .frame(width: 4, height: 4)
-                            .shadow(color: glow, radius: 5)
-                            .offset(y: -113)
-                            .rotationEffect(.degrees(-angle * 0.65 + 140))
-                    }
-                    VStack(spacing: 6) {
-                        if completed {
-                            Image(systemName: vm.analyzedCount == 0 && vm.skippedCount > 0 ? "exclamationmark" : "checkmark")
-                                .font(.system(size: 48, weight: .semibold))
-                                .foregroundStyle(AppTheme.accent)
-                        } else if preparing {
-                            Image(systemName: "photo.stack")
-                                .font(.system(size: 32, weight: .medium))
-                                .foregroundStyle(AppTheme.accent)
-                        } else {
-                            Text("\(Int((vm.progress * 100).rounded()))%")
-                                .font(.system(size: 38, weight: .bold, design: .rounded))
-                                .monospacedDigit()
-                        }
-                        Text(completed ? "READY" : preparing ? "Preparing" : "ON-DEVICE AI")
-                            .font(.caption2.weight(.semibold))
-                            .tracking(0.8)
-                            .foregroundStyle(.secondary)
-                    }
+            ZStack {
+                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animateAura)) { context in
+                    ScanAura(
+                        elapsed: animateAura ? max(0, context.date.timeIntervalSince(scanStarted)) : 0,
+                        progress: completed ? 1 : preparing ? 0 : min(1, max(vm.progress, 0))
+                    )
                 }
-                .frame(width: 220, height: 220)
+                .accessibilityHidden(true)
 
+                VStack(spacing: 6) {
+                    if completed {
+                        Image(systemName: vm.analyzedCount == 0 && vm.skippedCount > 0 ? "exclamationmark" : "checkmark")
+                            .font(.system(size: 48, weight: .semibold))
+                            .foregroundStyle(AppTheme.accent)
+                    } else if preparing {
+                        Image(systemName: "photo.stack")
+                            .font(.system(size: 32, weight: .medium))
+                            .foregroundStyle(AppTheme.accent)
+                    } else {
+                        Text("\(Int((vm.progress * 100).rounded()))%")
+                            .font(.system(size: 38, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                    }
+                    Text(completed ? "READY" : preparing ? "Preparing" : "ON-DEVICE AI")
+                        .font(.caption2.weight(.semibold))
+                        .tracking(0.8)
+                        .foregroundStyle(.secondary)
+                }
             }
+            .frame(width: 252, height: 244)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(stageTitle)
             .accessibilityValue(completed ? "Initial results ready" : preparing ? "Preparing" : "\(Int((vm.progress * 100).rounded())) percent")
@@ -426,23 +392,19 @@ struct ScanningView: View {
                 Text(stageTitle)
                     .font(.title3.weight(.semibold))
                     .multilineTextAlignment(.center)
-                TimelineView(.periodic(from: scanStarted, by: 3)) { context in
-                    let elapsed = max(0, context.date.timeIntervalSince(scanStarted))
-                    let index = reduceMotion ? 0 : Int(elapsed / 3) % messages.count
-                    let message = messages[index]
-                    ZStack {
-                        ForEach(messages, id: \.self) { candidate in
-                            Text(candidate)
-                                .opacity(candidate == message ? 1 : 0)
-                                .accessibilityHidden(candidate != message)
-                        }
+                if reduceMotion || completed {
+                    Text(messages[0])
+                } else {
+                    TimelineView(.periodic(from: scanStarted, by: 3)) { context in
+                        let elapsed = max(0, context.date.timeIntervalSince(scanStarted))
+                        Text(messages[Int(elapsed / 3) % messages.count])
+                            .contentTransition(.identity)
                     }
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.45), value: message)
                 }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
             }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, 24)
 
             if vm.totalCount > 0 {
@@ -541,6 +503,83 @@ struct ScanningView: View {
         let hours = mins / 60
         let remMins = mins % 60
         return "~\(hours)h \(remMins)m left"
+    }
+}
+
+/// The outline and every layer of the aura share the same softly irregular contour.
+private struct ScanAura: View {
+    let elapsed: TimeInterval
+    let progress: Double
+
+    private static let beats: [(start: Double, duration: Double, strength: Double)] = [
+        (0.2, 1.5, 0.85), (1.8, 1.2, 0.55), (3.1, 1.5, 1),
+        (5, 1.35, 0.72), (6.4, 1.7, 0.95)
+    ]
+
+    var body: some View {
+        Canvas { context, size in
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            let radius = min(size.width, size.height) * 0.30
+            let pulse = pulseStrength
+            let outline = contour(center: center, radius: radius)
+            let halo = contour(center: center, radius: radius + 7 + 10 * pulse)
+            let ripple = contour(center: center, radius: radius + 9 + 22 * pulse)
+
+            context.drawLayer { layer in
+                layer.addFilter(.blur(radius: 8 + 3 * pulse))
+                layer.stroke(halo, with: .color(AppTheme.orbGlow.opacity(0.25 + 0.5 * pulse)),
+                             lineWidth: 10 + 8 * pulse)
+            }
+            context.drawLayer { layer in
+                layer.addFilter(.blur(radius: 4))
+                layer.stroke(ripple, with: .color(AppTheme.orbGlow.opacity(0.48 * pulse)),
+                             lineWidth: 5)
+            }
+
+            context.fill(outline, with: .radialGradient(
+                Gradient(colors: [AppTheme.surface, AppTheme.orbGlow.opacity(0.16)]),
+                center: center, startRadius: 0, endRadius: radius
+            ))
+            context.stroke(outline, with: .color(AppTheme.accent.opacity(0.42)), lineWidth: 1.4)
+
+            if progress > 0 {
+                let progressTrack = contour(center: center, radius: radius - 6)
+                context.stroke(progressTrack.trimmedPath(from: 0, to: progress),
+                               with: .color(AppTheme.accent),
+                               style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            }
+        }
+    }
+
+    private var pulseStrength: Double {
+        let cycleTime = elapsed.truncatingRemainder(dividingBy: 8.6)
+        return Self.beats.reduce(0.0) { peak, beat in
+            let phase = min(1, max(0, (cycleTime - beat.start) / beat.duration))
+            let envelope = 0.5 - 0.5 * cos(2 * .pi * phase)
+            return max(peak, envelope * beat.strength)
+        }
+    }
+
+    private func contour(center: CGPoint, radius: CGFloat) -> Path {
+        let drift = 0.28 * sin(elapsed * 1.1)
+        return Path { path in
+            let segments = 96
+            for index in 0..<segments {
+                let angle = 2 * Double.pi * Double(index) / Double(segments) - Double.pi / 2
+                let shape = 4 * cos(2 * angle + 0.5)
+                    + 6 * sin(3 * angle + 0.7 + drift)
+                    + 4 * cos(5 * angle - 0.6 - drift)
+                let distance = radius + shape
+                let point = CGPoint(x: center.x + distance * cos(angle),
+                                    y: center.y + distance * sin(angle))
+                if index == 0 {
+                    path.move(to: point)
+                } else {
+                    path.addLine(to: point)
+                }
+            }
+            path.closeSubpath()
+        }
     }
 }
 

@@ -1,12 +1,12 @@
 # LuminaClean project status
 
-Snapshot: 2026-12-07, on `feature/background-ai-verification`. Verify current remote head and CI before resuming.
+Snapshot: 2026-12-09, on `feature/scan-orb-pulse`. Verify current remote head and CI before resuming.
 
 ## Version management
-Current configured app version: **1.5.0**, build **9**. See [VERSION_HISTORY.md](VERSION_HISTORY.md).
+Current configured app version: **1.6.0**, build **10**. See [VERSION_HISTORY.md](VERSION_HISTORY.md).
 
 ## Current objective
-Phase 2 was merged to main in [PR #4](https://github.com/lijowilson/luminaclean/pull/4). The current branch implements the separately requested background verification follow-up. Product: fast local photo cleanup, AI recommendation with user control, bulk deletion and simple optional review. Phase 3 remains on hold pending device validation and a decision on the roadmap proposals. The background verification follow-up is separate from the Phase 2 merge.
+Phase 2 was merged to main in [PR #4](https://github.com/lijowilson/luminaclean/pull/4). Background verification was merged in [PR #5](https://github.com/lijowilson/luminaclean/pull/5). The current branch implements the approved aura and restores visible AI verification status. Product: fast local photo cleanup, AI recommendation with user control, bulk deletion and simple optional review. Phase 3 remains on hold pending device validation and a decision on the roadmap proposals. The background verification follow-up is separate from the Phase 2 merge.
 
 | Workstream | Evidence / status |
 |---|---|
@@ -22,6 +22,7 @@ Phase 2 was merged to main in [PR #4](https://github.com/lijowilson/luminaclean/
 | CI optimization | First experiment configured: timed preview commands and optional scan videos. Full tests and ten screenshots still run on feature pushes. CI #28 passed all 19 tests and produced ten screenshots. Capture was 4m09s compared with 6m57s in CI #27; simulator timing varied between runs. |
 | Optional comparison and zoom | Single-photo navigation, local detail preview, pinch and button zoom, and an explicit keep choice. [7c7c867](https://github.com/lijowilson/luminaclean/commit/7c7c867bae3e12322cbc270de16b5d30e79933d5) passed [CI #38](https://github.com/lijowilson/luminaclean/actions/runs/47717646451): Xcode 27 simulator build, all 20 tests (including idempotent keep and late AI changes), and visual preview capture and upload. Comparison gestures and accessibility require physical-device validation; the preview set covers the existing screens. |
 | Continued AI verification | Added an opt-in request and in-memory resume cursor. [1b1efa5](https://github.com/lijowilson/luminaclean/commit/1b1efa52950b68adb877fbe1ef601808fb7e417e) passed [CI #39](https://github.com/lijowilson/luminaclean/actions/runs/47749324373), including all 21 simulator tests and preview capture. Real switch-app, lock and expiration behavior pending. |
+| Organic scan aura and AI verification labels | Implemented an expanding and contracting green aura, single-message scan status and visible review and keeper labels. [91f3236](https://github.com/lijowilson/luminaclean/commit/91f3236291ebc88800f9084116b940315cf1ee4b) passed [CI #40](https://github.com/lijowilson/luminaclean/actions/runs/48190678400), including 22 simulator tests and light and dark recordings. The simulator results screenshot shows AI labels on the verified fixture group and the ordinary label on an unverified group. Physical-iPhone validation pending. |
 | Physical iPhone validation / Phase 2 sign-off | Pending; not implied by simulator success. |
 
 ## Next actions in order
