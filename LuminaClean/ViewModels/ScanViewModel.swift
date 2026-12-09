@@ -634,7 +634,7 @@ final class ScanViewModel {
                 if let group = self.groups.first(where: { $0.id == groupID }),
                    group.scoringMethod != .multimodalAI {
                     let startedInBackground = self.isAppInBackground()
-                    do {
+                    do throws(PhotoAnalyzer.MultimodalReviewError) {
                         let verdict = try await self.reviewGroupWithRateLimitRetry(group)
                         guard !Task.isCancelled else { return }
                         if let verdict,
