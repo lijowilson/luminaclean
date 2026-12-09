@@ -13,7 +13,12 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.6.0, build 10 — 2026-12-09
+## Current version — 1.6.1, build 11 — 2026-12-09
+
+- Unreleased background verification fix. Apple Intelligence rate limits can trigger one short retry. If interrupted, the app retains the unfinished group and can resume when it returns to the foreground.
+- Replaced the unsupported favorites symbol with a filled heart. Added a simulator regression for rate-limit recovery and preserving the progress cursor. [c2aa5fb](https://github.com/lijowilson/luminaclean/commit/c2aa5fb25e441d687db33dcb2ebfa86a4a468245) passed [CI](https://github.com/lijowilson/luminaclean/actions/runs/48273694363), including the new rate-limit regression and visual preview capture. Physical iPhone validation remains pending.
+
+## 1.6.0, build 10 — 2026-12-09
 
 - Unreleased scan and results update. Added an organic, in-and-out green aura around real scan progress and fixed overlapping scan messages.
 - Restored AI verified groups and AI-suggested keeper labels. Added regression coverage for missing recommendations and fallback keepers after deletion.

@@ -43,6 +43,7 @@ final class ScanViewModel {
     private(set) var aiFilteredCount = 0
     private(set) var backgroundReviewStatus: String?
     private(set) var isBackgroundReviewRequested = false
+    @ObservationIgnored private var resumeRateLimitedReviewOnForeground = false
 
     var canResumeMultimodalReview: Bool {
         isMultimodalActive && !isRunningMultimodalAI && !isGrouping && !isDeleting
@@ -614,19 +615,28 @@ final class ScanViewModel {
     func resumeMultimodalReview() {
         guard canResumeMultimodalReview else { return }
         backgroundReviewStatus = nil
+        resumeRateLimitedReviewOnForeground = false
         isRunningMultimodalAI = true
         let remainingIDs = aiReviewGroupIDs.dropFirst(aiReviewedCount)
-        let analyzer = self.analyzer
 
         aiReviewTask = Task {
             for groupID in remainingIDs {
                 guard !Task.isCancelled else { return }
                 if let group = self.groups.first(where: { $0.id == groupID }),
                    group.scoringMethod != .multimodalAI {
-                    let verdict = await analyzer.reviewGroupWithMultimodalAI(items: group.items)
+                    let verdict: PhotoAnalyzer.MultimodalGroupVerdict?
+                    do {
+                        verdict = try await self.reviewGroupWithRateLimitRetry(group)
+                    } catch {
+                        guard !Task.isCancelled else { return }
+                        self.interruptBackgroundReview(rateLimited: true)
+                        return
+                    }
                     guard !Task.isCancelled else { return }
                     if let verdict {
-                        self.applyMultimodalVerdict(verdict, toGroupID: groupID)
+                        if self.groups.first(where: { $0.id == groupID })?.scoringMethod != .multimodalAI {
+                            self.applyMultimodalVerdict(verdict, toGroupID: groupID)
+                        }
                     } else if self.isBackgroundReviewRequested && UIApplication.shared.applicationState == .background {
                         self.interruptBackgroundReview()
                         return
@@ -645,7 +655,27 @@ final class ScanViewModel {
         }
     }
 
+    private func reviewGroupWithRateLimitRetry(_ group: SimilarGroup) async throws(PhotoAnalyzer.MultimodalReviewError) -> PhotoAnalyzer.MultimodalGroupVerdict? {
+        do {
+            return try await analyzer.reviewGroupWithMultimodalAI(items: group.items)
+        } catch .rateLimited(let resetDate) {
+            let delay = max(2, resetDate?.timeIntervalSinceNow ?? 0)
+            guard delay <= 5 else { throw .rateLimited(resetDate: resetDate) }
+            AppLog.ai.notice("Apple Intelligence rate limited. Retrying the same group after a short pause.")
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled else { return nil }
+            return try await analyzer.reviewGroupWithMultimodalAI(items: group.items)
+        }
+    }
+
+    func resumeVerificationAfterForegrounding() {
+        if resumeRateLimitedReviewOnForeground {
+            resumeMultimodalReview()
+        }
+    }
+
     private func stopMultimodalReview() {
+        resumeRateLimitedReviewOnForeground = false
         aiReviewTask?.cancel()
         aiReviewTask = nil
         isRunningMultimodalAI = false
@@ -717,10 +747,15 @@ final class ScanViewModel {
         }
     }
 
-    private func interruptBackgroundReview() {
-        AppLog.ai.notice("Continued AI verification interrupted at \(self.aiReviewedCount)/\(self.aiTotalGroups)")
+    private func interruptBackgroundReview(rateLimited: Bool = false) {
+        AppLog.ai.notice("Continued AI verification interrupted at \(self.aiReviewedCount)/\(self.aiTotalGroups), rateLimited=\(rateLimited)")
         stopMultimodalReview()
-        backgroundReviewStatus = "Background verification paused. Resume to continue from here."
+        if rateLimited {
+            resumeRateLimitedReviewOnForeground = true
+            backgroundReviewStatus = "Apple Intelligence paused verification. Your progress was kept."
+        } else {
+            backgroundReviewStatus = "Background verification paused. Resume to continue from here."
+        }
     }
 
     private func finishBackgroundReview(success: Bool) {
@@ -742,7 +777,7 @@ final class ScanViewModel {
         guard multimodalSupport.isAvailable, !isDeleting, !isGrouping else { return }
         guard let currentGroup = groups.first(where: { $0.id == groupID }) else { return }
         AppLog.ai.notice("On-demand multimodal AI review requested for group \(groupID.uuidString, privacy: .public)")
-        let verdict = await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items)
+        let verdict = try? await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items)
         guard !Task.isCancelled, !isDeleting, !isGrouping,
               let verdict,
               let latestGroup = groups.first(where: { $0.id == groupID }),
