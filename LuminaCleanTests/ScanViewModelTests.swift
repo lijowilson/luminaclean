@@ -386,6 +386,45 @@ struct ScanViewModelTests {
         #expect(!vm.canResumeMultimodalReview)
     }
 
+    @Test("A generic background model failure preserves the group for foreground review")
+    func backgroundInferenceFailureResumesOnForeground() async throws {
+        let probe = ReviewPauseProbe(failFirstAttempt: true)
+        var isBackground = true
+        let vm = ScanViewModel(
+            photoLibrary: MockPhotoLibraryService(),
+            analyzer: PausingReviewAnalyzer(probe: probe),
+            multimodalSupport: .available,
+            isAppInBackground: { isBackground }
+        )
+        vm.configureVisualFixture("unverified-results")
+        vm.startMultimodalReviewPass()
+
+        for _ in 0..<200 {
+            if !vm.isRunningMultimodalAI { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let attemptsBeforeResume = await probe.attemptedIDs
+        #expect(attemptsBeforeResume == ["preview-0-0"])
+        #expect(vm.aiReviewedCount == 0)
+        #expect(vm.groups.first?.scoringMethod != .multimodalAI)
+        try #require(vm.canResumeMultimodalReview)
+
+        isBackground = false
+        vm.resumeVerificationAfterForegrounding()
+        for _ in 0..<200 {
+            if !vm.isRunningMultimodalAI { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+
+        let attemptsAfterResume = await probe.attemptedIDs
+        #expect(attemptsAfterResume == [
+            "preview-0-0", "preview-0-0", "preview-1-0", "preview-2-0"
+        ])
+        #expect(vm.aiReviewedCount == 3)
+        #expect(vm.groups.allSatisfy { $0.scoringMethod == .multimodalAI })
+        #expect(!vm.canResumeMultimodalReview)
+    }
+
     #endif
 
     @Test("Favorites cannot be manually marked")
@@ -566,14 +605,20 @@ private struct MatchingAnalyzer: PhotoAnalyzing, @unchecked Sendable {
 #if DEBUG && targetEnvironment(simulator)
 private actor ReviewPauseProbe {
     private let rateLimitSecondAttempt: Bool
+    private let failFirstAttempt: Bool
     private(set) var attemptedIDs: [String] = []
 
-    init(rateLimitSecondAttempt: Bool = false) {
+    init(rateLimitSecondAttempt: Bool = false, failFirstAttempt: Bool = false) {
         self.rateLimitSecondAttempt = rateLimitSecondAttempt
+        self.failFirstAttempt = failFirstAttempt
     }
 
     func review(_ id: String) async throws(PhotoAnalyzer.MultimodalReviewError) -> PhotoAnalyzer.MultimodalGroupVerdict? {
         attemptedIDs.append(id)
+        if failFirstAttempt {
+            if attemptedIDs.count == 1 { throw .inferenceFailed }
+            return .init(areTrulySimilar: true, bestAssetID: id)
+        }
         if attemptedIDs.count == 2 {
             if rateLimitSecondAttempt {
                 throw .rateLimited(resetDate: Date().addingTimeInterval(60))

@@ -31,7 +31,7 @@ For the current task queue and CI snapshot, see [PROJECT_STATUS.md](PROJECT_STAT
 - Use a slow organic green aura around scan progress and display one scan status message at a time. Restore a visible AI verified label on completed Apple Intelligence groups and identify its specific suggested keeper.
 
 ### Background verification follow-up
-- Continue an explicitly requested Apple Intelligence verification pass where iOS grants runtime. Validate app switching, locking the iPhone and cancellation. Resume from the last processed group in the current scan session after interruption. Handle Apple Intelligence rate limits with one short retry and foreground resumption from the unfinished group. Persisting a scan across launches remains Phase 6 work.
+- Continue an explicitly requested Apple Intelligence verification pass where iOS grants runtime. Validate app switching, locking the iPhone and cancellation. Resume from the last processed group in the current scan session after interruption. Space background model requests, allow one bounded retry for explicit rate limits and resume the unfinished group in the foreground after model interruptions. Persisting a scan across launches remains Phase 6 work.
 
 ## Phase 3 — Advanced photo intelligence
 **On hold pending market research and value proposition validation.**
