@@ -13,7 +13,17 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.7.0, build 13 — 2026-12-09
+## Current version — 1.8.1, build 15 — 2026-12-10
+
+- Removed Background Inference from Debug and Release signing so LuminaClean can use a Personal Team. Signed installation remains to be checked on iPhone.
+- Fixed the Swift Testing assertion compilation error reported by [CI run #45](https://github.com/lijowilson/luminaclean/actions/runs/48403146002).
+
+## 1.8.0, build 14 — 2026-12-10
+
+- Background verification checks groups at the existing Near-identical Vision cutoff and automatically resumes wider matches in the foreground. The model waits at least 15 seconds after a group before starting another in the background. A short background rate limit allows one retry after 30–60 seconds, respecting the model's reset date when provided.
+- Added a simulator regression for reviewing a close match ahead of wider groups, preserving counts and resuming deferred verification. Signed iPhone validation is pending. Personal Team signing still cannot grant the Background Inference entitlement.
+
+## 1.7.0, build 13 — 2026-12-09
 
 - Unreleased background inference capability fix. Added the iOS Background Inference entitlement to the app target and use the continued-task queue strategy when iOS cannot start the task immediately.
 - [CI run #44](https://github.com/lijowilson/luminaclean/actions/runs/48395442227) passed the Xcode build, all 24 Swift Testing cases and visual preview capture/upload for [a2b037e](https://github.com/lijowilson/luminaclean/commit/a2b037e6a0ceb13daf4f41a6479f9f0d50f249a5). No simulator result proves the signed provisioning profile contains the entitlement. Apple Intelligence may still throttle or terminate background work; signed iPhone validation is pending.
