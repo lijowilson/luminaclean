@@ -61,6 +61,12 @@ struct SimilarGroup: Identifiable {
     var bestID: String
     var scoringMethod: ScoringMethod = .visionAesthetics
     var aiRecommendedKeeperID: String?
+    /// Largest distance among the links that joined the group. Lower is a closer match.
+    var joiningDistance: Float?
+
+    var qualifiesForBackgroundReview: Bool {
+        joiningDistance.map { $0 <= MatchStyle.nearIdentical.threshold } ?? false
+    }
 
     var isAIVerified: Bool { scoringMethod == .multimodalAI }
 

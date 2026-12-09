@@ -17,6 +17,7 @@ enum GroupBuilder {
 
         // Union-find: photos linked by a "similar" pair end up in the same group.
         var parent = Array(0..<n)
+        var joiningDistance = Array(repeating: Float.zero, count: n)
         func find(_ index: Int) -> Int {
             var i = index
             while parent[i] != i {
@@ -52,7 +53,10 @@ enum GroupBuilder {
                     matches += 1
                     let a = find(i)
                     let b = find(j)
-                    if a != b { parent[b] = a }
+                    if a != b {
+                        parent[b] = a
+                        joiningDistance[a] = max(distance, joiningDistance[a], joiningDistance[b])
+                    }
                 }
             }
         }
@@ -63,10 +67,10 @@ enum GroupBuilder {
         }
 
         var result: [SimilarGroup] = []
-        for (_, indices) in buckets where indices.count > 1 {
+        for (root, indices) in buckets where indices.count > 1 {
             let items = indices.map { GroupItem(asset: sorted[$0].asset, score: sorted[$0].score) }
             let best = items.max { $0.score < $1.score } ?? items[0]
-            result.append(SimilarGroup(items: items, bestID: best.id))
+            result.append(SimilarGroup(items: items, bestID: best.id, joiningDistance: joiningDistance[root]))
         }
 
         // Newest groups first.

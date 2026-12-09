@@ -425,6 +425,41 @@ struct ScanViewModelTests {
         #expect(!vm.canResumeMultimodalReview)
     }
 
+    @Test("Background verification sends only close matches and resumes deferred groups in the foreground")
+    func backgroundReviewDefersWiderMatches() async throws {
+        let probe = ReviewPauseProbe(pauseSecondAttempt: false)
+        var isBackground = true
+        let vm = ScanViewModel(
+            photoLibrary: MockPhotoLibraryService(),
+            analyzer: PausingReviewAnalyzer(probe: probe),
+            multimodalSupport: .available,
+            isAppInBackground: { isBackground }
+        )
+        vm.configureVisualFixture("mixed-distance-results")
+        vm.startMultimodalReviewPass()
+        for _ in 0..<200 {
+            if !vm.isRunningMultimodalAI { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let backgroundAttempts = await probe.attemptedIDs
+        #expect(backgroundAttempts == ["preview-1-0"])
+        #expect(vm.aiReviewedCount == 1)
+        #expect(vm.aiTotalGroups == 3)
+        #expect(vm.groups.map(\.isAIVerified) == [false, true, false])
+        try #require(vm.canResumeMultimodalReview)
+
+        isBackground = false
+        vm.resumeVerificationAfterForegrounding()
+        for _ in 0..<200 {
+            if !vm.isRunningMultimodalAI { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let allAttempts = await probe.attemptedIDs
+        #expect(allAttempts == ["preview-1-0", "preview-0-0", "preview-2-0"])
+        #expect(vm.aiReviewedCount == 3)
+        #expect(vm.groups.allSatisfy(\.isAIVerified))
+    }
+
     #endif
 
     @Test("Favorites cannot be manually marked")
@@ -606,11 +641,13 @@ private struct MatchingAnalyzer: PhotoAnalyzing, @unchecked Sendable {
 private actor ReviewPauseProbe {
     private let rateLimitSecondAttempt: Bool
     private let failFirstAttempt: Bool
+    private let pauseSecondAttempt: Bool
     private(set) var attemptedIDs: [String] = []
 
-    init(rateLimitSecondAttempt: Bool = false, failFirstAttempt: Bool = false) {
+    init(rateLimitSecondAttempt: Bool = false, failFirstAttempt: Bool = false, pauseSecondAttempt: Bool = true) {
         self.rateLimitSecondAttempt = rateLimitSecondAttempt
         self.failFirstAttempt = failFirstAttempt
+        self.pauseSecondAttempt = pauseSecondAttempt
     }
 
     func review(_ id: String) async throws(PhotoAnalyzer.MultimodalReviewError) -> PhotoAnalyzer.MultimodalGroupVerdict? {
@@ -623,6 +660,7 @@ private actor ReviewPauseProbe {
             if rateLimitSecondAttempt {
                 throw .rateLimited(resetDate: Date().addingTimeInterval(60))
             }
+            guard pauseSecondAttempt else { return .init(areTrulySimilar: true, bestAssetID: id) }
             do {
                 try await Task.sleep(for: .seconds(30))
             } catch {
