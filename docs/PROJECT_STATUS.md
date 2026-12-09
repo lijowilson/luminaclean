@@ -3,7 +3,7 @@
 Snapshot: 2026-12-09, on `feature/scan-orb-pulse`. Verify current remote head and CI before resuming.
 
 ## Version management
-Current configured app version: **1.6.1**, build **11**. See [VERSION_HISTORY.md](VERSION_HISTORY.md).
+Current configured app version: **1.6.2**, build **12**. See [VERSION_HISTORY.md](VERSION_HISTORY.md).
 
 ## Current objective
 Phase 2 was merged to main in [PR #4](https://github.com/lijowilson/luminaclean/pull/4). Background verification was merged in [PR #5](https://github.com/lijowilson/luminaclean/pull/5). The current branch implements the approved aura and restores visible AI verification status. Product: fast local photo cleanup, AI recommendation with user control, bulk deletion and simple optional review. Phase 3 remains on hold pending device validation and a decision on the roadmap proposals. The background verification follow-up is separate from the Phase 2 merge.
@@ -24,6 +24,7 @@ Phase 2 was merged to main in [PR #4](https://github.com/lijowilson/luminaclean/
 | Continued AI verification | Added an opt-in request and in-memory resume cursor. [1b1efa5](https://github.com/lijowilson/luminaclean/commit/1b1efa52950b68adb877fbe1ef601808fb7e417e) passed [CI #39](https://github.com/lijowilson/luminaclean/actions/runs/47749324373), including all 21 simulator tests and preview capture. Real switch-app, lock and expiration behavior pending. |
 | Organic scan aura and AI verification labels | Implemented an expanding and contracting green aura, single-message scan status and visible review and keeper labels. [91f3236](https://github.com/lijowilson/luminaclean/commit/91f3236291ebc88800f9084116b940315cf1ee4b) passed [CI #40](https://github.com/lijowilson/luminaclean/actions/runs/48190678400), including 22 simulator tests and light and dark recordings. The simulator results screenshot shows AI labels on the verified fixture group and the ordinary label on an unverified group. Physical-iPhone validation pending. |
 | Apple Intelligence rate-limit recovery | A physical-iPhone debug log reported a rate limit and an interruption at 98 of 399 groups after switching apps. Added a bounded retry, foreground resume from the unfinished group, and a supported favorites icon. [CI](https://github.com/lijowilson/luminaclean/actions/runs/48273694363) passed the Xcode build, simulator tests and visual preview capture for [c2aa5fb](https://github.com/lijowilson/luminaclean/commit/c2aa5fb25e441d687db33dcb2ebfa86a4a468245). Physical iPhone verification remains pending. |
+| Background model interruptions | A later physical-iPhone run confirmed successful background requests and a rate-limit interruption at 35 of 399 groups. At 39 groups, a second interruption followed a rate limit reported inside Apple’s helper service and surfaced as a generic model error. The follow-up spaces background requests and retains the interrupted group for automatic foreground recovery. [CI](https://github.com/lijowilson/luminaclean/actions/runs/48278220498) passed the Xcode build, simulator tests and visual preview capture for [a1baa2b](https://github.com/lijowilson/luminaclean/commit/a1baa2b98e32b6d16f7cb1cc856e58d2cdde31c8). Validation of the new pacing on iPhone is pending. |
 | Physical iPhone validation / Phase 2 sign-off | Pending; not implied by simulator success. |
 
 ## Next actions in order

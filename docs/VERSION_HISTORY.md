@@ -13,7 +13,12 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.6.1, build 11 — 2026-12-09
+## Current version — 1.6.2, build 12 — 2026-12-09
+
+- Unreleased background verification fix. Space background requests and use a longer bounded cooldown for an explicit rate limit. A generic inference failure in the background preserves the unfinished group and resumes in the foreground.
+- Added a regression for a generic model error during background verification. The [initial CI run](https://github.com/lijowilson/luminaclean/actions/runs/48277940164) found a Swift error-type inference issue. [a1baa2b](https://github.com/lijowilson/luminaclean/commit/a1baa2b98e32b6d16f7cb1cc856e58d2cdde31c8) corrected the error and passed [CI](https://github.com/lijowilson/luminaclean/actions/runs/48278220498), including the generic background model-error regression and visual preview capture. Physical iPhone validation remains pending.
+
+## 1.6.1, build 11 — 2026-12-09
 
 - Unreleased background verification fix. Apple Intelligence rate limits can trigger one short retry. If interrupted, the app retains the unfinished group and can resume when it returns to the foreground.
 - Replaced the unsupported favorites symbol with a filled heart. Added a simulator regression for rate-limit recovery and preserving the progress cursor. [c2aa5fb](https://github.com/lijowilson/luminaclean/commit/c2aa5fb25e441d687db33dcb2ebfa86a4a468245) passed [CI](https://github.com/lijowilson/luminaclean/actions/runs/48273694363), including the new rate-limit regression and visual preview capture. Physical iPhone validation remains pending.

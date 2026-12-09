@@ -217,18 +217,18 @@ final class PhotoAnalyzer: PhotoAnalyzing, @unchecked Sendable {
 
     enum MultimodalReviewError: Error {
         case rateLimited(resetDate: Date?)
+        case inferenceFailed
     }
 
     // MARK: - Stage 2B: Apple Intelligence Multimodal Group Verification (iOS 27+)
 
-    /// Uses Apple's on-device multimodal `FoundationModels` LLM to inspect candidate photos
-    /// side-by-side, verify whether they're genuinely near-duplicates, pick the best shot,
-    /// and retains the Vision fallback if no usable result is available.
+    /// Uses on-device Foundation Models to compare candidate photos and suggest a keeper.
+    /// A missing image returns no verdict. A failed model call can be handled by the caller.
     func reviewGroupWithMultimodalAI(items: [GroupItem]) async throws(MultimodalReviewError) -> MultimodalGroupVerdict? {
         #if canImport(FoundationModels)
         if #available(iOS 27.0, *) {
-            guard SystemLanguageModel.default.isAvailable else { return nil }
             guard items.count >= 2 else { return nil }
+            guard SystemLanguageModel.default.isAvailable else { throw .inferenceFailed }
 
             // Cap at top 4 candidates (already ranked by Vision Aesthetics) so we stay
             // comfortably inside the on-device multimodal context window.
@@ -321,8 +321,9 @@ final class PhotoAnalyzer: PhotoAnalyzing, @unchecked Sendable {
             } catch LanguageModelSession.GenerationError.rateLimited {
                 throw .rateLimited(resetDate: nil)
             } catch {
-                AppLog.ai.warning("Multimodal AI review failed (keeping Vision Aesthetics fallback): \(error.localizedDescription, privacy: .public)")
-                return nil
+                guard !Task.isCancelled else { return nil }
+                AppLog.ai.warning("Multimodal AI request failed: \(error.localizedDescription, privacy: .public)")
+                throw .inferenceFailed
             }
         }
         #endif
