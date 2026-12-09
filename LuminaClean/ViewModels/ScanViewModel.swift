@@ -730,7 +730,8 @@ final class ScanViewModel {
             title: "Verifying similar photos",
             subtitle: "Checking on your iPhone"
         )
-        request.strategy = .fail
+        // Let iOS queue this user-initiated pass when a continued-task slot is busy.
+        request.strategy = .queue
 
         do {
             try scheduler.submit(request)

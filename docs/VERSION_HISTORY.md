@@ -13,7 +13,12 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.6.2, build 12 — 2026-12-09
+## Current version — 1.7.0, build 13 — 2026-12-09
+
+- Unreleased background inference capability fix. Added the iOS Background Inference entitlement to the app target and use the continued-task queue strategy when iOS cannot start the task immediately.
+- No simulator result proves the signed provisioning profile contains the entitlement. Apple Intelligence may still throttle or terminate background work; signed iPhone validation is pending. Latest applicable CI before this change: [run 48278220498](https://github.com/lijowilson/luminaclean/actions/runs/48278220498).
+
+## 1.6.2, build 12 — 2026-12-09
 
 - Unreleased background verification fix. Space background requests and use a longer bounded cooldown for an explicit rate limit. A generic inference failure in the background preserves the unfinished group and resumes in the foreground.
 - Added a regression for a generic model error during background verification. The [initial CI run](https://github.com/lijowilson/luminaclean/actions/runs/48277940164) found a Swift error-type inference issue. [a1baa2b](https://github.com/lijowilson/luminaclean/commit/a1baa2b98e32b6d16f7cb1cc856e58d2cdde31c8) corrected the error and passed [CI](https://github.com/lijowilson/luminaclean/actions/runs/48278220498), including the generic background model-error regression and visual preview capture. Physical iPhone validation remains pending.

@@ -3,7 +3,7 @@
 Snapshot: 2026-12-09, on `feature/scan-orb-pulse`. Verify current remote head and CI before resuming.
 
 ## Version management
-Current configured app version: **1.6.2**, build **12**. See [VERSION_HISTORY.md](VERSION_HISTORY.md).
+Current configured app version: **1.7.0**, build **13**. See [VERSION_HISTORY.md](VERSION_HISTORY.md).
 
 ## Current objective
 Phase 2 was merged to main in [PR #4](https://github.com/lijowilson/luminaclean/pull/4). Background verification was merged in [PR #5](https://github.com/lijowilson/luminaclean/pull/5). The current branch implements the approved aura and restores visible AI verification status. Product: fast local photo cleanup, AI recommendation with user control, bulk deletion and simple optional review. Phase 3 remains on hold pending device validation and a decision on the roadmap proposals. The background verification follow-up is separate from the Phase 2 merge.
@@ -25,14 +25,16 @@ Phase 2 was merged to main in [PR #4](https://github.com/lijowilson/luminaclean/
 | Organic scan aura and AI verification labels | Implemented an expanding and contracting green aura, single-message scan status and visible review and keeper labels. [91f3236](https://github.com/lijowilson/luminaclean/commit/91f3236291ebc88800f9084116b940315cf1ee4b) passed [CI #40](https://github.com/lijowilson/luminaclean/actions/runs/48190678400), including 22 simulator tests and light and dark recordings. The simulator results screenshot shows AI labels on the verified fixture group and the ordinary label on an unverified group. Physical-iPhone validation pending. |
 | Apple Intelligence rate-limit recovery | A physical-iPhone debug log reported a rate limit and an interruption at 98 of 399 groups after switching apps. Added a bounded retry, foreground resume from the unfinished group, and a supported favorites icon. [CI](https://github.com/lijowilson/luminaclean/actions/runs/48273694363) passed the Xcode build, simulator tests and visual preview capture for [c2aa5fb](https://github.com/lijowilson/luminaclean/commit/c2aa5fb25e441d687db33dcb2ebfa86a4a468245). Physical iPhone verification remains pending. |
 | Background model interruptions | A later physical-iPhone run confirmed successful background requests and a rate-limit interruption at 35 of 399 groups. At 39 groups, a second interruption followed a rate limit reported inside Apple’s helper service and surfaced as a generic model error. The follow-up spaces background requests and retains the interrupted group for automatic foreground recovery. [CI](https://github.com/lijowilson/luminaclean/actions/runs/48278220498) passed the Xcode build, simulator tests and visual preview capture for [a1baa2b](https://github.com/lijowilson/luminaclean/commit/a1baa2b98e32b6d16f7cb1cc856e58d2cdde31c8). Validation of the new pacing on iPhone is pending. |
+| Background Inference entitlement and queueing | Added the iOS 27 Background Inference entitlement to the app target and switched continued-task requests to `.queue` so iOS can defer them when busy. The latest applicable CI passed before this change. Verify the entitlement in a signed iPhone build and test real background inference; the OS may still rate-limit or end work. |
 | Physical iPhone validation / Phase 2 sign-off | Pending; not implied by simulator success. |
 
 ## Next actions in order
-1. Complete accessibility and regression validation: verify VoiceOver, Dynamic Type, semantic contrast, Reduce Motion, and native deletion on a physical iPhone.
-2. CI performance optimization, preserving test coverage and visual capability. Latest baseline, CI #27: 13m32s job, 6m11s build/test, 6m57s previews, 1m48s preview simulator boot, 19 tests in 18.4s. Historical baseline run #17: 11m25s total, 6m31s build/test, roughly 4m30s capture; prior logs indicated actual tests about 0.56s, substantial simulator overhead. Benchmark preboot, parallel testing setting, separated timing, on-demand previews and caching; measure before/after, no speculative speed claims.
-3. Physical device validation using a disposable test library; free Apple developer account installation through Xcode on Mac. Verify supported AI and fallback, iCloud/limited permissions, large selections and real native confirmation, Home Screen icon and accessibility.
-4. Owner sign-off for Phase 2; no merge to main without approval.
-5. Review the [dated competitor findings](ROADMAP.md#competitor-research-findings--2026-12-07-australia) and validate Phase 3 priorities before authorizing implementation.
+1. Verify the iOS 27 Background Inference entitlement appears in the signed app, then test app switching, screen lock, queueing, throttling recovery and cancellation on an iPhone.
+2. Complete accessibility and regression validation: verify VoiceOver, Dynamic Type, semantic contrast, Reduce Motion, and native deletion on a physical iPhone.
+3. CI performance optimization, preserving test coverage and visual capability. Latest baseline, CI #27: 13m32s job, 6m11s build/test, 6m57s previews, 1m48s preview simulator boot, 19 tests in 18.4s. Historical baseline run #17: 11m25s total, 6m31s build/test, roughly 4m30s capture; prior logs indicated actual tests about 0.56s, substantial simulator overhead. Benchmark preboot, parallel testing setting, separated timing, on-demand previews and caching; measure before/after, no speculative speed claims.
+4. Physical device validation using a disposable test library; free Apple developer account installation through Xcode on Mac. Verify supported AI and fallback, iCloud/limited permissions, large selections and real native confirmation, Home Screen icon and accessibility.
+5. Owner sign-off for Phase 2; no merge to main without approval.
+6. Review the [dated competitor findings](ROADMAP.md#competitor-research-findings--2026-12-07-australia) and validate Phase 3 priorities before authorizing implementation.
 
 ## Known evidence gaps
 - The 1,500-group/3,000-mark test uses simulator fixture assets; validates clear/reselect and keeper preservation, not actual deletion latency, native iOS prompts or memory performance.
