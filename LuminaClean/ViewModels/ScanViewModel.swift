@@ -166,8 +166,8 @@ final class ScanViewModel {
                 let items = (0..<3).map { item in
                     GroupItem(asset: PreviewAsset("preview-\(index)-\(item)"), score: Double(3 - item) / 3)
                 }
-                let closeMatchIndex = fixture == "mixed-distance-results" ? 1 : 0
-                return SimilarGroup(items: items, bestID: items[0].id, joiningDistance: index == closeMatchIndex ? 0.15 : 0.40)
+                let distance: Float = fixture == "mixed-distance-results" && index != 1 ? 0.40 : 0.15
+                return SimilarGroup(items: items, bestID: items[0].id, joiningDistance: distance)
             }
             if fixture == "populated", let group = groups.first {
                 applyMultimodalVerdict(.init(areTrulySimilar: true, bestAssetID: group.bestID), toGroupID: group.id)
@@ -604,15 +604,19 @@ final class ScanViewModel {
 
     // MARK: - Multimodal Apple Intelligence Review
 
+    private static let backgroundReviewDelaySeconds = 2
+
     func startMultimodalReviewPass() {
         stopMultimodalReview()
         guard isMultimodalActive, !isDeleting, !isGrouping else { return }
 
         aiReviewGroupIDs = groups
-            .filter { $0.scoringMethod != .multimodalAI }
+            .filter { $0.scoringMethod != .multimodalAI && $0.qualifiesForAIReview }
             .map(\.id)
         aiReviewedCount = 0
         aiTotalGroups = aiReviewGroupIDs.count
+        let visionOnly = groups.count(where: { !$0.qualifiesForAIReview })
+        AppLog.ai.notice("AI verification queue prepared: eligible=\(self.aiTotalGroups), visionOnly=\(visionOnly), groups=\(self.groups.count), cutoff=\(MatchStyle.nearIdentical.threshold)")
         resumeMultimodalReview()
     }
 
@@ -621,41 +625,35 @@ final class ScanViewModel {
         backgroundReviewStatus = nil
         resumeInterruptedReviewOnForeground = false
         isRunningMultimodalAI = true
-        let backgroundEligibleIDs = Set(groups.filter(\.qualifiesForBackgroundReview).map(\.id))
 
         aiReviewTask = Task {
             var nextBackgroundRequest: ContinuousClock.Instant?
             while !self.aiReviewGroupIDs.isEmpty {
                 guard !Task.isCancelled else { return }
                 let startedInBackground = self.isAppInBackground()
-                let index: Int
-                if startedInBackground {
-                    guard let eligibleIndex = self.aiReviewGroupIDs.firstIndex(where: backgroundEligibleIDs.contains) else {
-                        self.isRunningMultimodalAI = false
-                        self.aiReviewTask = nil
-                        self.resumeInterruptedReviewOnForeground = true
-                        self.finishBackgroundReview(success: true)
-                        self.backgroundReviewStatus = "Remaining groups will be checked when you return to LuminaClean."
-                        return
-                    }
-                    index = eligibleIndex
-                } else {
-                    index = self.aiReviewGroupIDs.startIndex
-                }
                 if startedInBackground, let nextBackgroundRequest, nextBackgroundRequest > .now {
+                    let remainingSeconds = ContinuousClock.now.duration(to: nextBackgroundRequest).components.seconds
+                    AppLog.ai.notice("AI background throttle: waiting about \(remainingSeconds + 1)s, processed=\(self.aiReviewedCount)/\(self.aiTotalGroups)")
                     try? await ContinuousClock().sleep(until: nextBackgroundRequest)
+                    guard !Task.isCancelled else { return }
+                    AppLog.ai.notice("AI background throttle ended at \(self.aiReviewedCount)/\(self.aiTotalGroups)")
                     continue
                 }
 
-                let groupID = self.aiReviewGroupIDs[index]
+                let groupID = self.aiReviewGroupIDs[0]
+                let mode = startedInBackground ? "background" : "foreground"
+                var outcome = "alreadyHandled"
                 if let group = self.groups.first(where: { $0.id == groupID }),
                    group.scoringMethod != .multimodalAI {
+                    AppLog.ai.info("AI reviewing group \(self.aiReviewedCount + 1)/\(self.aiTotalGroups), mode=\(mode, privacy: .public), continuedTaskActive=\(self.backgroundReviewTask != nil)")
+                    outcome = "visionFallback"
                     do throws(PhotoAnalyzer.MultimodalReviewError) {
                         let verdict = try await self.reviewGroupWithRateLimitRetry(group)
                         guard !Task.isCancelled else { return }
                         if let verdict,
                            self.groups.first(where: { $0.id == groupID })?.scoringMethod != .multimodalAI {
                             self.applyMultimodalVerdict(verdict, toGroupID: groupID)
+                            outcome = verdict.areTrulySimilar ? "verified" : "falsePositiveRemoved"
                         }
                     } catch {
                         guard !Task.isCancelled else { return }
@@ -671,12 +669,13 @@ final class ScanViewModel {
                             // Keep the Vision suggestion when a foreground review fails.
                         }
                     }
-                    nextBackgroundRequest = .now.advanced(by: .seconds(15))
+                    nextBackgroundRequest = .now.advanced(by: .seconds(Self.backgroundReviewDelaySeconds))
                 }
 
-                self.aiReviewGroupIDs.remove(at: index)
+                self.aiReviewGroupIDs.removeFirst()
                 self.aiReviewedCount += 1
                 self.reportBackgroundReviewProgress()
+                AppLog.ai.notice("AI verification progress: \(self.aiReviewedCount)/\(self.aiTotalGroups), startedIn=\(mode, privacy: .public), endedInBackground=\(self.isAppInBackground()), outcome=\(outcome, privacy: .public)")
             }
 
             self.isRunningMultimodalAI = false
@@ -695,18 +694,31 @@ final class ScanViewModel {
             let minimumDelay: TimeInterval = isBackground ? 30 : 2
             let maximumDelay: TimeInterval = isBackground ? 60 : 5
             let delay = max(minimumDelay, resetDate?.timeIntervalSinceNow ?? 0)
-            guard delay <= maximumDelay else { throw .rateLimited(resetDate: resetDate) }
-            AppLog.ai.notice("Apple Intelligence rate limited. Retrying the same group after a short pause.")
+            guard delay <= maximumDelay else {
+                AppLog.ai.notice("AI retry deferred at \(self.aiReviewedCount)/\(self.aiTotalGroups): requiredDelay=\(delay)s, retryLimit=\(maximumDelay)s, background=\(isBackground)")
+                throw .rateLimited(resetDate: resetDate)
+            }
+            AppLog.ai.notice("AI retry cooldown: waiting \(delay)s at \(self.aiReviewedCount)/\(self.aiTotalGroups), background=\(isBackground)")
             try? await Task.sleep(for: .seconds(delay))
             guard !Task.isCancelled else { return nil }
             // A retry scheduled in the foreground must follow the background policy after an app switch.
-            guard isBackground || !isAppInBackground() else { throw .rateLimited(resetDate: resetDate) }
+            guard isBackground || !isAppInBackground() else {
+                AppLog.ai.notice("AI retry deferred: app moved to background during foreground cooldown")
+                throw .rateLimited(resetDate: resetDate)
+            }
+            AppLog.ai.notice("AI retry starting at \(self.aiReviewedCount)/\(self.aiTotalGroups), background=\(self.isAppInBackground())")
             return try await analyzer.reviewGroupWithMultimodalAI(items: group.items)
         }
     }
 
+    func logVerificationSceneChange(_ phase: ScenePhase) {
+        guard aiReviewedCount < aiTotalGroups else { return }
+        AppLog.ai.notice("AI verification scene=\(String(describing: phase), privacy: .public), processed=\(self.aiReviewedCount)/\(self.aiTotalGroups), running=\(self.isRunningMultimodalAI), continuedTaskRequested=\(self.isBackgroundReviewRequested), continuedTaskActive=\(self.backgroundReviewTask != nil)")
+    }
+
     func resumeVerificationAfterForegrounding() {
         if resumeInterruptedReviewOnForeground {
+            AppLog.ai.notice("Resuming AI verification in foreground at \(self.aiReviewedCount)/\(self.aiTotalGroups)")
             resumeMultimodalReview()
         }
     }
@@ -757,7 +769,7 @@ final class ScanViewModel {
             backgroundReviewIdentifier = identifier
             isBackgroundReviewRequested = true
             backgroundReviewStatus = "Waiting for iOS to allow background verification…"
-            AppLog.ai.notice("Requested continued AI verification")
+            AppLog.ai.notice("Requested continued AI verification at \(self.aiReviewedCount)/\(self.aiTotalGroups), backgroundDelay=\(Self.backgroundReviewDelaySeconds)s")
         } catch {
             backgroundReviewStatus = "iOS couldn’t start background verification. Keep LuminaClean open to continue."
             AppLog.ai.error("Continued AI verification submission failed: \(error.localizedDescription, privacy: .public)")
@@ -820,8 +832,9 @@ final class ScanViewModel {
     /// Prioritizes on-demand Apple Intelligence verification for a single group in `GroupDetailView`.
     func verifySingleGroupWithAI(_ groupID: UUID) async {
         guard multimodalSupport.isAvailable, !isDeleting, !isGrouping else { return }
-        guard let currentGroup = groups.first(where: { $0.id == groupID }) else { return }
-        AppLog.ai.notice("On-demand multimodal AI review requested for group \(groupID.uuidString, privacy: .public)")
+        guard let currentGroup = groups.first(where: { $0.id == groupID }),
+              currentGroup.qualifiesForAIReview else { return }
+        AppLog.ai.notice("On-demand multimodal AI review requested")
         let verdict = try? await analyzer.reviewGroupWithMultimodalAI(items: currentGroup.items)
         guard !Task.isCancelled, !isDeleting, !isGrouping,
               let verdict,

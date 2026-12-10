@@ -64,7 +64,7 @@ struct SimilarGroup: Identifiable {
     /// Largest distance among the links that joined the group. Lower is a closer match.
     var joiningDistance: Float?
 
-    var qualifiesForBackgroundReview: Bool {
+    var qualifiesForAIReview: Bool {
         joiningDistance.map { $0 <= MatchStyle.nearIdentical.threshold } ?? false
     }
 

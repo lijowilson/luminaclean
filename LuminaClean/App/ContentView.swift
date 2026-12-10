@@ -30,6 +30,7 @@ struct ContentView: View {
         }
         .tint(AppTheme.accent)
         .onChange(of: scenePhase) { _, newPhase in
+            vm.logVerificationSceneChange(newPhase)
             if newPhase == .active {
                 vm.refreshCapabilitiesOnForeground()
                 vm.resumeVerificationAfterForegrounding()

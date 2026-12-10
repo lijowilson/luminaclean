@@ -105,7 +105,7 @@ struct GroupDetailView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(group.isAIVerified ? AppTheme.ai : .primary)
                 Spacer()
-                if vm.multimodalSupport.isAvailable && !group.isAIVerified {
+                if vm.multimodalSupport.isAvailable && group.qualifiesForAIReview && !group.isAIVerified {
                     Button {
                         isVerifyingThisGroup = true
                         Task {

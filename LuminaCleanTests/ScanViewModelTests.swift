@@ -425,10 +425,10 @@ struct ScanViewModelTests {
         #expect(!vm.canResumeMultimodalReview)
     }
 
-    @Test("Background verification sends only close matches and resumes deferred groups in the foreground")
-    func backgroundReviewDefersWiderMatches() async throws {
+    @Test("Automatic verification sends only close matches in either app state", arguments: [false, true])
+    func reviewKeepsWiderMatchesOnVision(startsInBackground: Bool) async throws {
         let probe = ReviewPauseProbe(pauseSecondAttempt: false)
-        var isBackground = true
+        var isBackground = startsInBackground
         let vm = ScanViewModel(
             photoLibrary: MockPhotoLibraryService(),
             analyzer: PausingReviewAnalyzer(probe: probe),
@@ -441,23 +441,23 @@ struct ScanViewModelTests {
             if !vm.isRunningMultimodalAI { break }
             try await Task.sleep(for: .milliseconds(5))
         }
-        let backgroundAttempts = await probe.attemptedIDs
-        #expect(backgroundAttempts == ["preview-1-0"])
+
+        let completedAttempts = await probe.attemptedIDs
+        #expect(completedAttempts == ["preview-1-0"])
         #expect(vm.aiReviewedCount == 1)
-        #expect(vm.aiTotalGroups == 3)
+        #expect(vm.aiTotalGroups == 1)
         #expect(vm.groups.map(\.isAIVerified) == [false, true, false])
-        try #require(vm.canResumeMultimodalReview)
+        #expect(!vm.canResumeMultimodalReview)
+        #expect(!vm.isRunningMultimodalAI)
 
         isBackground = false
         vm.resumeVerificationAfterForegrounding()
-        for _ in 0..<200 {
-            if !vm.isRunningMultimodalAI { break }
-            try await Task.sleep(for: .milliseconds(5))
-        }
+        let widerGroup = try #require(vm.groups.first)
+        await vm.verifySingleGroupWithAI(widerGroup.id)
         let allAttempts = await probe.attemptedIDs
-        #expect(allAttempts == ["preview-1-0", "preview-0-0", "preview-2-0"])
-        #expect(vm.aiReviewedCount == 3)
-        #expect(vm.groups.allSatisfy { $0.isAIVerified })
+        #expect(allAttempts == ["preview-1-0"])
+        #expect(vm.aiReviewedCount == 1)
+        #expect(vm.groups.map(\.isAIVerified) == [false, true, false])
     }
 
     #endif

@@ -13,7 +13,12 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.8.1, build 15 — 2026-12-10
+## Current version — 1.8.2, build 16 — 2026-12-10
+
+- Unreleased Phase 2 fix. Limit Apple Intelligence verification to Near-identical groups in both app states. Wider groups keep Vision recommendations and the progress total counts only queued model reviews.
+- Retain continued task scheduling with two seconds between background groups with queue, app-state, throttle, per-group outcome and completion logs. Added regression coverage for foreground and background eligibility and the manual entry point. CI and signed iPhone validation are pending.
+
+## 1.8.1, build 15 — 2026-12-10
 
 - Removed Background Inference from Debug and Release signing so LuminaClean can use a Personal Team. Signed installation remains to be checked on iPhone.
 - Fixed the Swift Testing assertion compilation error reported by [CI run #45](https://github.com/lijowilson/luminaclean/actions/runs/48403146002).
