@@ -705,13 +705,15 @@ final class ScanViewModel {
 
                 if usesBackgroundPolicy {
                     let maximum = Self.maximumBackgroundReviewDelaySeconds
-                    guard backgroundDelaySeconds < maximum, resetDelay <= Double(maximum) else {
-                        AppLog.ai.notice("AI background retry deferred at \(self.aiReviewedCount)/\(self.aiTotalGroups): spacing=\(backgroundDelaySeconds)s, modelResetDelay=\(resetDelay)s, cap=\(maximum)s")
+                    let currentSpacing = backgroundDelaySeconds
+                    guard currentSpacing < maximum, resetDelay <= Double(maximum) else {
+                        AppLog.ai.notice("AI background retry deferred at \(self.aiReviewedCount)/\(self.aiTotalGroups): spacing=\(currentSpacing)s, modelResetDelay=\(resetDelay)s, cap=\(maximum)s")
                         throw .rateLimited(resetDate: resetDate)
                     }
-                    backgroundDelaySeconds = min(backgroundDelaySeconds * 2, maximum)
-                    delay = max(Double(backgroundDelaySeconds), resetDelay)
-                    AppLog.ai.notice("AI background backoff increased to \(backgroundDelaySeconds)s between groups")
+                    let nextSpacing = min(currentSpacing * 2, maximum)
+                    backgroundDelaySeconds = nextSpacing
+                    delay = max(Double(nextSpacing), resetDelay)
+                    AppLog.ai.notice("AI background backoff increased to \(nextSpacing)s between groups")
                 } else {
                     guard !hasRetriedInForeground, resetDelay <= 5 else {
                         AppLog.ai.notice("AI foreground retry deferred at \(self.aiReviewedCount)/\(self.aiTotalGroups), modelResetDelay=\(resetDelay)s")
