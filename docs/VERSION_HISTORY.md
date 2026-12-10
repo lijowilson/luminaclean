@@ -13,7 +13,11 @@ Established 2026-12-03. Canonical register of included changes; development vers
 
 Increment the build number monotonically for every new versioned app change. No bump for documentation-only updates or identical CI reruns. Keep effective Xcode Debug/Release settings consistent. Each distinct enhancement receives a minor bump, independent of development phase. Update all affected documents atomically; append actual CI evidence via documentation-only follow-up. No tags or releases without approval.
 
-## Current version — 1.9.0, build 17 — 2026-12-10
+## Current version — 1.9.1, build 18 — 2026-12-10
+
+- Unreleased Phase 2 fix. On an explicit background rate limit, double the 2-second request spacing up to 128 seconds, honor a model reset time within the cap, and retry the same group. Log each cooldown, retry and deferral. Signed iPhone validation is pending.
+
+## 1.9.0, build 17 — 2026-12-10
 
 - Unreleased Phase 2 enhancement. Results list Apple Intelligence verified groups first in a separate section with a count. Marked groups filters both sections. Existing badges and group navigation remain available. The provisional model cutoff is 0.50 in both app states to make it easier to test with smaller libraries. The scan matching presets are unchanged. CI and device validation are pending.
 

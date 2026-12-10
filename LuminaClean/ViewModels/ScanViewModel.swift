@@ -604,7 +604,8 @@ final class ScanViewModel {
 
     // MARK: - Multimodal Apple Intelligence Review
 
-    private static let backgroundReviewDelaySeconds = 2
+    private static let initialBackgroundReviewDelaySeconds = 2
+    private static let maximumBackgroundReviewDelaySeconds = 128
 
     func startMultimodalReviewPass() {
         stopMultimodalReview()
@@ -627,6 +628,7 @@ final class ScanViewModel {
         isRunningMultimodalAI = true
 
         aiReviewTask = Task {
+            var backgroundDelaySeconds = Self.initialBackgroundReviewDelaySeconds
             var nextBackgroundRequest: ContinuousClock.Instant?
             while !self.aiReviewGroupIDs.isEmpty {
                 guard !Task.isCancelled else { return }
@@ -648,7 +650,7 @@ final class ScanViewModel {
                     AppLog.ai.info("AI reviewing group \(self.aiReviewedCount + 1)/\(self.aiTotalGroups), mode=\(mode, privacy: .public), continuedTaskActive=\(self.backgroundReviewTask != nil)")
                     outcome = "visionFallback"
                     do throws(PhotoAnalyzer.MultimodalReviewError) {
-                        let verdict = try await self.reviewGroupWithRateLimitRetry(group)
+                        let verdict = try await self.reviewGroupWithRateLimitRetry(group, backgroundDelaySeconds: &backgroundDelaySeconds)
                         guard !Task.isCancelled else { return }
                         if let verdict,
                            self.groups.first(where: { $0.id == groupID })?.scoringMethod != .multimodalAI {
@@ -669,7 +671,7 @@ final class ScanViewModel {
                             // Keep the Vision suggestion when a foreground review fails.
                         }
                     }
-                    nextBackgroundRequest = .now.advanced(by: .seconds(Self.backgroundReviewDelaySeconds))
+                    nextBackgroundRequest = .now.advanced(by: .seconds(backgroundDelaySeconds))
                 }
 
                 self.aiReviewGroupIDs.removeFirst()
@@ -686,29 +688,50 @@ final class ScanViewModel {
         }
     }
 
-    private func reviewGroupWithRateLimitRetry(_ group: SimilarGroup) async throws(PhotoAnalyzer.MultimodalReviewError) -> PhotoAnalyzer.MultimodalGroupVerdict? {
-        do {
-            return try await analyzer.reviewGroupWithMultimodalAI(items: group.items)
-        } catch .rateLimited(let resetDate) {
-            let isBackground = isAppInBackground()
-            let minimumDelay: TimeInterval = isBackground ? 30 : 2
-            let maximumDelay: TimeInterval = isBackground ? 60 : 5
-            let delay = max(minimumDelay, resetDate?.timeIntervalSinceNow ?? 0)
-            guard delay <= maximumDelay else {
-                AppLog.ai.notice("AI retry deferred at \(self.aiReviewedCount)/\(self.aiTotalGroups): requiredDelay=\(delay)s, retryLimit=\(maximumDelay)s, background=\(isBackground)")
-                throw .rateLimited(resetDate: resetDate)
+    private func reviewGroupWithRateLimitRetry(
+        _ group: SimilarGroup,
+        backgroundDelaySeconds: inout Int
+    ) async throws(PhotoAnalyzer.MultimodalReviewError) -> PhotoAnalyzer.MultimodalGroupVerdict? {
+        var hasRetriedInForeground = false
+        while !Task.isCancelled {
+            let startedInBackground = isAppInBackground()
+            do {
+                return try await analyzer.reviewGroupWithMultimodalAI(items: group.items)
+            } catch .rateLimited(let resetDate) {
+                guard !Task.isCancelled else { return nil }
+                let usesBackgroundPolicy = startedInBackground || isAppInBackground()
+                let resetDelay = resetDate?.timeIntervalSinceNow ?? 0
+                let delay: TimeInterval
+
+                if usesBackgroundPolicy {
+                    let maximum = Self.maximumBackgroundReviewDelaySeconds
+                    guard backgroundDelaySeconds < maximum, resetDelay <= Double(maximum) else {
+                        AppLog.ai.notice("AI background retry deferred at \(self.aiReviewedCount)/\(self.aiTotalGroups): spacing=\(backgroundDelaySeconds)s, modelResetDelay=\(resetDelay)s, cap=\(maximum)s")
+                        throw .rateLimited(resetDate: resetDate)
+                    }
+                    backgroundDelaySeconds = min(backgroundDelaySeconds * 2, maximum)
+                    delay = max(Double(backgroundDelaySeconds), resetDelay)
+                    AppLog.ai.notice("AI background backoff increased to \(backgroundDelaySeconds)s between groups")
+                } else {
+                    guard !hasRetriedInForeground, resetDelay <= 5 else {
+                        AppLog.ai.notice("AI foreground retry deferred at \(self.aiReviewedCount)/\(self.aiTotalGroups), modelResetDelay=\(resetDelay)s")
+                        throw .rateLimited(resetDate: resetDate)
+                    }
+                    hasRetriedInForeground = true
+                    delay = max(2, resetDelay)
+                }
+
+                AppLog.ai.notice("AI retry cooldown: waiting \(delay)s at \(self.aiReviewedCount)/\(self.aiTotalGroups), backgroundPolicy=\(usesBackgroundPolicy)")
+                try? await Task.sleep(for: .seconds(delay))
+                guard !Task.isCancelled else { return nil }
+                guard usesBackgroundPolicy || !isAppInBackground() else {
+                    AppLog.ai.notice("AI retry deferred: app moved to background during foreground cooldown")
+                    throw .rateLimited(resetDate: resetDate)
+                }
+                AppLog.ai.notice("AI retry starting at \(self.aiReviewedCount)/\(self.aiTotalGroups), background=\(self.isAppInBackground())")
             }
-            AppLog.ai.notice("AI retry cooldown: waiting \(delay)s at \(self.aiReviewedCount)/\(self.aiTotalGroups), background=\(isBackground)")
-            try? await Task.sleep(for: .seconds(delay))
-            guard !Task.isCancelled else { return nil }
-            // A retry scheduled in the foreground must follow the background policy after an app switch.
-            guard isBackground || !isAppInBackground() else {
-                AppLog.ai.notice("AI retry deferred: app moved to background during foreground cooldown")
-                throw .rateLimited(resetDate: resetDate)
-            }
-            AppLog.ai.notice("AI retry starting at \(self.aiReviewedCount)/\(self.aiTotalGroups), background=\(self.isAppInBackground())")
-            return try await analyzer.reviewGroupWithMultimodalAI(items: group.items)
         }
+        return nil
     }
 
     func logVerificationSceneChange(_ phase: ScenePhase) {
@@ -769,7 +792,7 @@ final class ScanViewModel {
             backgroundReviewIdentifier = identifier
             isBackgroundReviewRequested = true
             backgroundReviewStatus = "Waiting for iOS to allow background verification…"
-            AppLog.ai.notice("Requested continued AI verification at \(self.aiReviewedCount)/\(self.aiTotalGroups), backgroundDelay=\(Self.backgroundReviewDelaySeconds)s")
+            AppLog.ai.notice("Requested continued AI verification at \(self.aiReviewedCount)/\(self.aiTotalGroups), initialBackgroundDelay=\(Self.initialBackgroundReviewDelaySeconds)s")
         } catch {
             backgroundReviewStatus = "iOS couldn’t start background verification. Keep LuminaClean open to continue."
             AppLog.ai.error("Continued AI verification submission failed: \(error.localizedDescription, privacy: .public)")
