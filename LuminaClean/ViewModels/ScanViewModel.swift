@@ -166,7 +166,7 @@ final class ScanViewModel {
                 let items = (0..<3).map { item in
                     GroupItem(asset: PreviewAsset("preview-\(index)-\(item)"), score: Double(3 - item) / 3)
                 }
-                let distance: Float = fixture == "mixed-distance-results" && index != 1 ? 0.40 : 0.15
+                let distance: Float = fixture == "mixed-distance-results" ? (index == 1 ? 0.50 : 0.60) : 0.15
                 return SimilarGroup(items: items, bestID: items[0].id, joiningDistance: distance)
             }
             if fixture == "populated", let group = groups.first {
@@ -616,7 +616,7 @@ final class ScanViewModel {
         aiReviewedCount = 0
         aiTotalGroups = aiReviewGroupIDs.count
         let visionOnly = groups.count(where: { !$0.qualifiesForAIReview })
-        AppLog.ai.notice("AI verification queue prepared: eligible=\(self.aiTotalGroups), visionOnly=\(visionOnly), groups=\(self.groups.count), cutoff=\(MatchStyle.nearIdentical.threshold)")
+        AppLog.ai.notice("AI verification queue prepared: eligible=\(self.aiTotalGroups), visionOnly=\(visionOnly), groups=\(self.groups.count), cutoff=\(SimilarGroup.aiReviewDistanceCutoff)")
         resumeMultimodalReview()
     }
 

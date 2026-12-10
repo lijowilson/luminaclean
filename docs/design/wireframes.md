@@ -61,7 +61,7 @@ Illustrative numbers only. Bind progress, counts, speed and ETA to real scan sta
 │ [ Review marked photos     ] │
 └──────────────────────────────┘
 ```
-Only display storage savings when reliably calculated. Preserve scan counts, skipped photos and grouping controls. Show AI verified with a sparkle icon on reviewed groups and identify the actual photo Apple Intelligence recommended.
+Only display storage savings when reliably calculated. Preserve scan counts, skipped photos and grouping controls. List Apple Intelligence verified groups first in their own section and show an AI verified sparkle icon on each and identify the actual photo Apple Intelligence recommended.
 
 ### Empty results variant
 ```text

@@ -64,8 +64,11 @@ struct SimilarGroup: Identifiable {
     /// Largest distance among the links that joined the group. Lower is a closer match.
     var joiningDistance: Float?
 
+    // Provisional cutoff for device testing. The scan Match style thresholds are separate.
+    static let aiReviewDistanceCutoff: Float = 0.50
+
     var qualifiesForAIReview: Bool {
-        joiningDistance.map { $0 <= MatchStyle.nearIdentical.threshold } ?? false
+        joiningDistance.map { $0 <= Self.aiReviewDistanceCutoff } ?? false
     }
 
     var isAIVerified: Bool { scoringMethod == .multimodalAI }

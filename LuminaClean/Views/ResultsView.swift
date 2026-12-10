@@ -232,7 +232,11 @@ struct ResultsView: View {
     }
 
     private var groupList: some View {
-        List {
+        let visibleGroups = vm.groups.filter { !markedOnly || vm.markedCount(in: $0) > 0 }
+        let verifiedGroups = visibleGroups.filter(\.isAIVerified)
+        let otherGroups = visibleGroups.filter { !$0.isAIVerified }
+
+        return List {
             Section { scanSummary.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
             if vm.isRunningMultimodalAI || vm.canResumeMultimodalReview {
                 Section { aiVerificationStatus }
@@ -258,12 +262,6 @@ struct ResultsView: View {
                     Text("No groups with marked photos")
                         .foregroundStyle(.secondary)
                 }
-                ForEach(vm.groups.filter { !markedOnly || vm.markedCount(in: $0) > 0 }) { group in
-                    NavigationLink(value: group.id) {
-                        GroupRow(group: group)
-                    }
-                    .listRowBackground(AppTheme.surface)
-                }
             } header: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(vm.groups.count) groups · \(vm.markedCount) marked for deletion")
@@ -274,14 +272,45 @@ struct ResultsView: View {
                     }
                 }
                 .textCase(nil)
-            } footer: {
-                if vm.skippedCount > 0 {
-                    Text("\(vm.skippedCount) photos were skipped because they couldn't be read locally on this device.")
+            }
+
+            if !verifiedGroups.isEmpty {
+                Section {
+                    groupRows(verifiedGroups)
+                } header: {
+                    Label("Apple Intelligence verified (\(verifiedGroups.count))", systemImage: "sparkles")
+                        .foregroundStyle(AppTheme.ai)
+                        .textCase(nil)
+                        .accessibilityAddTraits(.isHeader)
                 }
+            }
+            if !otherGroups.isEmpty {
+                Section {
+                    groupRows(otherGroups)
+                } header: {
+                    Text(verifiedGroups.isEmpty ? "Similar groups" : "Other similar groups")
+                        .textCase(nil)
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
+            if vm.skippedCount > 0 {
+                Text("\(vm.skippedCount) photos were skipped because they couldn't be read locally on this device.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .listRowBackground(Color.clear)
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+    }
+
+    private func groupRows(_ groups: [SimilarGroup]) -> some View {
+        ForEach(groups) { group in
+            NavigationLink(value: group.id) {
+                GroupRow(group: group)
+            }
+            .listRowBackground(AppTheme.surface)
+        }
     }
 
     private var aiVerificationStatus: some View {
